@@ -12,7 +12,7 @@ public class Map()
 
     public Map LoadMap(string path)
     {   
-        string ful_path = $"../../../maps/{path}";
+        string ful_path = $"../../../{path}";
 
         if (File.Exists(ful_path) == false)
         {
@@ -99,13 +99,6 @@ public class Map()
     }
 }
 
-public class MapData
-{
-    public string Name;
-    public string FileMap;
-    public DateTime UpdatedAt;
-}
-
 public struct Player
 {
     public Position _pos;
@@ -174,7 +167,10 @@ public class MapNotFormatException : Exception
     }
 }
 
-
+public struct Cell
+{
+    
+}
 
 class Program
 {
@@ -183,13 +179,12 @@ class Program
     static void Main()
     {
 
-        string path_to_index = "index.json";
+        string path_to_file = "map.txt";
 
-        List<MapData> AllMyMaps = LoadDataMap(path_to_index);
         Map MyMap = new Map();
         try
         {
-            MyMap = MyMap.LoadMap(AllMyMaps[0].FileMap);
+            MyMap = MyMap.LoadMap(path_to_file);
         }
         catch (FileNotFoundException e)
         {
@@ -200,26 +195,10 @@ class Program
             Console.WriteLine(e.Message);
         }
 
+
     }
 
-    static List<MapData> LoadDataMap(string dataMapPath)
-    {
-        dataMapPath = $"../../../{dataMapPath}";
-        try 
-        {
-            List<MapData> indexSave = JsonConvert.DeserializeObject<List<MapData>>(File.ReadAllText(dataMapPath));
-            return indexSave;
-        }
-        catch (FileNotFoundException)
-        {
-            Console.WriteLine("Файл не найден");
-        }
-        catch (JsonReaderException)
-        {
-            Console.WriteLine("JSON некорректен");
-        }
-        return null;
-    }
+    
 
 }
 
