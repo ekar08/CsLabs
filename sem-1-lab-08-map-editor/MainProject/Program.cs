@@ -3,84 +3,14 @@ using System.Reflection.Metadata;
 using Newtonsoft.Json;
 namespace MainProject;
 
-class Program
+public class Map()
 {
-    public class MapNotFormatException : Exception
-    {
-        public MapNotFormatException(string message) : base(message)
-        {
-        }
-    }
+    public int _width;
+    public int _height;
+    public char[,] _scheme;
+    public Player _player;
 
-    class Map()
-    {
-        public int _width;
-        public int _height;
-        public char[,] _scheme;
-        public Player _player;
-    }
-
-    class MapData
-    {
-        public string Name;
-        public string File;
-        public DateTime UpdatedAt;
-    }
-
-    struct Player
-    {
-        public Position _pos;
-    }
-
-    struct Position
-    {
-        public int X;
-        public int Y;
-    }
-
-    static void Main()
-    {
-
-        string path_to_index = "index.json";
-
-        List<MapData> AllMyMaps = LoadDataMap(path_to_index);
-        Map MyMap = new Map();
-        try
-        {
-            MyMap = LoadMap(AllMyMaps[0].File);
-        }
-        catch (FileNotFoundException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (MapNotFormatException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-
-        
-    }
-
-    static List<MapData> LoadDataMap(string dataMapPath)
-    {
-        dataMapPath = $"../../../{dataMapPath}";
-        try 
-        {
-            List<MapData> indexSave = JsonConvert.DeserializeObject<List<MapData>>(File.ReadAllText(dataMapPath));
-            return indexSave;
-        }
-        catch (FileNotFoundException)
-        {
-            Console.WriteLine("Файл не найден");
-        }
-        catch (JsonReaderException)
-        {
-            Console.WriteLine("JSON некорректен");
-        }
-        return null;
-    }
-
-    static Map LoadMap(string path)
+    public Map LoadMap(string path)
     {   
         string ful_path = $"../../../maps/{path}";
 
@@ -102,12 +32,32 @@ class Program
         tempMap._width = Convert.ToInt32(hw[0]);
         tempMap._height = Convert.ToInt32(hw[1]);
         tempMap = LoadShemeMap(tempMap,file);
-        tempMap._player = LoadPlayerPos(tempMap);
+        tempMap._player = tempMap._player.LoadPlayerPos(tempMap);
         
         return tempMap;
     }
 
-    static void ShowMap(Map tempMap)
+
+    public Map LoadShemeMap(Map tempMap, string[] tempFile)
+    {
+        char[,] shem = new char[tempMap._height,tempMap._width];
+
+
+        // возможно было бы лучше выкидывать exception, а то никто и не узнает, что карта обрезана
+        for (int i=1; i<tempMap._height+1; i++)
+        {
+            string current = tempFile[i];
+            for (int j=0; j<tempMap._width; j++)
+            {
+                shem[i-1,j] = current[j];
+            }
+        }
+        tempMap._scheme = shem;
+        return tempMap;
+    }
+
+      
+    public void ShowMap(Map tempMap)
     {
         char[,] shem = tempMap._scheme;
 
@@ -122,7 +72,7 @@ class Program
     }
 
 // возможно чтобы сохранять это разделение на бизнес/вывод нужно сделать один метод, который будет предлагать делать ввод, а другой уже с введенными данными работать
-    static Map CreateMap()
+    public Map CreateMap()
     {
         Map New_Map = new Map();
 
@@ -147,8 +97,20 @@ class Program
 
         return New_Map;
     }
- 
-    static Player LoadPlayerPos(Map tempMap)
+}
+
+public class MapData
+{
+    public string Name;
+    public string FileMap;
+    public DateTime UpdatedAt;
+}
+
+public struct Player
+{
+    public Position _pos;
+
+    public Player LoadPlayerPos(Map tempMap)
     {
         Player tempPlayer = new Player();
 
@@ -167,26 +129,10 @@ class Program
         return tempPlayer;
     }
 
-    static Map LoadShemeMap(Map tempMap, string[] tempFile)
-    {
-        char[,] shem = new char[tempMap._height,tempMap._width];
-
-
-        // возможно было бы лучше выкидывать exception, а то никто и не узнает, что карта обрезана
-        for (int i=1; i<tempMap._height+1; i++)
-        {
-            string current = tempFile[i];
-            for (int j=0; j<tempMap._width; j++)
-            {
-                shem[i-1,j] = current[j];
-            }
-        }
-        tempMap._scheme = shem;
-        return tempMap;
-    }
+    
 
 // добавить исключение на случай выхода за координаты
-    static void MovePlayer(Map tempMap)
+    public void MovePlayer(Map tempMap)
     {
         Player tempPlayer = tempMap._player;
         DeletePlayer(tempMap);
@@ -209,11 +155,71 @@ class Program
         tempMap._scheme[tempPlayer._pos.Y-1,tempPlayer._pos.X-1] = 'P';
     }
 
-    static void DeletePlayer(Map tempMap)
+    public void DeletePlayer(Map tempMap)
     {
         tempMap._scheme[tempMap._player._pos.Y-1,tempMap._player._pos.X-1] = '.';
     }
+}
 
+public struct Position
+{
+    public int X;
+    public int Y;
+}
+
+public class MapNotFormatException : Exception
+{
+    public MapNotFormatException(string message) : base(message)
+    {
+    }
+}
+
+
+
+class Program
+{
+
+
+    static void Main()
+    {
+
+        string path_to_index = "index.json";
+
+        List<MapData> AllMyMaps = LoadDataMap(path_to_index);
+        Map MyMap = new Map();
+        try
+        {
+            MyMap = MyMap.LoadMap(AllMyMaps[0].FileMap);
+        }
+        catch (FileNotFoundException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (MapNotFormatException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+
+    }
+
+    static List<MapData> LoadDataMap(string dataMapPath)
+    {
+        dataMapPath = $"../../../{dataMapPath}";
+        try 
+        {
+            List<MapData> indexSave = JsonConvert.DeserializeObject<List<MapData>>(File.ReadAllText(dataMapPath));
+            return indexSave;
+        }
+        catch (FileNotFoundException)
+        {
+            Console.WriteLine("Файл не найден");
+        }
+        catch (JsonReaderException)
+        {
+            Console.WriteLine("JSON некорректен");
+        }
+        return null;
+    }
 
 }
 
