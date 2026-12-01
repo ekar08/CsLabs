@@ -125,27 +125,12 @@ public struct Player
     
 
 // добавить исключение на случай выхода за координаты
-    public void MovePlayer(Map tempMap)
+    public void MovePlayer(Map tempMap, int tempX, int tempY)
     {
         Player tempPlayer = tempMap._player;
         DeletePlayer(tempMap);
 
-        Console.Write("Введите новые координаты игрока:\nX:");
-        tempPlayer._pos.X = Convert.ToInt32(Console.ReadLine());
-        Console.Write("Y:");
-        tempPlayer._pos.Y = Convert.ToInt32(Console.ReadLine());
-
-        while (tempMap._scheme[tempPlayer._pos.Y-1,tempPlayer._pos.X-1] == 'W' || tempMap._scheme[tempPlayer._pos.Y-1,tempPlayer._pos.X-1] == '#')
-        {
-            Console.WriteLine($"Игрок не может переместиться в \"{tempMap._scheme[tempPlayer._pos.Y-1,tempPlayer._pos.X-1]}\"");
-
-            Console.Write("Введите новые координаты игрока:\nX:");
-            tempPlayer._pos.X = Convert.ToInt32(Console.ReadLine());
-            Console.Write("Y:");
-            tempPlayer._pos.Y = Convert.ToInt32(Console.ReadLine());
-        }
-
-        tempMap._scheme[tempPlayer._pos.Y-1,tempPlayer._pos.X-1] = 'P';
+        tempMap._scheme[tempY-1,tempX-1] = 'P';
     }
 
     public void DeletePlayer(Map tempMap)
@@ -175,16 +160,17 @@ public struct Cell
 class Program
 {
 
+    public static Map CurrentMap = new Map();
 
     static void Main()
     {
 
         string path_to_file = "map.txt";
 
-        Map MyMap = new Map();
+        
         try
         {
-            MyMap = MyMap.LoadMap(path_to_file);
+            CurrentMap = CurrentMap.LoadMap(path_to_file);
         }
         catch (FileNotFoundException e)
         {
@@ -195,10 +181,67 @@ class Program
             Console.WriteLine(e.Message);
         }
 
+        UserInterface();
+    }
+    // тут будет общение интерфейса с пользователем
+    static void UserInterface()
+    {
+        string AllComands = "1 - Показать карту\n2 - Изменить клетку\n3 - Переместить игрока\n4 - Создать снимок карты\n5 - Восстановить снимок\n0 - Выход";
 
+        string commandstr;
+        int commandint;
+        do
+        {
+            Console.WriteLine($"\n{AllComands}");
+            commandstr = Console.ReadLine();
+            if (int.TryParse(commandstr, out commandint) && commandint<6 && commandint>=0)
+            {
+                Commands(commandint);
+            }
+            else
+            {
+                Console.WriteLine("Неверный формат ввода");
+                commandint = -1;
+            }
+        } while(commandint!=0);
     }
 
-    
+    // тут обрабатываются команды
+    static void Commands(int tempCommand)
+    {
+        switch (tempCommand)
+        {
+            case 1:
+                CurrentMap.ShowMap(CurrentMap);
+                break;
+            case 3:
+                MovePlayer_I(CurrentMap);
+                break;
+        }
+    }
 
+    static void MovePlayer_I(Map tempMap)
+    {
+        Console.Write("Введите новые координаты игрока:\nX:");
+        string tempPlayerX = Console.ReadLine();
+        Console.Write("Y:");
+        string tempPlayerY = Console.ReadLine();
+
+        if (int.TryParse(tempPlayerX, out int tempX)==false || int.TryParse(tempPlayerY, out int tempY)==false)
+        {
+            Console.WriteLine("Неверный формат ввода");
+        }
+        else
+        {
+            try
+            {
+            tempMap._player.MovePlayer(tempMap, tempX, tempY);
+            }
+            catch (IndexOutOfRangeException)
+            {
+                Console.WriteLine($"Невозможно переместить игрока в [{tempX},{tempY}]");
+            }
+        }
+    }
 }
 
