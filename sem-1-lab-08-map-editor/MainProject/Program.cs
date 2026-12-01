@@ -9,6 +9,7 @@ public class Map()
     public int _height;
     public char[,] _scheme;
     public Player _player;
+    public Cell _cell;
 
     public Map LoadMap(string path)
     {   
@@ -101,7 +102,7 @@ public class Map()
 
 public struct Player
 {
-    public Position _pos;
+    public Position Pos;
 
     public Player LoadPlayerPos(Map tempMap)
     {
@@ -113,8 +114,8 @@ public struct Player
             {
                 if (tempMap._scheme[i, j] == 'P')
                 {
-                    tempPlayer._pos.X = j+1;
-                    tempPlayer._pos.Y = i+1;
+                    tempPlayer.Pos.X = j+1;
+                    tempPlayer.Pos.Y = i+1;
                 }
             }
         }
@@ -135,7 +136,7 @@ public struct Player
 
     public void DeletePlayer(Map tempMap)
     {
-        tempMap._scheme[tempMap._player._pos.Y-1,tempMap._player._pos.X-1] = '.';
+        tempMap._scheme[tempMap._player.Pos.Y-1,tempMap._player.Pos.X-1] = '.';
     }
 }
 
@@ -154,7 +155,13 @@ public class MapNotFormatException : Exception
 
 public struct Cell
 {
-    
+    public Position Pos;
+    public string Type;
+
+    public void ChangeCell(Map tempMap, int tempX, int tempY, char tempType)
+    {
+        tempMap._scheme[tempY-1,tempX-1] = tempType;
+    }
 }
 
 class Program
@@ -181,6 +188,7 @@ class Program
             Console.WriteLine(e.Message);
         }
 
+
         UserInterface();
     }
     // тут будет общение интерфейса с пользователем
@@ -188,22 +196,13 @@ class Program
     {
         string AllComands = "1 - Показать карту\n2 - Изменить клетку\n3 - Переместить игрока\n4 - Создать снимок карты\n5 - Восстановить снимок\n0 - Выход";
 
-        string commandstr;
-        int commandint;
-        do
+        Console.WriteLine($"\n{AllComands}");
+        int command = strToint();
+        
+        if (command>=0 && command<=5)
         {
-            Console.WriteLine($"\n{AllComands}");
-            commandstr = Console.ReadLine();
-            if (int.TryParse(commandstr, out commandint) && commandint<6 && commandint>=0)
-            {
-                Commands(commandint);
-            }
-            else
-            {
-                Console.WriteLine("Неверный формат ввода");
-                commandint = -1;
-            }
-        } while(commandint!=0);
+            Commands(command);
+        }
     }
 
     // тут обрабатываются команды
@@ -213,6 +212,9 @@ class Program
         {
             case 1:
                 CurrentMap.ShowMap(CurrentMap);
+                break;
+            case 2:
+                ChangeCell_I(CurrentMap);
                 break;
             case 3:
                 MovePlayer_I(CurrentMap);
@@ -242,6 +244,43 @@ class Program
                 Console.WriteLine($"Невозможно переместить игрока в [{tempX},{tempY}]");
             }
         }
+    }
+
+    static void ChangeCell_I(Map tempMap)
+    {
+        Console.Write("Введите координату:\nX:");
+        int tempCellX = strToint();
+        Console.Write("Y:");
+        int tempCellY = strToint();
+
+        Console.Write("Выберите новый тип клетки:\n1 - Земля\n2 - Стена\n3 - Вода\n4 - Лава");
+        char tempType = 'o';
+
+        
+        try
+        {
+            tempMap._cell.ChangeCell(tempMap, tempCellX, tempCellY, tempType);
+        }
+        catch (IndexOutOfRangeException)
+        {
+            Console.WriteLine($"Невозможно переместить игрока в [{tempCellX},{tempCellY}]");
+        }
+        
+    }
+
+    // хочу немного автоматизировать эти повторяющиеся ввод/проверка/ввод/принято
+    static int strToint()
+    {
+        string input;
+        do
+        {
+            input = Console.ReadLine();
+            //Console.WriteLine("Неверный формат ввода"); немного не работает блин, неужели придется все в if заворачивать Т_т
+        }
+        while (int.TryParse(input, out int tempoutput) == false);
+
+        int output = Convert.ToInt32(input);
+        return output;
     }
 }
 
