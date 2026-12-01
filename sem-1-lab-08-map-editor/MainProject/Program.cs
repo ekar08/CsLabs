@@ -10,6 +10,14 @@ public class Map()
     public char[,] _scheme;
     public Player _player;
     public Cell _cell;
+    public string Name;
+
+    public void CreateSnapshot(Map tempMap)
+    {
+        Program.AllSmapShots.Add(tempMap);
+    }
+
+    
 
     public Map LoadMap(string path)
     {   
@@ -178,7 +186,7 @@ public struct Cell
 
 class Program
 {
-
+    public static List<Map> AllSmapShots = new List<Map>();
     public static Map CurrentMap = new Map();
 
     static void Main()
@@ -190,6 +198,7 @@ class Program
         try
         {
             CurrentMap = CurrentMap.LoadMap(path_to_file);
+            CurrentMap.Name = "Default";
         }
         catch (FileNotFoundException e)
         {
@@ -215,10 +224,13 @@ class Program
             command = strToint();
             if (command>=0 && command<=5)
             {
+                Console.WriteLine("\n");
                 Commands(command);
+                
             }
         }
         while (command!=0);
+        
     }
 
     // тут обрабатываются команды
@@ -234,6 +246,12 @@ class Program
                 break;
             case 3:
                 MovePlayer_I(CurrentMap);
+                break;
+            case 4:
+                CurrentMap.CreateSnapshot(CurrentMap);
+                break;
+            case 5:
+                ShowListSnapshots();
                 break;
         }
     }
@@ -315,6 +333,16 @@ class Program
 
         int output = Convert.ToInt32(input);
         return output;
+    }
+
+    static void ShowListSnapshots()
+    {
+        Console.WriteLine("Список сохранений");
+        for (int i=0; i<AllSmapShots.Count; i++)
+        {
+            Map curSnap = AllSmapShots[i];
+            Console.WriteLine($"{i+1}. {curSnap.Name}");
+        }
     }
 }
 
