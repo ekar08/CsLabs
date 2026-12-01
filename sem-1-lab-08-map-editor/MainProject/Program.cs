@@ -128,8 +128,14 @@ public struct Player
 // добавить исключение на случай выхода за координаты
     public void MovePlayer(Map tempMap, int tempX, int tempY)
     {
-        Player tempPlayer = tempMap._player;
+        tempMap._player = LoadPlayerPos(tempMap);
         DeletePlayer(tempMap);
+        /*Cell NewPosPlayer = new Cell();
+        NewPosPlayer._type = NewPosPlayer.GetTypeCell(tempMap, tempX, tempY);
+        if (NewPosPlayer._type != '.')
+        {
+            дописать проверку, что игрок может встать только на землю
+        }*/
 
         tempMap._scheme[tempY-1,tempX-1] = 'P';
     }
@@ -156,7 +162,13 @@ public class MapNotFormatException : Exception
 public struct Cell
 {
     public Position Pos;
-    public string Type;
+    public char _type;
+
+    public char GetTypeCell(Map tempMap, int tempX, int tempY)
+    {
+        char ThisType = tempMap._scheme[tempY-1,tempX-1];
+        return ThisType;
+    }
 
     public void ChangeCell(Map tempMap, int tempX, int tempY, char tempType)
     {
@@ -188,21 +200,25 @@ class Program
             Console.WriteLine(e.Message);
         }
 
-
         UserInterface();
     }
     // тут будет общение интерфейса с пользователем
     static void UserInterface()
     {
-        string AllComands = "1 - Показать карту\n2 - Изменить клетку\n3 - Переместить игрока\n4 - Создать снимок карты\n5 - Восстановить снимок\n0 - Выход";
+        string AllComands = "_______________________________\n1 - Показать карту\n2 - Изменить клетку\n3 - Переместить игрока\n4 - Создать снимок карты\n5 - Восстановить снимок\n0 - Выход";
 
-        Console.WriteLine($"\n{AllComands}");
-        int command = strToint();
         
-        if (command>=0 && command<=5)
+        int command;
+        do
         {
-            Commands(command);
+            Console.Write($"\n{AllComands}\n: ");
+            command = strToint();
+            if (command>=0 && command<=5)
+            {
+                Commands(command);
+            }
         }
+        while (command!=0);
     }
 
     // тут обрабатываются команды
@@ -224,46 +240,64 @@ class Program
 
     static void MovePlayer_I(Map tempMap)
     {
-        Console.Write("Введите новые координаты игрока:\nX:");
-        string tempPlayerX = Console.ReadLine();
-        Console.Write("Y:");
-        string tempPlayerY = Console.ReadLine();
+        Console.Write("Введите координаты игрока\nX: ");
+        int tempPlayerX = strToint();
+        Console.Write("Y: ");
+        int tempPlayerY = strToint();
 
-        if (int.TryParse(tempPlayerX, out int tempX)==false || int.TryParse(tempPlayerY, out int tempY)==false)
-        {
-            Console.WriteLine("Неверный формат ввода");
-        }
-        else
-        {
-            try
+        
+        try
             {
-            tempMap._player.MovePlayer(tempMap, tempX, tempY);
+            tempMap._player.MovePlayer(tempMap, tempPlayerX, tempPlayerY);
             }
             catch (IndexOutOfRangeException)
             {
-                Console.WriteLine($"Невозможно переместить игрока в [{tempX},{tempY}]");
+                Console.WriteLine($"Невозможно переместить игрока в [{tempPlayerX},{tempPlayerY}]");
             }
-        }
     }
 
     static void ChangeCell_I(Map tempMap)
     {
-        Console.Write("Введите координату:\nX:");
+        Console.Write("Введите координаты клетки\nX: ");
         int tempCellX = strToint();
-        Console.Write("Y:");
+        Console.Write("Y: ");
         int tempCellY = strToint();
 
-        Console.Write("Выберите новый тип клетки:\n1 - Земля\n2 - Стена\n3 - Вода\n4 - Лава");
-        char tempType = 'o';
-
+        Console.Write("Выберите новый тип клетки:\n1 - Земля\n2 - Стена\n3 - Вода\n4 - Лава\n: ");
+        int tempTypeInt;
+        do
+        {
+            tempTypeInt = strToint();
+        }
+        while(tempTypeInt<1 || tempTypeInt>4);
         
+
+        char tempType = '.';
+        switch (tempTypeInt)
+        {
+            case 1:
+                tempType = '.';
+                break;
+            case 2:
+                tempType = '#';
+                break; 
+            case 3:
+                tempType = '~';
+                break;
+            case 4:
+                tempType = '^';
+                break;   
+        }
+        
+
         try
         {
             tempMap._cell.ChangeCell(tempMap, tempCellX, tempCellY, tempType);
         }
         catch (IndexOutOfRangeException)
         {
-            Console.WriteLine($"Невозможно переместить игрока в [{tempCellX},{tempCellY}]");
+            Console.WriteLine($"Несуществует клетки [{tempCellX},{tempCellY}]");
+            //ChangeCell_I(CurrentMap);
         }
         
     }
@@ -275,7 +309,7 @@ class Program
         do
         {
             input = Console.ReadLine();
-            //Console.WriteLine("Неверный формат ввода"); немного не работает блин, неужели придется все в if заворачивать Т_т
+            //Console.WriteLine("Неверный формат ввода"); немного не работает блин, неужели придется все в if заворачивать Т_т - вылазит даже если правильно ввела
         }
         while (int.TryParse(input, out int tempoutput) == false);
 
