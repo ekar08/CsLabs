@@ -56,9 +56,27 @@ class Player
             _health = NewHealth;
         }
     }
+
+    public void RestoreHealth(int cure)
+    {
+        int NewHealth = _health + cure;
+        if (cure<0)
+        {
+            throw new InvalidHealthException("Неправильный формат данных.");
+        }
+        else if (NewHealth > _maxHealth)
+        {
+            throw new NegativeHealthException($"Невозможная операция.\nЗдоровье не может быть больше {_maxHealth}");
+        }
+        else
+        {
+            _health = NewHealth;
+        }
+    }
+
 }
 
-//если я передала отрицательное здоровье
+//неправильный формат входного здоровья
 public class InvalidHealthException : Exception
 {
     public InvalidHealthException(string message) : base(message)
@@ -66,7 +84,7 @@ public class InvalidHealthException : Exception
     }
 }
 
-//если здоровье в итоге стало отрицательным
+//невозможное итоговое здоровья
 public class NegativeHealthException : Exception
 {
     public NegativeHealthException(string message) : base(message)
@@ -117,7 +135,7 @@ class Program
     static int strToint()
     {
         string CommandFromUser;
-
+//добавить сюда обработку переполнения int, а то щас непонятно, почему надо много раз вводить здовровье
         do
         {
             CommandFromUser = Console.ReadLine();
@@ -137,7 +155,10 @@ class Program
                 break;
             case 2:
                 TakeDamage_I();
-                break;         
+                break;
+            case 3:
+                RestoreHealth_I();
+                break;      
         }
     }
 
@@ -154,6 +175,25 @@ class Program
         try
         {
         CurrentPlayer.TakeDamage(damage);
+        }
+        catch (InvalidHealthException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (NegativeHealthException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+
+    static void RestoreHealth_I()
+    {
+        Console.Write("Введите количество восстанавливаемого здоровья\n: ");
+        int cure = strToint();
+
+        try
+        {
+        CurrentPlayer.RestoreHealth(cure);
         }
         catch (InvalidHealthException e)
         {
