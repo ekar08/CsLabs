@@ -1,4 +1,5 @@
-﻿using System.Net.NetworkInformation;
+﻿using System.Net.Http.Headers;
+using System.Net.NetworkInformation;
 using System.Reflection.Metadata;
 using Newtonsoft.Json;
 namespace MainProject;
@@ -10,14 +11,20 @@ public class Map()
     public char[,] _scheme;
     public Player _player;
     public Cell _cell;
-    public string Name;
+    public DateTime dateTime;
 
     public void CreateSnapshot(Map tempMap)
     {
-        Program.AllSmapShots.Add(tempMap);
+        Map CopyMap = new Map()
+        {
+            _width = tempMap._width,
+            _height = tempMap._height,
+            _scheme = tempMap._scheme,
+            _player = tempMap._player,
+            dateTime = DateTime.Now
+        };
+        Program.AllSmapShots.Add(CopyMap);
     }
-
-    
 
     public Map LoadMap(string path)
     {   
@@ -198,7 +205,6 @@ class Program
         try
         {
             CurrentMap = CurrentMap.LoadMap(path_to_file);
-            CurrentMap.Name = "Default";
         }
         catch (FileNotFoundException e)
         {
@@ -249,6 +255,7 @@ class Program
                 break;
             case 4:
                 CurrentMap.CreateSnapshot(CurrentMap);
+                
                 break;
             case 5:
                 ShowListSnapshots();
@@ -341,7 +348,7 @@ class Program
         for (int i=0; i<AllSmapShots.Count; i++)
         {
             Map curSnap = AllSmapShots[i];
-            Console.WriteLine($"{i+1}. {curSnap.Name}");
+            Console.WriteLine($"{i+1}. {curSnap.dateTime}");
         }
     }
 }
