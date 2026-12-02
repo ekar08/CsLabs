@@ -8,7 +8,7 @@ class Player
     public string _charClass;
     public int _level;
     public int _experience;
-    public int _health;
+    public int _health=100;
     public int _maxHealth { get; }
     public int _gold;
     public int _strong;
@@ -40,6 +40,38 @@ class Player
         return Info;
     }
 
+    public void TakeDamage(int damage)
+    {
+        int NewHealth = _health - damage;
+        if (damage<0)
+        {
+            throw new InvalidHealthException("Неправильный формат данных.");
+        }
+        else if (NewHealth < 0)
+        {
+            throw new NegativeHealthException("Невозможная операция.\nЗдоровье не может быть отрицательным");
+        }
+        else
+        {
+            _health = NewHealth;
+        }
+    }
+}
+
+//если я передала отрицательное здоровье
+public class InvalidHealthException : Exception
+{
+    public InvalidHealthException(string message) : base(message)
+    {
+    }
+}
+
+//если здоровье в итоге стало отрицательным
+public class NegativeHealthException : Exception
+{
+    public NegativeHealthException(string message) : base(message)
+    {
+    }
 }
 
 class Program
@@ -103,12 +135,34 @@ class Program
             case 1:
                 ShowInfo_I();
                 break;
+            case 2:
+                TakeDamage_I();
+                break;         
         }
     }
 
     static void ShowInfo_I()
     {
         Console.WriteLine(CurrentPlayer.PlayerInfo());
+    }
+
+    static void TakeDamage_I()
+    {
+        Console.Write("Введите количество полученного урона\n: ");
+        int damage = strToint();
+
+        try
+        {
+        CurrentPlayer.TakeDamage(damage);
+        }
+        catch (InvalidHealthException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (NegativeHealthException e)
+        {
+            Console.WriteLine(e.Message);
+        }
     }
 }
 
