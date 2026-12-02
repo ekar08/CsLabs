@@ -13,13 +13,19 @@ public class Map()
     public Cell _cell;
     public DateTime dateTime;
 
+    public static Map RestoreSnap(int tempChoice)
+    {
+        Map restoreMap = Program.AllSmapShots[tempChoice-1];
+        return restoreMap;
+    }
+
     public void CreateSnapshot(Map tempMap)
     {
         Map CopyMap = new Map()
         {
             _width = tempMap._width,
             _height = tempMap._height,
-            _scheme = tempMap._scheme,
+            _scheme = (char[,])tempMap._scheme.Clone(),
             _player = tempMap._player,
             dateTime = DateTime.Now
         };
@@ -77,6 +83,8 @@ public class Map()
     {
         char[,] shem = tempMap._scheme;
 
+        try 
+        {
         for (int i=0; i<tempMap._height; i++)
         {
             for (int j=0;j<tempMap._width; j++)
@@ -85,27 +93,36 @@ public class Map()
             }
             Console.WriteLine();
         }
+        }
+        catch (System.NullReferenceException)
+        {
+            Console.WriteLine("Карта пустая");
+        }
     }
 
 // возможно чтобы сохранять это разделение на бизнес/вывод нужно сделать один метод, который будет предлагать делать ввод, а другой уже с введенными данными работать
-    public Map CreateMap()
+    public static Map CreateMap(int tempWidth, int tempHeight)
     {
         Map New_Map = new Map();
 
-        Console.Write("Введите высоту новой карты: ");
-        New_Map._height = Convert.ToInt32(Console.ReadLine());
-        Console.Write("Введите ширину новой карты: ");
-        New_Map._width = Convert.ToInt32(Console.ReadLine());
+        New_Map._height = tempHeight;
+        New_Map._width = tempWidth;
 
-        char [,] newShem = new char[New_Map._height,New_Map._width];
+        char [,] newShem = new char[tempHeight,tempWidth];
 
-        for (int i=0; i<New_Map._height; i++)
+        for (int i=0; i<tempHeight; i++)
         {
-            string currentString = Console.ReadLine();
 
-            for (int j=0; j<New_Map._width; j++)
+            for (int j=0; j<tempWidth; j++)
             {
-                newShem[i,j] = currentString[j];
+                if (i==0 || j == 0 || i==tempHeight-1 || j==tempWidth-1)
+                {
+                    newShem[i,j] = '#';
+                }
+                else
+                {
+                    newShem[i,j] = '.';
+                }
             }
         }
 
@@ -220,7 +237,7 @@ class Program
     // тут будет общение интерфейса с пользователем
     static void UserInterface()
     {
-        string AllComands = "_______________________________\n1 - Показать карту\n2 - Изменить клетку\n3 - Переместить игрока\n4 - Создать снимок карты\n5 - Восстановить снимок\n0 - Выход";
+        string AllComands = "_______________________________\n1 - Показать карту\n2 - Изменить клетку\n3 - Переместить игрока\n4 - Создать снимок карты\n5 - Восстановить снимок\n6 - Создать карту произвольного размера\n0 - Выход";
 
         
         int command;
@@ -228,7 +245,7 @@ class Program
         {
             Console.Write($"\n{AllComands}\n: ");
             command = strToint();
-            if (command>=0 && command<=5)
+            if (command>=0 && command<=6)
             {
                 Console.WriteLine("\n");
                 Commands(command);
@@ -248,23 +265,27 @@ class Program
                 CurrentMap.ShowMap(CurrentMap);
                 break;
             case 2:
-                ChangeCell_I(CurrentMap);
+                ChangeCell_I();
                 break;
             case 3:
-                MovePlayer_I(CurrentMap);
+                MovePlayer_I();
                 break;
             case 4:
                 CurrentMap.CreateSnapshot(CurrentMap);
-                
                 break;
             case 5:
-                ShowListSnapshots();
+                RestoreSnap_I();
+                break;
+            case 6:
+                CreateMap_I();
                 break;
         }
     }
 
-    static void MovePlayer_I(Map tempMap)
+    static void MovePlayer_I()
     {
+        Map tempMap = CurrentMap;
+
         Console.Write("Введите координаты игрока\nX: ");
         int tempPlayerX = strToint();
         Console.Write("Y: ");
@@ -281,8 +302,10 @@ class Program
             }
     }
 
-    static void ChangeCell_I(Map tempMap)
+    static void ChangeCell_I()
     {
+        Map tempMap = CurrentMap;
+
         Console.Write("Введите координаты клетки\nX: ");
         int tempCellX = strToint();
         Console.Write("Y: ");
@@ -350,6 +373,26 @@ class Program
             Map curSnap = AllSmapShots[i];
             Console.WriteLine($"{i+1}. {curSnap.dateTime}");
         }
+    }
+
+    static void RestoreSnap_I()
+    {
+        Console.WriteLine("Выберите сохранение: ");
+        ShowListSnapshots();
+        Console.Write(": ");
+        int choice = strToint();
+
+        CurrentMap = Map.RestoreSnap(choice);
+    }
+
+    static void CreateMap_I()
+    {
+        Console.Write("Введите высоту новой карты\n: ");
+        int tempHeight = strToint();
+        Console.Write("Введите ширину новой карты\n: ");
+        int tempWidth = strToint();
+
+        CurrentMap = Map.CreateMap(tempWidth, tempHeight);
     }
 }
 
