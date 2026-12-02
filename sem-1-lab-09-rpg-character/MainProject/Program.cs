@@ -5,19 +5,19 @@ namespace MainProject;
 class Player
 {
     public string _name { get; }
-    public string _charClass = "Mage";
-    public int _level = 1;
-    public int _experience = 0;
+    public string _charClass;
+    public int _level;
+    public int _experience;
     public int _health;
     public int _maxHealth { get; }
-    public int _gold = 50;
-    public int _strong = 12;
-    public int _defence = 5;
+    public int _gold;
+    public int _strong;
+    public int _defence;
 
-    public Player()
+    public Player(string tempName, int tempMHealth)
     {
-        _name = "Aria";
-        _maxHealth = 100;
+        _name = tempName;
+        _maxHealth = tempMHealth;
     }
 
     public string PlayerInfo()
@@ -150,13 +150,53 @@ public class ImpossibleParametrException : Exception
     }
 }
 
+//проверка файла
+public class FileNotFormatException : Exception
+{
+    public FileNotFormatException(string message) : base(message)
+    {
+    }
+}
+
 class Program
 {
-    public static Player CurrentPlayer = new Player();
-
+    public static string path_to_file = "character.txt";
+    public static Player CurrentPlayer = LoadFile(path_to_file);
+    
     static void Main()
     {
         UserInterface();
+    }
+
+    static Player LoadFile(string path)
+    {   
+        string ful_path = $"../../../{path}";
+
+        if (File.Exists(ful_path) == false)
+        {
+            throw new FileNotFoundException("Файл не найден");
+        }
+
+        string[] file = File.ReadAllLines(ful_path);
+
+        if (file.Count("|") != 7)
+        {
+            throw new FileNotFormatException("Неверный формат входного файла");
+        }
+        string[] Parametrs = file[0].Split("|");
+
+        Player tempPlayer = new Player(Parametrs[0], Convert.ToInt32(Parametrs[2]))
+        {
+            _charClass = Parametrs[1],
+            _level = Convert.ToInt32(Parametrs[3]),
+            _experience = Convert.ToInt32(Parametrs[4]),
+            
+            _gold = Convert.ToInt32(Parametrs[5]),
+            _strong = Convert.ToInt32(Parametrs[6]),
+            _defence = Convert.ToInt32(Parametrs[7])
+        };
+
+        return tempPlayer;
     }
 
     static void UserInterface()
