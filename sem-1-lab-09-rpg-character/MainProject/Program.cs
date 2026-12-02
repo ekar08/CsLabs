@@ -5,20 +5,18 @@ namespace MainProject;
 class Player
 {
     public string _name { get; }
-    public string _charClass;
-    public int _level;
-    public int _experience;
-    public int _health=100;
+    public string _charClass = "Mage";
+    public int _level = 1;
+    public int _experience = 0;
+    public int _health;
     public int _maxHealth { get; }
-    public int _gold;
-    public int _strong;
-    public int _defence;
-    static int Count=0;
+    public int _gold = 50;
+    public int _strong = 12;
+    public int _defence = 5;
 
     public Player()
     {
-        Count++;
-        _name = $"Player{Count}";
+        _name = "Aria";
         _maxHealth = 100;
     }
 
@@ -26,15 +24,15 @@ class Player
     {
         string Info = 
         $"""
-        Name: {_name}
-        Class: {_charClass}
-        Level: {_level}
-        Experience: {_experience}
-        Health: {_health}
+        Name:       {_name}
+        Class:      {_charClass}
+        Level:      {_level}
+        EXP:        {_experience}
+        Health:     {_health}
         Max Health: {_maxHealth}
-        Gold: {_gold}
-        Strong: {_strong}
-        Defence: {_defence}
+        Gold:       {_gold}
+        Strong:     {_strong}
+        Defence:    {_defence}
         """;
 
         return Info;
@@ -45,11 +43,11 @@ class Player
         int NewHealth = _health - damage;
         if (damage<0)
         {
-            throw new InvalidHealthException("Неправильный формат данных.");
+            throw new InvalidParametrException("Неправильный формат данных.");
         }
         else if (NewHealth < 0)
         {
-            throw new NegativeHealthException("Невозможная операция.\nЗдоровье не может быть отрицательным");
+            throw new ImpossibleParametrException("Невозможная операция.\nЗдоровье не может быть отрицательным");
         }
         else
         {
@@ -62,11 +60,11 @@ class Player
         int NewHealth = _health + cure;
         if (cure<0)
         {
-            throw new InvalidHealthException("Неправильный формат данных.");
+            throw new InvalidParametrException("Неправильный формат данных.");
         }
         else if (NewHealth > _maxHealth)
         {
-            throw new NegativeHealthException($"Невозможная операция.\nЗдоровье не может быть больше {_maxHealth}");
+            throw new ImpossibleParametrException($"Невозможная операция.\nЗдоровье не может быть больше {_maxHealth}");
         }
         else
         {
@@ -74,20 +72,80 @@ class Player
         }
     }
 
+    public void GetEXP(int exp)
+    {
+        int NewEXP = _experience + exp;
+        if (exp<0)
+        {
+            throw new InvalidParametrException("Неправильный формат данных.");
+        }
+        else
+        {
+            _experience = NewEXP;
+        }
+    }
+
+    public void GetGold(int gold)
+    {
+        int NewGold = _gold + gold;
+        if (gold<0)
+        {
+            throw new InvalidParametrException("Неправильный формат данных.");
+        }
+        else
+        {
+            _gold = NewGold;
+        }
+    }
+    
+    public void SpendGold(int gold)
+    {
+        int NewGold = _gold - gold;
+        if (gold<0)
+        {
+            throw new InvalidParametrException("Неправильный формат данных.");
+        }
+        else if (NewGold < 0)
+        {
+            throw new ImpossibleParametrException($"Невозможная операция.\nНельзя потратить золота больше чем есть");
+        }
+        else
+        {
+            _gold = NewGold;
+        }
+    }
+
+    
+    public void LevelUp(int newlevel)
+    {
+        if (newlevel<0)
+        {
+            throw new InvalidParametrException("Неправильный формат данных.");
+        }
+        else if (newlevel < _level)
+        {
+            throw new ImpossibleParametrException($"Невозможная операция.\nНельзя уменьшить уровень");
+        }
+        else
+        {
+            _level = newlevel;
+        }
+    }
+
 }
 
-//неправильный формат входного здоровья
-public class InvalidHealthException : Exception
+//неправильный формат входных данных
+public class InvalidParametrException : Exception
 {
-    public InvalidHealthException(string message) : base(message)
+    public InvalidParametrException(string message) : base(message)
     {
     }
 }
 
-//невозможное итоговое здоровья
-public class NegativeHealthException : Exception
+//невозможное итоговое значение
+public class ImpossibleParametrException : Exception
 {
-    public NegativeHealthException(string message) : base(message)
+    public ImpossibleParametrException(string message) : base(message)
     {
     }
 }
@@ -158,7 +216,19 @@ class Program
                 break;
             case 3:
                 RestoreHealth_I();
-                break;      
+                break; 
+            case 4:
+                GetEXP_I();
+                break;
+            case 5:
+                GetGold_I();
+                break;
+            case 6:
+                SpendGold_I();
+                break;
+            case 7:
+                LevelUp_I();
+                break;
         }
     }
 
@@ -167,6 +237,7 @@ class Program
         Console.WriteLine(CurrentPlayer.PlayerInfo());
     }
 
+    //чисто потенциально все эти функции делают одно и то же, но с разным текстом, мб можно это все объединить в две потенциально разные - потратить и повысить
     static void TakeDamage_I()
     {
         Console.Write("Введите количество полученного урона\n: ");
@@ -174,13 +245,13 @@ class Program
 
         try
         {
-        CurrentPlayer.TakeDamage(damage);
+            CurrentPlayer.TakeDamage(damage);
         }
-        catch (InvalidHealthException e)
+        catch (InvalidParametrException e)
         {
             Console.WriteLine(e.Message);
         }
-        catch (NegativeHealthException e)
+        catch (ImpossibleParametrException e)
         {
             Console.WriteLine(e.Message);
         }
@@ -193,13 +264,89 @@ class Program
 
         try
         {
-        CurrentPlayer.RestoreHealth(cure);
+            CurrentPlayer.RestoreHealth(cure);
         }
-        catch (InvalidHealthException e)
+        catch (InvalidParametrException e)
         {
             Console.WriteLine(e.Message);
         }
-        catch (NegativeHealthException e)
+        catch (ImpossibleParametrException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+
+    static void GetEXP_I()
+    {
+        Console.Write("Введите количество полученного опыта\n: ");
+        int exp = strToint();
+
+        try
+        {
+            CurrentPlayer.GetEXP(exp);
+        }
+        catch (InvalidParametrException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (ImpossibleParametrException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+
+    static void GetGold_I()
+    {
+        Console.Write("Введите количество полученного золота\n: ");
+        int gold = strToint();
+
+        try
+        {
+            CurrentPlayer.GetGold(gold);
+        }
+        catch (InvalidParametrException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (ImpossibleParametrException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+
+    static void SpendGold_I()
+    {
+        Console.Write("Введите количество потраченного золота\n: ");
+        int gold = strToint();
+
+        try
+        {
+            CurrentPlayer.SpendGold(gold);
+        }
+        catch (InvalidParametrException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (ImpossibleParametrException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+
+    static void LevelUp_I()
+    {
+        Console.Write("Введите новый уровень\n: ");
+        int level = strToint();
+
+        try
+        {
+            CurrentPlayer.LevelUp(level);
+        }
+        catch (InvalidParametrException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (ImpossibleParametrException e)
         {
             Console.WriteLine(e.Message);
         }
