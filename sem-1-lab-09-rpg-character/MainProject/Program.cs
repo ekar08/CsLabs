@@ -6,13 +6,13 @@ class Player
 {
     public string _name { get; }
     public string _charClass { get; private set; }
-    public int _level { get; private set; }
-    public int _experience { get; private set; }
-    public int _health { get; private set; }
+    public int? _level { get; private set; }
+    public int? _experience { get; private set; }
+    public int? _health { get; private set; }
     public int _maxHealth { get; }
-    public int _gold { get; private set; }
-    public int _strong { get; private set; }
-    public int _defence { get; private set; }
+    public int? _gold { get; private set; }
+    public int? _strong { get; private set; }
+    public int? _defence { get; private set; }
 
     public Player(string tempName, int tempMHealth)
     {
@@ -26,9 +26,10 @@ class Player
         }
         _name = tempName;
         _maxHealth = tempMHealth;
+        _health = _maxHealth;
     }
 
-    public void LoadOtherInfo(string tempCharClass, int tempLevel, int tempExperience, int tempGold, int tempStrong,int tempDefence)
+    public void LoadOtherInfo(string tempCharClass, int? tempLevel, int? tempExperience, int? tempGold, int? tempStrong,int? tempDefence)
     {
         string Errors = "";
         bool wasErr = false;
@@ -112,7 +113,13 @@ class Player
 
     public void TakeDamage(int damage)
     {
-        int NewHealth = _health - damage;
+        if (_health == null)
+        {
+            throw new NullReferenceException("Отсутствует начальное здоровье");
+        }
+
+        int _Health = Convert.ToInt32(_health);
+        int NewHealth = _Health - damage;
         if (damage<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -129,7 +136,13 @@ class Player
 
     public void RestoreHealth(int cure)
     {
-        int NewHealth = _health + cure;
+        if (_health == null)
+        {
+            throw new NullReferenceException("Отсутствует начальное здоровье");
+        }
+        
+        int _Health = Convert.ToInt32(_health);
+        int NewHealth = _Health + cure;
         if (cure<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -146,7 +159,13 @@ class Player
 
     public void GetEXP(int exp)
     {
-        int NewEXP = _experience + exp;
+        if (_experience == null)
+        {
+            throw new NullReferenceException("Отсутствует начальный опыт");
+        }
+        int _Experience = Convert.ToInt32(_experience);
+        
+        int NewEXP = _Experience + exp;
         if (exp<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -159,7 +178,14 @@ class Player
 
     public void GetGold(int gold)
     {
-        int NewGold = _gold + gold;
+        if (_gold == null)
+        {
+            throw new NullReferenceException("Отсутствует начальное золото");
+        }
+        
+        int _Gold = Convert.ToInt32(_gold);
+        
+        int NewGold = _Gold + gold;
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -172,7 +198,14 @@ class Player
     
     public void SpendGold(int gold)
     {
-        int NewGold = _gold - gold;
+        if (_gold == null)
+        {
+            throw new NullReferenceException("Отсутствует начальное золото");
+        }
+        
+        int _Gold = Convert.ToInt32(_gold);
+        
+        int NewGold = _Gold - gold;
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -294,29 +327,71 @@ class Program
         string tempName = Parametrs[0];
         string tempCharClass = Parametrs[1];
         int tempMaxHealth;
-        int tempLevel;
-        int tempExperience;
-        int tempGold;
-        int tempStrong;
-        int tempDefence;
+        int? tempLevel = null;
+        int? tempExperience = null;
+        int? tempGold = null;
+        int? tempStrong = null;
+        int? tempDefence = null;
 
+        //надо последовательно проверить КАЖДЫЙ этот параметр, чтобы сделать пул ошибок и все-таки записать корректные данные
+        string Errors = "";
         try   
         {
-            tempMaxHealth = TryConvert(Parametrs[2]);
-            tempLevel = TryConvert(Parametrs[3]);
-            tempExperience = TryConvert(Parametrs[4]);
-            tempGold = TryConvert(Parametrs[5]);
-            tempStrong = TryConvert(Parametrs[6]);
-            tempDefence = TryConvert(Parametrs[7]);
+            tempMaxHealth = TryConvert(Parametrs[2]); 
         }
         catch (FormatException)
         {
-            throw new FormatException("Неверный формат входных данных\nНевозможно создать персонажа");
+            throw new FormatException("Неверный формат входных данных\nПерсонажа создать невозможно");
+        }
+
+        Player tempPlayer = new Player(tempName, tempMaxHealth);
+
+        try   
+        {
+            tempLevel = TryConvert(Parametrs[3]);
+        }
+        catch (FormatException e)
+        {
+            Errors += e.Message + "Уровень";
+        }
+
+        try   
+        {
+            tempExperience = TryConvert(Parametrs[4]);
+        }
+        catch (FormatException e)
+        {
+            Errors += e.Message + "Опыт";
+        }
+
+        try   
+        {
+            tempGold = TryConvert(Parametrs[5]);
+        }
+        catch (FormatException e)
+        {
+            Errors += e.Message + "Золото";
+        }
+
+        try   
+        {
+            tempStrong = TryConvert(Parametrs[6]);
+        }
+        catch (FormatException e)
+        {
+            Errors += e.Message + "Сила";
+        }
+
+        try   
+        {
+            tempDefence = TryConvert(Parametrs[7]);
+        }
+        catch (FormatException e)
+        {
+            Errors += e.Message + "Защита";
         }
 
         
-        Player tempPlayer = new Player(tempName, tempMaxHealth);
-
         try
         {
             tempPlayer.LoadOtherInfo(tempCharClass, tempLevel, tempExperience, tempGold, tempStrong, tempDefence);
@@ -326,9 +401,15 @@ class Program
             throw e;
         }
         
-        
+        if (Errors != "")
+        {
+            throw new FormatException(Errors);
+        }  
+
         return tempPlayer;
     }
+
+
 
     //выкидавает исключение
     static int TryConvert(string tempData)
@@ -337,7 +418,7 @@ class Program
         
         if (int.TryParse(tempData, out int Data) == false)
         {
-            throw new FormatException("Неверный формат входных данных");
+            throw new FormatException("Не верный формат входных данных: ");
         }
 
         correctData = Convert.ToInt32(tempData);
@@ -440,6 +521,10 @@ class Program
         {
             CurrentPlayer.TakeDamage(damage);
         }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
+        }
         catch (InvalidParametrException e)
         {
             Console.WriteLine(e.Message);
@@ -458,6 +543,10 @@ class Program
         try
         {
             CurrentPlayer.RestoreHealth(cure);
+        }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
         }
         catch (InvalidParametrException e)
         {
@@ -478,6 +567,10 @@ class Program
         {
             CurrentPlayer.GetEXP(exp);
         }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
+        }
         catch (InvalidParametrException e)
         {
             Console.WriteLine(e.Message);
@@ -496,6 +589,10 @@ class Program
         try
         {
             CurrentPlayer.GetGold(gold);
+        }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
         }
         catch (InvalidParametrException e)
         {
@@ -516,6 +613,10 @@ class Program
         {
             CurrentPlayer.SpendGold(gold);
         }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
+        }
         catch (InvalidParametrException e)
         {
             Console.WriteLine(e.Message);
@@ -534,6 +635,10 @@ class Program
         try
         {
             CurrentPlayer.LevelUp(level);
+        }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
         }
         catch (InvalidParametrException e)
         {
