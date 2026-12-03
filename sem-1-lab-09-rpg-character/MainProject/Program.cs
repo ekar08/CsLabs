@@ -5,43 +5,106 @@ namespace MainProject;
 class Player
 {
     public string _name { get; }
-    public string _charClass;
-    public int _level;
-    public int _experience;
-    public int _health;
+    public string _charClass { get; private set; }
+    public int _level { get; private set; }
+    public int _experience { get; private set; }
+    public int _health { get; private set; }
     public int _maxHealth { get; }
-    public int _gold;
-    public int _strong;
-    public int _defence;
+    public int _gold { get; private set; }
+    public int _strong { get; private set; }
+    public int _defence { get; private set; }
 
     public Player(string tempName, int tempMHealth)
     {
+        if (tempName==null || tempName == "")
+        {
+            throw new NullReferenceException("Имя персонажа не может быть пустым");
+        }
+        if (tempMHealth <= 0)
+        {
+            throw new InvalidParametrException($"Максимальное здоровье не может быть = {tempMHealth}");
+        }
         _name = tempName;
         _maxHealth = tempMHealth;
     }
 
+    public void LoadOtherInfo(string tempCharClass, int tempLevel, int tempExperience, int tempGold, int tempStrong,int tempDefence)
+    {
+        string Errors = "";
+        bool wasErr = false;
+
+        _charClass = tempCharClass;
+
+        if (tempLevel < 0)
+        {
+            Errors = Errors+"Уровень не может быть отрицательным.\n";
+            wasErr = true;
+        }
+        else
+        {
+            _level = tempLevel;
+        }
+
+        if (tempExperience < 0)
+        {
+            Errors = Errors+"Опыт не может быть отрицательным.\n";
+            wasErr = true;
+        }
+        else
+        {
+            _experience = tempExperience;
+        }
+
+        if (tempGold < 0)
+        {
+            Errors = Errors+"Золото не может быть отрицательным.\n";
+            wasErr = true;
+        }
+        else
+        {
+            _gold = tempGold;
+        }
+
+        if (tempStrong < 0)
+        {
+            Errors = Errors+"Сила не может быть отрицательным.\n";
+            wasErr = true;
+        }
+        else
+        {
+            _strong = tempStrong;
+        }
+
+        if (tempDefence < 0)
+        {
+            Errors = Errors+"Защита не может быть отрицательным.\n";
+            wasErr = true;
+        }
+        else
+        {
+            _defence = tempDefence;
+        }
+
+        if (wasErr)
+        {
+            throw new InvalidParametrException(Errors);
+        } 
+    }
+
     public string ShowInfo()
     {
-        string Info;
-        try
-        {
-            Info = 
-            $"""
-            Name:       {_name}
-            Class:      {_charClass}
-            Level:      {_level}
-            EXP:        {_experience}
-            Health:     {_health}
-            Max Health: {_maxHealth}
-            Gold:       {_gold}
-            Strong:     {_strong}
-            Defence:    {_defence}
-            """;
-        }
-        catch (NullReferenceException)
-        {
-            throw new NullReferenceException("Неверный формат входных данных\nНедостаточно данных");
-        }
+        string Info = 
+        $"""
+        Name:       {_name}
+        Class:      {_charClass}
+        Level:      {_level}
+        EXP:        {_experience}
+        Health:     {_health}
+        Max Health: {_maxHealth}
+        Gold:       {_gold}
+        Strong:     {_strong}
+        Defence:    {_defence}
+        """;
         
 
         return Info;
@@ -190,7 +253,15 @@ class Program
         {
             Console.WriteLine(e.Message);
         }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
+        }
         catch (FormatException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (InvalidParametrException e)
         {
             Console.WriteLine(e.Message);
         }
@@ -220,39 +291,41 @@ class Program
             throw new IndexOutOfRangeException("Неверный формат входного файла\nНедостаточно данных");
         }
         
+        string tempName = Parametrs[0];
+        string tempCharClass = Parametrs[1];
         int tempMaxHealth;
         int tempLevel;
         int tempExperience;
         int tempGold;
         int tempStrong;
         int tempDefence;
-        try
+
+        try   
         {
             tempMaxHealth = TryConvert(Parametrs[2]);
             tempLevel = TryConvert(Parametrs[3]);
             tempExperience = TryConvert(Parametrs[4]);
-
             tempGold = TryConvert(Parametrs[5]);
             tempStrong = TryConvert(Parametrs[6]);
             tempDefence = TryConvert(Parametrs[7]);
         }
         catch (FormatException)
         {
-            throw new FormatException("Неверный формат входных данных");
+            throw new FormatException("Неверный формат входных данных\nНевозможно создать персонажа");
         }
 
+        
+        Player tempPlayer = new Player(tempName, tempMaxHealth);
 
-        Player tempPlayer = new Player(Parametrs[0], tempMaxHealth)
+        try
         {
-            
-            _charClass = Parametrs[1],
-            _level = tempLevel,
-            _experience = tempExperience,
-            _gold = tempGold,
-            _strong = tempStrong,
-            _defence = tempDefence
-            
-        };
+            tempPlayer.LoadOtherInfo(tempCharClass, tempLevel, tempExperience, tempGold, tempStrong, tempDefence);
+        }
+        catch (InvalidParametrException e)
+        {
+            throw e;
+        }
+        
         
         return tempPlayer;
     }
@@ -347,14 +420,13 @@ class Program
 
     static void ShowInfo_I()
     {
-        Console.WriteLine(CurrentPlayer == null);
         try
         {
             Console.WriteLine(CurrentPlayer.ShowInfo());
         }
-        catch (NullReferenceException e)
+        catch (NullReferenceException)
         {
-            Console.WriteLine(e.Message);
+            Console.WriteLine("Невозможно просмотреть\nПерсонаж не создан/создан не полностью");
         }
     }
 
