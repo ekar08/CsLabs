@@ -20,20 +20,29 @@ class Player
         _maxHealth = tempMHealth;
     }
 
-    public string PlayerInfo()
+    public string ShowInfo()
     {
-        string Info = 
-        $"""
-        Name:       {_name}
-        Class:      {_charClass}
-        Level:      {_level}
-        EXP:        {_experience}
-        Health:     {_health}
-        Max Health: {_maxHealth}
-        Gold:       {_gold}
-        Strong:     {_strong}
-        Defence:    {_defence}
-        """;
+        string Info;
+        try
+        {
+            Info = 
+            $"""
+            Name:       {_name}
+            Class:      {_charClass}
+            Level:      {_level}
+            EXP:        {_experience}
+            Health:     {_health}
+            Max Health: {_maxHealth}
+            Gold:       {_gold}
+            Strong:     {_strong}
+            Defence:    {_defence}
+            """;
+        }
+        catch (NullReferenceException)
+        {
+            throw new NullReferenceException("Неверный формат входных данных\nНедостаточно данных");
+        }
+        
 
         return Info;
     }
@@ -161,10 +170,31 @@ public class FileNotFormatException : Exception
 class Program
 {
     public static string path_to_file = "character.txt";
-    public static Player CurrentPlayer = LoadFile(path_to_file);
+    public static Player CurrentPlayer;
     
     static void Main()
     {
+        try
+        {
+            CurrentPlayer = LoadFile(path_to_file);
+        }
+        catch (FileNotFoundException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (FileNotFormatException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (IndexOutOfRangeException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        catch (FormatException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+
         UserInterface();
     }
 
@@ -179,25 +209,68 @@ class Program
 
         string[] file = File.ReadAllLines(ful_path);
 
-        if (file.Count("|") != 7)
+        if (file[0].Contains("|")==false)
         {
             throw new FileNotFormatException("Неверный формат входного файла");
         }
         string[] Parametrs = file[0].Split("|");
 
-        Player tempPlayer = new Player(Parametrs[0], Convert.ToInt32(Parametrs[2]))
+        if (Parametrs.Length != 8)
         {
-            _charClass = Parametrs[1],
-            _level = Convert.ToInt32(Parametrs[3]),
-            _experience = Convert.ToInt32(Parametrs[4]),
-            
-            _gold = Convert.ToInt32(Parametrs[5]),
-            _strong = Convert.ToInt32(Parametrs[6]),
-            _defence = Convert.ToInt32(Parametrs[7])
-        };
+            throw new IndexOutOfRangeException("Неверный формат входного файла\nНедостаточно данных");
+        }
+        
+        int tempMaxHealth;
+        int tempLevel;
+        int tempExperience;
+        int tempGold;
+        int tempStrong;
+        int tempDefence;
+        try
+        {
+            tempMaxHealth = TryConvert(Parametrs[2]);
+            tempLevel = TryConvert(Parametrs[3]);
+            tempExperience = TryConvert(Parametrs[4]);
 
+            tempGold = TryConvert(Parametrs[5]);
+            tempStrong = TryConvert(Parametrs[6]);
+            tempDefence = TryConvert(Parametrs[7]);
+        }
+        catch (FormatException)
+        {
+            throw new FormatException("Неверный формат входных данных");
+        }
+
+
+        Player tempPlayer = new Player(Parametrs[0], tempMaxHealth)
+        {
+            
+            _charClass = Parametrs[1],
+            _level = tempLevel,
+            _experience = tempExperience,
+            _gold = tempGold,
+            _strong = tempStrong,
+            _defence = tempDefence
+            
+        };
+        
         return tempPlayer;
     }
+
+    //выкидавает исключение
+    static int TryConvert(string tempData)
+    {
+        int correctData;
+        
+        if (int.TryParse(tempData, out int Data) == false)
+        {
+            throw new FormatException("Неверный формат входных данных");
+        }
+
+        correctData = Convert.ToInt32(tempData);
+        return correctData;
+    }
+
 
     static void UserInterface()
     {
@@ -274,7 +347,15 @@ class Program
 
     static void ShowInfo_I()
     {
-        Console.WriteLine(CurrentPlayer.PlayerInfo());
+        Console.WriteLine(CurrentPlayer == null);
+        try
+        {
+            Console.WriteLine(CurrentPlayer.ShowInfo());
+        }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
+        }
     }
 
     //чисто потенциально все эти функции делают одно и то же, но с разным текстом, мб можно это все объединить в две потенциально разные - потратить и повысить
