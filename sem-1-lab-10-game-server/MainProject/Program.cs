@@ -9,9 +9,25 @@ class Player
     public int health { get; private set; }
     public bool isOnline { get; private set; }
 
-    public void Deserialisation()
+    public Player(string tempLogin)
     {
+        login = tempLogin;
+    }
+
+    public Player Deserialisation(Player tempPlayer, string[] tempData)
+    {
+        int tempLevel = Convert.ToInt32(tempData[1]);
+        int tempHealth = Convert.ToInt32(tempData[2]);
+        bool tempIsOnline = Convert.ToBoolean(tempData[3]);
+        //мб лучше все проверки форматов засунуть сюда, чтобы сам класс отвечал за то, что к нему отправляется, а не миллион сторонних методов. мбмб
         
+        
+        tempPlayer.level = tempLevel;
+        tempPlayer.health = tempHealth;
+        tempPlayer.isOnline = tempIsOnline;
+        
+
+        return tempPlayer;
     }
 }
 
@@ -64,10 +80,10 @@ class Program
         {
             Console.WriteLine(e.Message);
         }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
+        // catch (NullReferenceException e)
+        // {
+        //     Console.WriteLine(e.Message);
+        // }
         catch (FormatException e)
         {
             Console.WriteLine(e.Message);
@@ -113,12 +129,20 @@ class Program
             {
                 throw e;
             }
+            string currentLogin = onePlayerInfo[0];
+
+            Player currentPlayer = new Player(currentLogin);
+            currentPlayer.Deserialisation(currentPlayer,onePlayerInfo);
+            AddToListAndDictionary(currentPlayer);
         } 
     }
 
-    static void AddToList(string[] tempData)
+    static void AddToListAndDictionary(Player tempPlayer)
     {
-        
+        ListPlayers.Add(tempPlayer);
+
+        //вот тут возникает ошибка null, потому что что-то что я отправяляю сюда в итоге null, хотя хз что, ибо я ВСЕЕЕЕ ПРОВЕРИЛА Т_Т
+        DictionaryPlayers.Add(tempPlayer.login, tempPlayer);
     }
 
     static void DeserialisationCheck(string[] tempData)
