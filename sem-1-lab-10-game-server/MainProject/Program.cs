@@ -47,10 +47,26 @@ class Program
             }
         }
         while (UserCommand!=0);
-
-        
     }  
 
+    static int strToint()
+    {
+        string CommandFromUser;
+//добавить сюда обработку переполнения int, а то щас непонятно, почему надо много раз вводить здовровье
+        do
+        {
+            CommandFromUser = Console.ReadLine();
+        }
+        while(int.TryParse(CommandFromUser, out int command)==false);
+
+        int Command = Convert.ToInt32(CommandFromUser);
+        return Command;
+    }
+
+    static void Commands(int tempCommand)
+    {
+        
+    }
     
 
 }
