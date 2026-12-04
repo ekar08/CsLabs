@@ -4,17 +4,17 @@ namespace MainProject;
 
 class Player
 {
-    string login { get; }
-    int level { get; private set; }
-    int health { get; private set; }
-    bool isOnline { get; private set; }
+    public string login { get; }
+    public int level { get; private set; }
+    public int health { get; private set; }
+    public bool isOnline { get; private set; }
 }
 
 class Program
 {
     public static List<Player> ListPlayers = new List<Player>();
 
-    public static var DictionaryPlayers = new Dictionary<string, Player>();
+    public static Dictionary<string, Player> DictionaryPlayers;
 
     static void Main()
     {
@@ -51,9 +51,6 @@ class Program
         
     }  
 
-    static void ConnectPlayer()
-    {
-        
-    }
+    
 
 }
