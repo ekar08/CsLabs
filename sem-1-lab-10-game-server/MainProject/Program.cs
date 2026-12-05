@@ -52,13 +52,14 @@ class Program
 {
     public static List<Player> ListPlayers = new List<Player>();
 
-    public static Dictionary<string, Player> DictionaryPlayers;
+    public static Dictionary<string, Player> DictionaryPlayers = new Dictionary<string, Player>();
 
     static void Main()
     {
         string path_to_file = "players.csv";
         LoadFile_I(path_to_file);
         UserInterface();
+        
     }
 
 
@@ -80,10 +81,10 @@ class Program
         {
             Console.WriteLine(e.Message);
         }
-        // catch (NullReferenceException e)
-        // {
-        //     Console.WriteLine(e.Message);
-        // }
+        catch (NullReferenceException e)
+        {
+            Console.WriteLine(e.Message);
+        }
         catch (FormatException e)
         {
             Console.WriteLine(e.Message);
@@ -132,7 +133,7 @@ class Program
             string currentLogin = onePlayerInfo[0];
 
             Player currentPlayer = new Player(currentLogin);
-            currentPlayer.Deserialisation(currentPlayer,onePlayerInfo);
+            currentPlayer = currentPlayer.Deserialisation(currentPlayer,onePlayerInfo);
             AddToListAndDictionary(currentPlayer);
         } 
     }
@@ -220,8 +221,19 @@ class Program
 
     static void Commands(int tempCommand)
     {
-        
+        switch (tempCommand)
+        {
+            case 3:
+                ShowListPlayers();
+                break;
+        }
     }
     
-
+    static void ShowListPlayers()
+    {
+        foreach (Player player in ListPlayers)
+        {
+            Console.WriteLine(player.login);
+        }
+    }
 }
