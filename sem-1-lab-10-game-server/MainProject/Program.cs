@@ -168,7 +168,17 @@ class Program
         DictionaryPlayers.Add(tempPlayer.login, tempPlayer);
     }
 
+    static void DeleteFromListAndDictionary(Player tempPlayer)
+    {
+        ListPlayers.Remove(tempPlayer);
+        DictionaryPlayers.Remove(tempPlayer.login);
+    }
 
+    static Player FindPlayer(string tempLogin)
+    {
+        Player tempPlayer = DictionaryPlayers[tempLogin];
+        return tempPlayer;
+    }
 
     public static int TryConvert(string tempData)
     {
@@ -239,6 +249,9 @@ class Program
             case 1:
                 ConnectNewPlayer_I();
                 break;
+            case 2:
+                DisconnectPlayer_I();
+                break;
             case 3:
                 ShowListPlayers();
                 break;
@@ -247,20 +260,29 @@ class Program
 
     static void ConnectNewPlayer_I()
     {
-        Console.Write("Начинаем подключение игрока\nВведите логин игрока\n: ");
+        Console.Write("Начинаем подключение игрока\nВведите логин\n: ");
         string newLogin = Console.ReadLine();
 
-        Console.Write("Введите уровень игрока\n: ");
+        Console.Write("Введите уровень\n: ");
         string newLevel = Console.ReadLine();
 
-        Console.Write("Введите здоровье игрока\n: ");
+        Console.Write("Введите здоровье\n: ");
         string newHealth = Console.ReadLine();
 
-        Console.Write("Введите статус(онлайн true/false) игрока\n: ");
+        Console.Write("Введите статус(онлайн true/false)\n: ");
         string newIsOnline = Console.ReadLine();
         string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
-        CreatePlayer(newAllData);
 
+        CreatePlayer(newAllData);
+    }
+
+    //добавить обработку исключений типа, что игрока нет такого, логина нет такого и тд
+    static void DisconnectPlayer_I()
+    {
+        Console.Write("Начинаем отключение игрока\nВведите логин\n: ");
+        string oldLogin = Console.ReadLine();
+        Player oldPlayer = FindPlayer(oldLogin);
+        DeleteFromListAndDictionary(oldPlayer);
     }
     
     static void ShowListPlayers()
