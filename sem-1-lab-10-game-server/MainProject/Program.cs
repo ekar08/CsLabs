@@ -110,7 +110,7 @@ class Program
 
     static void LoadFile(string path)
     {
-        string ful_path = $"../../../{path}";
+        string ful_path = $"./{path}";
 
         if (File.Exists(ful_path) == false)
         {
@@ -133,11 +133,15 @@ class Program
                 throw new IndexOutOfRangeException("Неверный формат входного файла\nНедостаточно данных");
             }
 
-            CreatePlayer(onePlayerInfo);
+            try
+            {
+                CreatePlayer(onePlayerInfo);
+            }
+                catch (FormatException e)
+                {
+                    throw e;
+                }
         } 
-
-        
-
     }
 
     
@@ -194,13 +198,20 @@ class Program
         
         int UserCommand;
         do
-        {
+        { 
             Console.Write($"\n------------\n{AllComands}\n\n: ");
             UserCommand = strToint();
             if (UserCommand>=0 && UserCommand<=6)
             {
                 Console.WriteLine("\n");
-                Commands(UserCommand);
+                try
+                {
+                    Commands(UserCommand);
+                }
+                    catch (FormatException e)
+                    {
+                        Console.WriteLine(e.Message);
+                    }
                 
             }
         }
@@ -225,6 +236,9 @@ class Program
     {
         switch (tempCommand)
         {
+            case 1:
+                ConnectNewPlayer_I();
+                break;
             case 3:
                 ShowListPlayers();
                 break;
@@ -234,19 +248,18 @@ class Program
     static void ConnectNewPlayer_I()
     {
         Console.Write("Начинаем подключение игрока\nВведите логин игрока\n: ");
-        string newLogin;
-        do
-        {
-            newLogin = Console.ReadLine();
-        }
-        while(newLogin!=null);
+        string newLogin = Console.ReadLine();
 
         Console.Write("Введите уровень игрока\n: ");
-        int newLevel = strToint();
+        string newLevel = Console.ReadLine();
+
         Console.Write("Введите здоровье игрока\n: ");
-        int newHealth = strToint();
+        string newHealth = Console.ReadLine();
 
-
+        Console.Write("Введите статус(онлайн true/false) игрока\n: ");
+        string newIsOnline = Console.ReadLine();
+        string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
+        CreatePlayer(newAllData);
 
     }
     
