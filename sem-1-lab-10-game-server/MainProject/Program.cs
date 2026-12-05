@@ -174,6 +174,10 @@ class Program
         DictionaryPlayers.Remove(tempPlayer.login);
     }
 
+    static void FindPlayer_I()
+    {
+        
+    }
     static Player FindPlayer(string tempLogin)
     {
         Player tempPlayer = DictionaryPlayers[tempLogin];
@@ -222,7 +226,6 @@ class Program
                     {
                         Console.WriteLine(e.Message);
                     }
-                
             }
         }
         while (UserCommand!=0);
@@ -258,6 +261,7 @@ class Program
         }
     }
 
+    //сделать проверку, что такого логина еще не существует
     static void ConnectNewPlayer_I()
     {
         Console.Write("Начинаем подключение игрока\nВведите логин\n: ");
@@ -291,5 +295,23 @@ class Program
         {
             Console.WriteLine(player.login);
         }
+    }
+
+    static void ShowPlayerInfo(Player tempPlayer)
+    {
+        string status = "Offline";
+
+        if (tempPlayer.isOnline)
+        {
+            status = "Online";
+        }
+        Console.Write(
+            $"""
+            Информация об игроке
+            Логин: {tempPlayer.login}
+            Уровень: {tempPlayer.level}
+            Здоровье: {tempPlayer.health}
+            Статус: {status}
+            """);
     }
 }
