@@ -14,20 +14,33 @@ class Player
         login = tempLogin;
     }
 
-    public Player Deserialisation(Player tempPlayer, string[] tempData)
+    public void Deserialisation(string[] tempData)
     {
-        int tempLevel = Convert.ToInt32(tempData[1]);
-        int tempHealth = Convert.ToInt32(tempData[2]);
-        bool tempIsOnline = Convert.ToBoolean(tempData[3]);
-        //мб лучше все проверки форматов засунуть сюда, чтобы сам класс отвечал за то, что к нему отправляется, а не миллион сторонних методов. мбмб
-        
-        
-        tempPlayer.level = tempLevel;
-        tempPlayer.health = tempHealth;
-        tempPlayer.isOnline = tempIsOnline;
-        
+        DeserialisationCheck(tempData, out int tempLevel, out int tempHealth, out bool tempIsOnline);
+        DeserialisationCreate(tempLevel, tempHealth, tempIsOnline);
+    }
 
-        return tempPlayer;
+
+    public void DeserialisationCreate(int tempLevel, int tempHealth, bool tempIsOnline)
+    {
+        this.level = tempLevel;
+        this.health = tempHealth;
+        this.isOnline = tempIsOnline;
+    }
+
+
+    public void DeserialisationCheck(string[] tempData, out int tempLevel, out int tempHealth, out bool tempIsOnline)
+    {
+        try   
+        {
+            tempLevel = Program.TryConvert(tempData[1]);
+            tempHealth = Program.TryConvert(tempData[2]);
+            tempIsOnline = Convert.ToBoolean(tempData[3]);
+        }
+        catch (FormatException e)
+        {
+            throw e;
+        }
     }
 }
 
@@ -111,10 +124,8 @@ class Program
             throw new FileNotFormatException("Неверный формат входного файла");
         }
 
-        //тут я проверяю записи о каждом игроке, мб это стоит выкинуть в отдельный метод
         foreach (string oneplayer in file)
         {
-
             string[] onePlayerInfo = oneplayer.Split("|");
 
             if (onePlayerInfo.Length != 4)
@@ -122,49 +133,40 @@ class Program
                 throw new IndexOutOfRangeException("Неверный формат входного файла\nНедостаточно данных");
             }
 
-            try
-            {
-                DeserialisationCheck(onePlayerInfo);
-            }
+            CreatePlayer(onePlayerInfo);
+        } 
+
+        
+
+    }
+
+    
+
+    static void CreatePlayer(string[] tempPlayerInfo)
+    {
+        Player tempPlayer = new Player(tempPlayerInfo[0]);
+
+        try
+        {
+            tempPlayer.Deserialisation(tempPlayerInfo);
+        }
             catch (FormatException e)
             {
                 throw e;
             }
-            string currentLogin = onePlayerInfo[0];
-
-            Player currentPlayer = new Player(currentLogin);
-            currentPlayer = currentPlayer.Deserialisation(currentPlayer,onePlayerInfo);
-            AddToListAndDictionary(currentPlayer);
-        } 
+        
+        AddToListAndDictionary(tempPlayer);
     }
 
     static void AddToListAndDictionary(Player tempPlayer)
     {
         ListPlayers.Add(tempPlayer);
-
-        //вот тут возникает ошибка null, потому что что-то что я отправяляю сюда в итоге null, хотя хз что, ибо я ВСЕЕЕЕ ПРОВЕРИЛА Т_Т
         DictionaryPlayers.Add(tempPlayer.login, tempPlayer);
     }
 
-    static void DeserialisationCheck(string[] tempData)
-    {
-        int tempLevel;
-        int tempHealth;
-        bool tempIsOnline;
 
-        try   
-        {
-            tempLevel = TryConvert(tempData[1]);
-            tempHealth = TryConvert(tempData[2]);
-            tempIsOnline = Convert.ToBoolean(tempData[3]);
-        }
-        catch (FormatException e)
-        {
-            throw e;
-        }
-    }
 
-    static int TryConvert(string tempData)
+    public static int TryConvert(string tempData)
     {
         int correctData;
         
@@ -208,7 +210,7 @@ class Program
     static int strToint()
     {
         string CommandFromUser;
-//добавить сюда обработку переполнения int, а то щас непонятно, почему надо много раз вводить здовровье
+        //добавить сюда обработку переполнения int, а то щас непонятно, почему надо много раз вводить здовровье
         do
         {
             CommandFromUser = Console.ReadLine();
@@ -227,6 +229,25 @@ class Program
                 ShowListPlayers();
                 break;
         }
+    }
+
+    static void ConnectNewPlayer_I()
+    {
+        Console.Write("Начинаем подключение игрока\nВведите логин игрока\n: ");
+        string newLogin;
+        do
+        {
+            newLogin = Console.ReadLine();
+        }
+        while(newLogin!=null);
+
+        Console.Write("Введите уровень игрока\n: ");
+        int newLevel = strToint();
+        Console.Write("Введите здоровье игрока\n: ");
+        int newHealth = strToint();
+
+
+
     }
     
     static void ShowListPlayers()
