@@ -77,84 +77,20 @@ class Program
 
     static void Main()
     {
-        string path_to_file = "players.csv";
-        LoadFile_I(path_to_file);
-        UserInterface();
-        
-    }
+        string path = "players.csv";
 
-
-    static void LoadFile_I(string path)
-    {
         try
         {
-            LoadFile(path);
+            CheckFileStruct(path);
         }
-        catch (FileNotFoundException e)
+        catch (Exception e)
         {
             Console.WriteLine(e.Message);
         }
-        catch (FileErrorFormatException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (IndexOutOfRangeException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (FormatException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (InvalidParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
+        UserInterface();
     }
 
-    static void LoadFile(string path)
-    {
-        string ful_path = $"./{path}";
-
-        if (File.Exists(ful_path) == false)
-        {
-            throw new FileNotFoundException("Файл не найден");
-        }
-
-        string[] file = File.ReadAllLines(ful_path);
-
-        if (file[0].Contains("|")==false)
-        {
-            throw new FileErrorFormatException("Неверный формат входного файла");
-        }
-
-        foreach (string oneplayer in file)
-        {
-            string[] onePlayerInfo = oneplayer.Split("|");
-
-            if (onePlayerInfo.Length != 4)
-            {
-                throw new IndexOutOfRangeException("Неверный формат входного файла\nНедостаточно данных");
-            }
-
-            try
-            {
-                CreatePlayer(onePlayerInfo);
-            }
-                catch (FormatException e)
-                {
-                    throw e;
-                }
-
-                
-        } 
-    }
-
-    static void CheckFile(string path)
+    static void CheckFileStruct(string path)
     {
         string ful_path = $"./{path}";
 
@@ -169,12 +105,13 @@ class Program
 
         if (file.Length == 0)
         {
-            throw new IndexOutOfRangeException("Отсутствуют записи об игроках. Файл пустой.");
+            throw new FileErrorFormatException("Отсутствуют записи об игроках. Файл пустой.");
         }
 
         //проверяем каждую строку
-        foreach (string oneplayer in file)
+        for (int i=0; i<file.Length; i++)
         {
+            string oneplayer = file[i];
             if (oneplayer.Count('|') != 3)
             {
                 throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
@@ -182,43 +119,71 @@ class Program
 
             string[] onePlayerInfo = oneplayer.Split('|');
 
-            if (onePlayerInfo[0].Trim() == "")
+            try
             {
-                throw new VoidParameter("У игрока отсутствует Логин");
+                CheckStructPlayerFromFile(onePlayerInfo,i+1);
             }
-
-            if (onePlayerInfo[1].Trim() == "")
+            catch (Exception e)
             {
-                throw new VoidParameter("У игрока отсутствует Уровень");
-            }
-
-            if (onePlayerInfo[2].Trim() == "")
-            {
-                throw new VoidParameter("У игрока отсутствует Здоровье");
-            }
-
-            if (onePlayerInfo[3].Trim() == "")
-            {
-                throw new VoidParameter("У игрока отсутствует Статус Онлайна");
-            }
-
-            if (!int.TryParse(onePlayerInfo[1], out int level))
-            {
-                throw new FormatException("Неверный формат входных данных. Уровень представлен не int");
-            }
-            
-            if (!int.TryParse(onePlayerInfo[2], out int health))
-            {
-                throw new FormatException("Неверный формат входных данных. Здоровье представлено не int");
-            }
-
-            if (!bool.TryParse(onePlayerInfo[3], out bool isOnline))
-            {
-                throw new FormatException("Неверный формат входных данных. Статус онлайна представлен не bool");
+                throw e;
             }
         }
     }
+    
+    static void CheckStructPlayerFromFile(string[] tempPlayerInfo, int lineNumber)
+    {
+        
+    }
+    static void CheckStructPlayer(string[] tempPlayerInfo)
+    {
+        List<string> AllOnePlayerErrors = new List<string>();
 
+        if (tempPlayerInfo[0].Trim() == "")
+        {
+            throw new VoidParameter("У игрока отсутствует Логин");
+        }
+
+        tempPlayerInfo[0] = tempPlayerInfo[0].Trim();
+
+        if (tempPlayerInfo[1].Trim() == "")
+        {
+            throw new VoidParameter("У игрока отсутствует Уровень");
+        }
+
+        if (tempPlayerInfo[2].Trim() == "")
+        {
+            throw new VoidParameter("У игрока отсутствует Здоровье");
+        }
+
+        if (tempPlayerInfo[3].Trim() == "")
+        {
+            throw new VoidParameter("У игрока отсутствует Статус Онлайна");
+        }
+
+        if (!int.TryParse(tempPlayerInfo[1], out _))
+        {
+            throw new FormatException("Неверный формат входных данных. Уровень представлен не int");
+        }
+        
+        if (!int.TryParse(tempPlayerInfo[2], out _))
+        {
+            throw new FormatException("Неверный формат входных данных. Здоровье представлено не int");
+        }
+
+        if (!bool.TryParse(tempPlayerInfo[3], out _))
+        {
+            throw new FormatException("Неверный формат входных данных. Статус онлайна представлен не bool");
+        }
+
+        try
+        {
+            CreatePlayer(tempPlayerInfo);
+        }
+        catch (FormatException e)
+        {
+            throw e;
+        }
+    }
     static void CreatePlayer(string[] tempPlayerInfo)
     {
         Player tempPlayer = new Player(tempPlayerInfo[0]);
