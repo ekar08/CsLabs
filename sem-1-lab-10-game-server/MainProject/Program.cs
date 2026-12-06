@@ -176,12 +176,28 @@ class Program
 
     static void FindPlayer_I()
     {
-        
+        Console.Write("Логин игрока, которого вы хотите найти\n: ");
+        string findLogin = Console.ReadLine();
+
+        try
+        {
+            FindPlayer(findLogin);
+            Console.WriteLine("Игрок с таким логином есть на сервере");
+        }
+        catch (KeyNotFoundException e)
+        {
+            Console.Write(e.Message);
+        }
     }
     static Player FindPlayer(string tempLogin)
     {
+        if (!DictionaryPlayers.ContainsKey(tempLogin))
+        {
+            throw new KeyNotFoundException("Нет игрока с таким логином");
+        }
         Player tempPlayer = DictionaryPlayers[tempLogin];
         return tempPlayer;
+        
     }
 
     public static int TryConvert(string tempData)
@@ -258,6 +274,9 @@ class Program
             case 3:
                 ShowListPlayers();
                 break;
+            case 4:
+                FindPlayer_I();
+                break;
         }
     }
 
@@ -280,13 +299,23 @@ class Program
         CreatePlayer(newAllData);
     }
 
-    //добавить обработку исключений типа, что игрока нет такого, логина нет такого и тд
+
     static void DisconnectPlayer_I()
     {
         Console.Write("Начинаем отключение игрока\nВведите логин\n: ");
         string oldLogin = Console.ReadLine();
-        Player oldPlayer = FindPlayer(oldLogin);
-        DeleteFromListAndDictionary(oldPlayer);
+
+        try
+        {
+            Player oldPlayer = FindPlayer(oldLogin);
+            DeleteFromListAndDictionary(oldPlayer);
+            Console.WriteLine("Игрок успешно удален");
+        }
+        catch (KeyNotFoundException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        
     }
     
     static void ShowListPlayers()
@@ -297,7 +326,7 @@ class Program
         }
     }
 
-    static void ShowPlayerInfo(Player tempPlayer)
+    static void ShowPlayerInfo_I(Player tempPlayer)
     {
         string status = "Offline";
 
@@ -313,5 +342,10 @@ class Program
             Здоровье: {tempPlayer.health}
             Статус: {status}
             """);
+    }
+
+    static void ShowPlayerInfo()
+    {
+        
     }
 }
