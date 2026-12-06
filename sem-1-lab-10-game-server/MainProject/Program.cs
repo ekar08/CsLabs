@@ -95,7 +95,7 @@ public class InvalidPlayerParameterException : Exception
     }
 }
 
-
+//СЕЙЧАС У МЕНЯ ЕСТЬ БАГ, ЧТО ПРИ ОШИБКЕ В СЕРЕДИНЕ ФАЙЛА - ТЕ ЧТО ВЫШЕ ЗАПИСАЛИСЬ, А ТЕ ЧТО НИЖЕ - НЕТ. ЭТО НЕХОРОШО, ВЕДЬ ЛИБО ВСЕХ ЗАПИСЫВАТЬ, ЛИБО НИКОГО
 class Program
 {
     public static List<Player> ListPlayers = new List<Player>();
