@@ -277,6 +277,9 @@ class Program
             case 4:
                 FindPlayer_I();
                 break;
+            case 5:
+                ChangeParameter_I();
+                break;
             case 6:
                 ShowPlayerInfo_I();
                 break;
@@ -362,5 +365,43 @@ class Program
         {
             Console.WriteLine(e.Message);
         }
+    }
+
+    //надо как-нибудь вынести всю эту работу с логином игрока в другое место
+    static void ChangeParameter_I()
+    {
+        Console.Write("Введите логин\n: ");
+        string changeLogin = Console.ReadLine();
+
+        Player changePlayer;
+        try
+        {
+            changePlayer = FindPlayer(changeLogin);
+            ChangeParameter(changePlayer);
+        }
+        catch (KeyNotFoundException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+
+    static void ChangeParameter(Player tempPlayer)
+    {
+        
+        string newLogin = tempPlayer.login;
+
+        Console.Write($"Введите уровень (старый: {tempPlayer.level})\n: ");
+        string newLevel = Console.ReadLine();
+
+        Console.Write($"Введите здоровье (старое: {tempPlayer.health})\n: ");
+        string newHealth = Console.ReadLine();
+
+        Console.Write($"Введите статус (старый: {tempPlayer.isOnline})\n: ");
+        string newIsOnline = Console.ReadLine();
+        string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
+
+        DeleteFromListAndDictionary(FindPlayer(newLogin));
+        CreatePlayer(newAllData);
+        
     }
 }
