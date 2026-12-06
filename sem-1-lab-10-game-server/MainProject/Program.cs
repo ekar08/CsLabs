@@ -224,18 +224,6 @@ class Program
         
     }
 
-    public static int TryConvert(string tempData)
-    {
-        int correctData;
-        
-        if (int.TryParse(tempData, out int Data) == false)
-        {
-            throw new FormatException("Не верный формат входных данных");
-        }
-
-        correctData = Convert.ToInt32(tempData);
-        return correctData;
-    }
 
     static void UserInterface()
     {
