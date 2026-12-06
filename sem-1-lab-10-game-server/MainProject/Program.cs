@@ -14,34 +14,61 @@ class Player
         login = tempLogin;
     }
 
-    public void Deserialisation(string[] tempData)
+    public void CheckStructPlayer(string[] tempPlayerInfo)
     {
-        DeserialisationCheck(tempData, out int tempLevel, out int tempHealth, out bool tempIsOnline);
-        DeserialisationCreate(tempLevel, tempHealth, tempIsOnline);
+        List<string> OnePlayerErrors = new List<string>();
+
+        if (tempPlayerInfo[0].Trim() == "")
+        {
+            OnePlayerErrors.Add("Отсутствует Логин");
+        }
+
+        tempPlayerInfo[0] = tempPlayerInfo[0].Trim();
+
+        if (tempPlayerInfo[1].Trim() == "")
+        {
+            OnePlayerErrors.Add("Отсутствует Уровень");
+        }
+
+        if (tempPlayerInfo[2].Trim() == "")
+        {
+            OnePlayerErrors.Add("Отсутствует Здоровье");
+        }
+
+        if (tempPlayerInfo[3].Trim() == "")
+        {
+            OnePlayerErrors.Add("Отсутствует Статус Онлайна");
+        }
+
+        if (!int.TryParse(tempPlayerInfo[1], out _))
+        {
+            OnePlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
+        }
+        
+        if (!int.TryParse(tempPlayerInfo[2], out _))
+        {
+            OnePlayerErrors.Add("Неверный формат входных данных. Здоровье представлено не int");
+        }
+
+        if (!bool.TryParse(tempPlayerInfo[3], out _))
+        {
+            OnePlayerErrors.Add("Неверный формат входных данных. Статус онлайна представлен не bool");
+        }
+        
+        if (OnePlayerErrors.Count != 0)
+        {
+            string errorMessage = string.Join("\n", OnePlayerErrors);
+            throw new InvalidPlayerParameterException(errorMessage);
+        }
     }
 
-
-    public void DeserialisationCreate(int tempLevel, int tempHealth, bool tempIsOnline)
+    public void Deserialisation(int tempLevel, int tempHealth, bool tempIsOnline)
     {
         this.level = tempLevel;
         this.health = tempHealth;
         this.isOnline = tempIsOnline;
     }
 
-
-    public void DeserialisationCheck(string[] tempData, out int tempLevel, out int tempHealth, out bool tempIsOnline)
-    {
-        try   
-        {
-            tempLevel = Program.TryConvert(tempData[1]);
-            tempHealth = Program.TryConvert(tempData[2]);
-            tempIsOnline = Convert.ToBoolean(tempData[3]);
-        }
-        catch (FormatException e)
-        {
-            throw e;
-        }
-    }
 }
 
 //проверка файла
@@ -127,7 +154,7 @@ class Program
 
             try
             {
-                CheckStructPlayer(onePlayerInfo);
+                CreatePlayer(onePlayerInfo);
             }
             catch (InvalidPlayerParameterException e)
             {
@@ -143,75 +170,18 @@ class Program
             throw new InvalidPlayerParameterException(errorMessage);
         }
     }
-    static void CheckStructPlayer(string[] tempPlayerInfo)
-    {
-        List<string> OnePlayerErrors = new List<string>();
 
-        if (tempPlayerInfo[0].Trim() == "")
-        {
-            OnePlayerErrors.Add("Отсутствует Логин");
-        }
-
-        tempPlayerInfo[0] = tempPlayerInfo[0].Trim();
-
-        if (tempPlayerInfo[1].Trim() == "")
-        {
-            OnePlayerErrors.Add("Отсутствует Уровень");
-        }
-
-        if (tempPlayerInfo[2].Trim() == "")
-        {
-            OnePlayerErrors.Add("Отсутствует Здоровье");
-        }
-
-        if (tempPlayerInfo[3].Trim() == "")
-        {
-            OnePlayerErrors.Add("Отсутствует Статус Онлайна");
-        }
-
-        if (!int.TryParse(tempPlayerInfo[1], out _))
-        {
-            OnePlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
-        }
-        
-        if (!int.TryParse(tempPlayerInfo[2], out _))
-        {
-            OnePlayerErrors.Add("Неверный формат входных данных. Здоровье представлено не int");
-        }
-
-        if (!bool.TryParse(tempPlayerInfo[3], out _))
-        {
-            OnePlayerErrors.Add("Неверный формат входных данных. Статус онлайна представлен не bool");
-        }
-        
-        if (OnePlayerErrors.Count != 0)
-        {
-            string errorMessage = string.Join("\n", OnePlayerErrors);
-            throw new InvalidPlayerParameterException(errorMessage);
-        }
-
-        //это должно быть в другом месте, тут только проверка
-        // try
-        // {
-        //     CreatePlayer(tempPlayerInfo);
-        // }
-        // catch (FormatException e)
-        // {
-        //     throw e;
-        // }
-    }
     static void CreatePlayer(string[] tempPlayerInfo)
     {
         Player tempPlayer = new Player(tempPlayerInfo[0]);
 
-        try
-        {
-            tempPlayer.Deserialisation(tempPlayerInfo);
-        }
-            catch (FormatException e)
-            {
-                throw e;
-            }
+        tempPlayer.CheckStructPlayer(tempPlayerInfo);
+
+        int tempLevel = Convert.ToInt32(tempPlayerInfo[1]);
+        int tempHealth = Convert.ToInt32(tempPlayerInfo[2]);
+        bool tempIsOnline = Convert.ToBoolean(tempPlayerInfo[3]);
+
+        tempPlayer.Deserialisation(tempLevel,tempHealth,tempIsOnline);
         
         AddToListAndDictionary(tempPlayer);
     }
@@ -356,7 +326,14 @@ class Program
         string newIsOnline = Console.ReadLine();
         string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
 
-        CreatePlayer(newAllData);
+        try
+        {
+            CreatePlayer(newAllData);
+        }
+        catch (InvalidPlayerParameterException e)
+        {
+            Console.WriteLine(e.Message);
+        }
     }
 
 
