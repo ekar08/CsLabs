@@ -174,7 +174,7 @@ class Program
         { 
             Console.Write($"\n------------\n{AllComands}\n\n: ");
             UserCommand = strToint();
-            if (UserCommand>=0 && UserCommand<=6)
+            if (UserCommand>=0 && UserCommand<=5)
             {
                 Console.WriteLine("\n");
                 try
@@ -207,20 +207,42 @@ class Program
     static void Commands(int tempCommand)
     {
         switch (tempCommand)
-        {
+        {   
+            case 1:
+                NewStack_I();
+                break;
             case 5:
                 ShowListStacks();
                 break;
-        }
-            
+        }   
     }
 
+    static void NewStack_I()
+    {
+        Console.Write("Начинаем создание стопки\nВведите Название предмета\n: ");
+        string newItem = Console.ReadLine();
+
+        Console.Write("Введите Количество\n: ");
+        string newCount = Console.ReadLine();
+
+        string[] newAllData = {newItem,newCount};
+
+        try
+        {
+            CreateStack(newAllData);
+        }
+        catch (InvalidStackParameterException e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
 
     static void ShowListStacks()
     {
-        foreach (Stack stack in AllStacks)
+        for  (int i=0; i<AllStacks.Count; i++)
         {
-            Console.WriteLine($"{stack.item}: {stack.count}");
+            Stack stack = AllStacks[i];
+            Console.WriteLine($"{i+1}. {stack.item}: {stack.count}");
         }
     }
 
