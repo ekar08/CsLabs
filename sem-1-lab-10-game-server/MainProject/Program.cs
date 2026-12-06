@@ -277,6 +277,9 @@ class Program
             case 4:
                 FindPlayer_I();
                 break;
+            case 6:
+                ShowPlayerInfo_I();
+                break;
         }
     }
 
@@ -326,7 +329,7 @@ class Program
         }
     }
 
-    static void ShowPlayerInfo_I(Player tempPlayer)
+    static void ShowPlayerInfo(Player tempPlayer)
     {
         string status = "Offline";
 
@@ -344,8 +347,20 @@ class Program
             """);
     }
 
-    static void ShowPlayerInfo()
+    static void ShowPlayerInfo_I()
     {
-        
+        Console.Write("Введите логин\n: ");
+        string infoLogin = Console.ReadLine();
+
+        Player infoPlayer;
+        try
+        {
+            infoPlayer = FindPlayer(infoLogin);
+            ShowPlayerInfo(infoPlayer);
+        }
+        catch (KeyNotFoundException e)
+        {
+            Console.WriteLine(e.Message);
+        }
     }
 }
