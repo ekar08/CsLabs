@@ -61,9 +61,9 @@ public class VoidParameter : Exception
 }
 
 //неправильный формат входных данных
-public class InvalidParametrException : Exception
+public class InvalidPlayerParameterException : Exception
 {
-    public InvalidParametrException(string message) : base(message)
+    public InvalidPlayerParameterException(string message) : base(message)
     {
     }
 }
@@ -108,7 +108,13 @@ class Program
             throw new FileErrorFormatException("Отсутствуют записи об игроках. Файл пустой.");
         }
 
-        //проверяем каждую строку
+        CheckStructPlayerFromFile(file);
+    }
+    
+    static void CheckStructPlayerFromFile(string[] file)
+    {   
+        List<string> AllPlayersErrors = new List<string>();
+
         for (int i=0; i<file.Length; i++)
         {
             string oneplayer = file[i];
@@ -121,68 +127,78 @@ class Program
 
             try
             {
-                CheckStructPlayerFromFile(onePlayerInfo,i+1);
+                CheckStructPlayer(onePlayerInfo);
             }
-            catch (Exception e)
+            catch (InvalidPlayerParameterException e)
             {
-                throw e;
+                string[] OnePlayerErrors = e.Message.Split("\n");
+                OnePlayerErrors[0] = $"Строка {i+1}. "+OnePlayerErrors[0];
+                string errorMessage = string.Join($"\nСтрока {i+1}. ", OnePlayerErrors);
+                AllPlayersErrors.Add(errorMessage);
             }
         }
-    }
-    
-    static void CheckStructPlayerFromFile(string[] tempPlayerInfo, int lineNumber)
-    {
-        
+        if (AllPlayersErrors.Count != 0)
+        {
+            string errorMessage = string.Join("\n", AllPlayersErrors);
+            throw new InvalidPlayerParameterException(errorMessage);
+        }
     }
     static void CheckStructPlayer(string[] tempPlayerInfo)
     {
-        List<string> AllOnePlayerErrors = new List<string>();
+        List<string> OnePlayerErrors = new List<string>();
 
         if (tempPlayerInfo[0].Trim() == "")
         {
-            throw new VoidParameter("У игрока отсутствует Логин");
+            OnePlayerErrors.Add("Отсутствует Логин");
         }
 
         tempPlayerInfo[0] = tempPlayerInfo[0].Trim();
 
         if (tempPlayerInfo[1].Trim() == "")
         {
-            throw new VoidParameter("У игрока отсутствует Уровень");
+            OnePlayerErrors.Add("Отсутствует Уровень");
         }
 
         if (tempPlayerInfo[2].Trim() == "")
         {
-            throw new VoidParameter("У игрока отсутствует Здоровье");
+            OnePlayerErrors.Add("Отсутствует Здоровье");
         }
 
         if (tempPlayerInfo[3].Trim() == "")
         {
-            throw new VoidParameter("У игрока отсутствует Статус Онлайна");
+            OnePlayerErrors.Add("Отсутствует Статус Онлайна");
         }
 
         if (!int.TryParse(tempPlayerInfo[1], out _))
         {
-            throw new FormatException("Неверный формат входных данных. Уровень представлен не int");
+            OnePlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
         }
         
         if (!int.TryParse(tempPlayerInfo[2], out _))
         {
-            throw new FormatException("Неверный формат входных данных. Здоровье представлено не int");
+            OnePlayerErrors.Add("Неверный формат входных данных. Здоровье представлено не int");
         }
 
         if (!bool.TryParse(tempPlayerInfo[3], out _))
         {
-            throw new FormatException("Неверный формат входных данных. Статус онлайна представлен не bool");
+            OnePlayerErrors.Add("Неверный формат входных данных. Статус онлайна представлен не bool");
+        }
+        
+        if (OnePlayerErrors.Count != 0)
+        {
+            string errorMessage = string.Join("\n", OnePlayerErrors);
+            throw new InvalidPlayerParameterException(errorMessage);
         }
 
-        try
-        {
-            CreatePlayer(tempPlayerInfo);
-        }
-        catch (FormatException e)
-        {
-            throw e;
-        }
+        //это должно быть в другом месте, тут только проверка
+        // try
+        // {
+        //     CreatePlayer(tempPlayerInfo);
+        // }
+        // catch (FormatException e)
+        // {
+        //     throw e;
+        // }
     }
     static void CreatePlayer(string[] tempPlayerInfo)
     {
