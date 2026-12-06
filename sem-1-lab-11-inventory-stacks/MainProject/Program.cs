@@ -61,7 +61,19 @@ public class FileErrorFormatException : Exception
     }
 }
 
+public class InputErrorFormatException : Exception
+{
+    public InputErrorFormatException(string message) : base(message)
+    {
+    }
+}
 
+public class DifferenceInItemException : Exception
+{
+    public DifferenceInItemException(string message) : base(message)
+    {
+    }
+}
 class Program
 {
 
@@ -146,13 +158,7 @@ class Program
 
         tempStack.Deserialisation(tempCount);
         
-        AddToListAndDictionary(tempStack);
-    }
-
-
-    static void AddToListAndDictionary(Stack tempPlayer)
-    {
-        AllStacks.Add(tempPlayer);
+        AllStacks.Add(tempStack);
     }
 
 
@@ -216,7 +222,84 @@ class Program
                 break;
         }   
     }
+    
+    static void MergeStack_I()
+    {
+        Console.Write("Введите номера ДВУХ стопок, которые хотите объединить\n(через пробел)\n: ");
+        string numbersLines = Console.ReadLine();
 
+        try
+        {
+            MergeStack(MergeStack_Check(numbersLines));
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+
+    static void MergeStack(int[] NumLines)
+    {
+        Stack OneStack = AllStacks[NumLines[0]-1];
+        Stack TwoStack = AllStacks[NumLines[1]-1];
+
+        string newItem = OneStack.item;
+        string newCount = $"{OneStack.count + TwoStack.count}";
+
+        string[] newStackData = {newItem,newCount};
+        
+    }
+
+    static int[] MergeStack_Check(string numbersLines)
+    {
+        if (numbersLines.Count(' ') == 0)
+        {
+            throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
+        }
+
+        string[] AllNumbers_Str = numbersLines.Split(' ');
+
+        //можно представить в виде массива, но мне лень
+        List<Stack> ListMerge = new List<Stack>();
+        foreach (string oneNumberLine in AllNumbers_Str)
+        {
+            if (oneNumberLine.Trim() == "")
+            {
+                throw new InputErrorFormatException("Строка пустая.");
+            }
+            
+            int numLine;
+            if (!int.TryParse(oneNumberLine, out numLine))
+            {
+                throw new InputErrorFormatException("Неверный формат входных данных. Номер стопки представлен не int.");
+            }
+
+            if (numLine >= AllStacks.Count() || numLine<=0)
+            {
+                throw new IndexOutOfRangeException("Обращение к несуществующей стопке.");
+            }
+
+            Stack oneStack = AllStacks[numLine-1];
+            ListMerge.Add(oneStack);
+        }
+
+        
+        for (int i=1; i<ListMerge.Count(); i++)
+        {
+            if (ListMerge[i-1].item != ListMerge[i].item)
+            {
+                throw new DifferenceInItemException("Нельзя объединить стопки из разных предметов");
+            }
+        }
+
+        int[] AllNumbsrs_Int = new int[AllNumbers_Str.Length];
+        for (int i=0; i<AllNumbsrs_Int.Length; i++)
+        {
+            AllNumbsrs_Int[i] = Convert.ToInt32(AllNumbers_Str[i]);
+        }
+
+        return AllNumbsrs_Int;
+    }
     static void NewStack_I()
     {
         Console.Write("Начинаем создание стопки\nВведите Название предмета\n: ");
