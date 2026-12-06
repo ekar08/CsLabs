@@ -52,10 +52,10 @@ public class FileErrorFormatException : Exception
     }
 }
 
-//проверка наличия логина
-public class VoidLogin : Exception
+//проверка наличия параметра
+public class VoidParameter : Exception
 {
-    public VoidLogin(string message) : base(message)
+    public VoidParameter(string message) : base(message)
     {
     }
 }
@@ -154,7 +154,7 @@ class Program
         } 
     }
 
-    static void CheckAllFile(string path)
+    static void CheckFile(string path)
     {
         string ful_path = $"./{path}";
 
@@ -182,9 +182,24 @@ class Program
 
             string[] onePlayerInfo = oneplayer.Split('|');
 
-            if (onePlayerInfo[0] == "")
+            if (onePlayerInfo[0].Trim() == "")
             {
-                throw new VoidLogin("У игрока отсутствует логин");
+                throw new VoidParameter("У игрока отсутствует Логин");
+            }
+
+            if (onePlayerInfo[1].Trim() == "")
+            {
+                throw new VoidParameter("У игрока отсутствует Уровень");
+            }
+
+            if (onePlayerInfo[2].Trim() == "")
+            {
+                throw new VoidParameter("У игрока отсутствует Здоровье");
+            }
+
+            if (onePlayerInfo[3].Trim() == "")
+            {
+                throw new VoidParameter("У игрока отсутствует Статус Онлайна");
             }
 
             if (!int.TryParse(onePlayerInfo[1], out int level))
