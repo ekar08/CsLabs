@@ -1,6 +1,13 @@
 using System;
 using GameReplay;
 
+public class WorldNotFormatException : Exception
+{
+    public WorldNotFormatException(string message) : base(message)
+    {
+    }
+}
+
 internal static class Program
 {
     private static void Main()
@@ -14,27 +21,49 @@ internal static class Program
 // Передайте в ReplayScreen.Run свой сеанс, который выполняет действия и формирует снимки.
 sealed class DemoSession : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
-    private static readonly ReplayFrame[] Frames = // это мы просто заполняем массиив объектов ReplayFrame
-    {
-        new ReplayFrame(new[] { "#####", "#PCM#", "#####" }, 30, 0, 2, null, ""),
-        new ReplayFrame(new[] { "#####", "#PcM#", "#####" }, 30, 1, 2,
-            new ReplayCell(2, 1), "Ход 1 | (2, 1) | Сундук открыт."),
-        new ReplayFrame(new[] { "#####", "#PcM#", "#####" }, 20, 2, 2,
-            new ReplayCell(3, 1),
-            "Ход 1 | (2, 1) | Сундук открыт." + Environment.NewLine
-            + "Ход 2 | (3, 1) | Монстр нанёс 10 урона. Здоровье: 20." + Environment.NewLine
-            + "Итоговое здоровье: 20.")
-    };
+    
 
     private int _step;
 
-    public ReplayFrame GetFrame() => Frames[_step]; // этот метод просто возвращает элемент Frames по индексу _step
-
+    // этот метод просто возвращает элемент Frames по индексу _step
+    // public ReplayFrame GetFrame()
+    // {
+        
+    // }
     public void Step() //просто делает шаг
     {
         if (_step < Frames.Length - 1)
         {
             _step++;
         }
+    }
+
+    static string[] LoadFileWorld(string path)
+    {
+        string ful_path = $"./{path}";
+
+        if (File.Exists(ful_path) == false)
+        {
+            throw new FileNotFoundException("Файл не найден");
+        }
+
+        string[] file = File.ReadAllLines(ful_path);
+
+        //добавить проверку что файл не пустой
+
+        if (file[0].Contains("|") == false)
+        {
+            throw new WorldNotFormatException("Неверный формат карты");
+        }
+        
+        
+        string[] newFile = new string[file.Length-1];
+        
+        for (int i=0; i<file.Length-1; i++)
+        {
+            newFile[i] = file[i+1];
+        }
+        
+        return newFile;
     }
 }
