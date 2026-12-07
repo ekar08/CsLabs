@@ -24,25 +24,25 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 {
     private string[] wordRowList = LoadFileWorld("world.txt");
     private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
-    private int _step = 0;
+    private int _step = -1;
     private int Health = 30;
     ReplayCell currentCell;
     private string statusPlayer;
     public ReplayFrame GetFrame()
     {
-        string Log = $"Ход {_step} | ({currentCell.X},{currentCell.Y}) | {statusPlayer}";
-        ReplayFrame currentFrame = new ReplayFrame(wordRowList,Health,_step,interactionsList.Length,currentCell,Log);
+        string Log = $"Ход {_step+1} | ({currentCell.X},{currentCell.Y}) | {statusPlayer}";
+        ReplayFrame currentFrame = new ReplayFrame(wordRowList,Health,_step+1,interactionsList.Length,currentCell,Log);
 
         return currentFrame;
     }
+    //пока единственный баг, это то, что у меня суднук не объект и что журнал не выводится нормально
     public void Step() //просто делает шаг
     {
         if (_step < LoadFileInteractions("interactions.txt").Length - 1)
         {
-            
-            currentCell = interactionsList[_step];
             _step++;
-
+            currentCell = interactionsList[_step];
+            
             string[] newWordRowList = wordRowList;
 
             if (currentCell.Y>=wordRowList.Length || currentCell.X>=wordRowList[0].Length)
