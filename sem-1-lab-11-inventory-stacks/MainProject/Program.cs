@@ -217,6 +217,9 @@ class Program
             case 1:
                 NewStack_I();
                 break;
+            case 2:
+                MergeStack_I();
+                break;
             case 5:
                 ShowListStacks();
                 break;
@@ -247,7 +250,9 @@ class Program
         string newCount = $"{OneStack.count + TwoStack.count}";
 
         string[] newStackData = {newItem,newCount};
-        
+        CreateStack(newStackData);
+        AllStacks.Remove(OneStack);
+        AllStacks.Remove(TwoStack);
     }
 
     static int[] MergeStack_Check(string numbersLines)
@@ -258,6 +263,11 @@ class Program
         }
 
         string[] AllNumbers_Str = numbersLines.Split(' ');
+
+        if (AllNumbers_Str.Length != 2)
+        {
+            throw new FileErrorFormatException("Неверный формат входных данных. Передано больше двух стопок");
+        }
 
         //можно представить в виде массива, но мне лень
         List<Stack> ListMerge = new List<Stack>();
