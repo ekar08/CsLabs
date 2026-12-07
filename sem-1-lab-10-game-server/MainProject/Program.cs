@@ -146,7 +146,7 @@ class Program
             {
                 throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
             }
-
+            //можно тоже сделать сборщик ошибок, чтобы в итоге было: Отсутствуют разделители в строках ...
             string[] onePlayerInfo = oneplayer.Split('|');
 
             try
