@@ -25,9 +25,7 @@ class Stack
         {
             OneStackErrors.Add("Отсутствует Количество предметов");
         }
-
-
-        if (!int.TryParse(tempStackInfo[1], out _))
+        else if (!int.TryParse(tempStackInfo[1], out _))
         {
             OneStackErrors.Add("Неверный формат входных данных. Количество предметов представлен не int");
         }
