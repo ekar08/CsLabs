@@ -9,7 +9,7 @@ public static class ReplayScreen
 {
     private const string PanelSeparator = " | ";
 
-    public static void Run(IReplaySession session)
+    public static void Run(IReplaySession session) //то есть я сюда передаю какой-то интерфейс, который реализует методы интерфейса
     {
         if (Console.IsInputRedirected || Console.IsOutputRedirected)
         {
@@ -41,19 +41,24 @@ public static class ReplayScreen
         }
     }
 
-    internal static string Render(ReplayFrame frame, int width, int height)
+    //грубо говоря, этот метод - рисует
+    internal static string Render(ReplayFrame frame, int width, int height) //что такое internal, пока пофик. важно, что Render - это метод, которому мы передаем текущий фрейм, ширину и высоту окна консоли
     {
         if (width < 20 || height < 5)
         {
             return "Увеличьте окно";
         }
 
+        // это величины двух секций экрана. левая, правая, и общая body высота, как я поняла
         int leftWidth = (width - PanelSeparator.Length) / 2;
         int rightWidth = width - PanelSeparator.Length - leftWidth;
         int bodyHeight = height - 4;
         int visibleColumns = leftWidth / 3;
 
+        //список логов
         var logLines = new List<string>();
+
+        //и вот мы его заполняем
         foreach (string line in frame.LogText.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'))
         {
             if (line.Length == 0)
@@ -102,6 +107,7 @@ public static class ReplayScreen
         return screen.ToString();
     }
 
+    //это дорисовывает [ и ] вокруг клетки, на которую мы встали
     private static string FormatMapRow(string row, int y, ReplayCell? target, int visibleColumns)
     {
         var formattedRow = new StringBuilder();
@@ -120,11 +126,13 @@ public static class ReplayScreen
         return formattedRow.ToString();
     }
 
+    //пока хз
     private static string JoinPanels(string left, string right, int leftWidth, int rightWidth)
     {
         return Clip(left, leftWidth).PadRight(leftWidth) + PanelSeparator + Clip(right, rightWidth);
     }
 
+    //пока хз
     private static string Clip(string text, int width)
     {
         return text.Length > width ? text[..width] : text;

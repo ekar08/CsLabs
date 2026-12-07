@@ -12,9 +12,9 @@ internal static class Program
 // В демо карта и результаты двух ходов заданы прямо в массиве снимков.
 // В своей реализации загрузите карту из world.txt и действия из interactions.txt.
 // Передайте в ReplayScreen.Run свой сеанс, который выполняет действия и формирует снимки.
-sealed class DemoSession : IReplaySession
+sealed class DemoSession : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
-    private static readonly ReplayFrame[] Frames =
+    private static readonly ReplayFrame[] Frames = // это мы просто заполняем массиив объектов ReplayFrame
     {
         new ReplayFrame(new[] { "#####", "#PCM#", "#####" }, 30, 0, 2, null, ""),
         new ReplayFrame(new[] { "#####", "#PcM#", "#####" }, 30, 1, 2,
@@ -28,9 +28,9 @@ sealed class DemoSession : IReplaySession
 
     private int _step;
 
-    public ReplayFrame GetFrame() => Frames[_step];
+    public ReplayFrame GetFrame() => Frames[_step]; // этот метод просто возвращает элемент Frames по индексу _step
 
-    public void Step()
+    public void Step() //просто делает шаг
     {
         if (_step < Frames.Length - 1)
         {

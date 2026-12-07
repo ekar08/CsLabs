@@ -12,9 +12,9 @@ public interface IReplaySession
 public readonly record struct ReplayCell(int X, int Y);
 
 public sealed record ReplayFrame(
-    IReadOnlyList<string> MapRows,
+    IReadOnlyList<string> MapRows, //список доступный только для чтения
     int Health,
     int CompletedSteps,
     int TotalSteps,
-    ReplayCell? LastTarget,
+    ReplayCell? LastTarget, //координаты клетки, возможно отсутствующие (если хода еще не было)
     string LogText);
