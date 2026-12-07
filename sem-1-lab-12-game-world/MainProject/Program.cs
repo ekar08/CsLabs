@@ -22,17 +22,16 @@ internal static class Program
 // Передайте в ReplayScreen.Run свой сеанс, который выполняет действия и формирует снимки.
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
-    
     private string[] wordRowList = LoadFileWorld("world.txt");
     private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
     private int _step = 0;
     private int Health = 30;
+    ReplayCell currentCell;
+    private string statusPlayer;
     public ReplayFrame GetFrame()
     {
-        
-
-        ReplayFrame currentFrame = new ReplayFrame();
-
+        string Log = $"Ход {_step} | ({currentCell.X},{currentCell.Y}) | {statusPlayer}";
+        ReplayFrame currentFrame = new ReplayFrame(wordRowList,Health,_step,interactionsList.Length,currentCell,Log);
 
         return currentFrame;
     }
@@ -41,30 +40,45 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         if (_step < LoadFileInteractions("interactions.txt").Length - 1)
         {
             _step++;
-            ReplayCell currentCell = interactionsList[_step];
+            currentCell = interactionsList[_step];
 
             string[] newWordRowList = wordRowList;
 
             if (wordRowList[currentCell.Y][currentCell.X] == 'C')
             {
+                statusPlayer = "Сундук открыт.";
                 StringBuilder newWordRow = new StringBuilder(newWordRowList[currentCell.Y]);
                 newWordRow[currentCell.X] = 'c';
 
                 newWordRowList[currentCell.Y] = Convert.ToString(newWordRow);
+                wordRowList = newWordRowList;
             }
 
-            if (wordRowList[currentCell.Y][currentCell.X] == 'M')
+            else if (wordRowList[currentCell.Y][currentCell.X] == 'c')
+            {
+                statusPlayer = "Сундук уже открыт.";
+            }
+
+            else if (wordRowList[currentCell.Y][currentCell.X] == 'M')
             {
                 Health -= 10;
+                statusPlayer = $"Монстр нанёс 10 урона. Здоровье: {Health}.";
             }
 
-            if (wordRowList[currentCell.Y][currentCell.X] == 'F')
+            else if (wordRowList[currentCell.Y][currentCell.X] == 'F')
             {
                 Health += 5;
+                statusPlayer = $"Костёр восстановил 5 здоровья. Здоровье: {Health}.";
                 if (Health > 30)
                 {
                     Health = 30;
+                    statusPlayer = "У игрока уже полное здоровье.";
                 }
+            }
+
+            else
+            {
+                statusPlayer = "Объект для взаимодействия отсутствует.";
             }
         }
     }
