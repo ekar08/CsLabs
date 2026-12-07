@@ -29,28 +29,25 @@ class Player
         {
             OnePlayerErrors.Add("Отсутствует Уровень");
         }
+        else if (!int.TryParse(tempPlayerInfo[1], out _))
+        {
+            OnePlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
+        }
 
         if (tempPlayerInfo[2].Trim() == "")
         {
             OnePlayerErrors.Add("Отсутствует Здоровье");
+        }
+        else if (!int.TryParse(tempPlayerInfo[2], out _))
+        {
+            OnePlayerErrors.Add("Неверный формат входных данных. Здоровье представлено не int");
         }
 
         if (tempPlayerInfo[3].Trim() == "")
         {
             OnePlayerErrors.Add("Отсутствует Статус Онлайна");
         }
-
-        if (!int.TryParse(tempPlayerInfo[1], out _))
-        {
-            OnePlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
-        }
-        
-        if (!int.TryParse(tempPlayerInfo[2], out _))
-        {
-            OnePlayerErrors.Add("Неверный формат входных данных. Здоровье представлено не int");
-        }
-
-        if (!bool.TryParse(tempPlayerInfo[3], out _))
+        else if (!bool.TryParse(tempPlayerInfo[3], out _))
         {
             OnePlayerErrors.Add("Неверный формат входных данных. Статус онлайна представлен не bool");
         }
