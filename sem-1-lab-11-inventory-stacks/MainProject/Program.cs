@@ -67,6 +67,46 @@ class Stack
 
         return NewStacks;
     }
+
+    public static string operator ==(Stack a, Stack b)
+    {
+        string allCheck = "ВЕРНО! Стопки одинаковые";
+        string itemCheck = $"Предметы одинаковые: {a.item}";
+        if (a.item != b.item)
+        {
+            itemCheck = $"Предметы разные: {a.item} и {b.item}";
+            allCheck = "НЕВЕРНО! Стопки разные";
+        }
+
+        string countCheck = $"Количество одинаковое: {a.count}";
+        if (a.count != b.count)
+        {
+            countCheck = $"Количество разное: {a.count} и {b.count}";
+            allCheck = "НЕВЕРНО! Стопки разные";
+        }
+
+        return allCheck+"\n"+itemCheck+"\n"+countCheck;
+    }
+
+    public static string operator !=(Stack a, Stack b)
+    {
+        string allCheck = "НЕВЕРНО! Стопки одинаковые";
+        string itemCheck = $"Предметы одинаковые: {a.item}";
+        if (a.item != b.item)
+        {
+            itemCheck = $"Предметы разные: {a.item} и {b.item}";
+            allCheck = "ВЕРНО! Стопки разные";
+        }
+
+        string countCheck = $"Количество одинаковое: {a.count}";
+        if (a.count != b.count)
+        {
+            countCheck = $"Количество разное: {a.count} и {b.count}";
+            allCheck = "ВЕРНО! Стопки разные";
+        }
+
+        return allCheck+"\n"+itemCheck+"\n"+countCheck;
+    }
 }
 
 //неправильный формат входных данных
@@ -251,12 +291,71 @@ class Program
             case 3:
                 DivideStack_I();
                 break;
+            case 4:
+                CompareStack_I();
+                break;
             case 5:
                 ShowListStacks();
                 break;
         }   
     }
     
+    static void CompareStack_I()
+    {
+        Console.Write("Введите номера ДВУХ стопок, которые хотите проверить\n(через пробел)\n: ");
+        string numbersLines = Console.ReadLine();
+
+        try
+        {   
+            (Stack a, Stack b) = CompareStack_CheckInput(numbersLines);
+            int choice = CompareStack_Choice();
+                switch (choice)
+                {
+                    case 1:
+                        Console.WriteLine(a == b);
+                        break;
+                    case 2:
+                        Console.WriteLine(a != b);
+                        break;
+                } 
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+    
+    static (Stack a, Stack b) CompareStack_CheckInput(string numbersLines)
+    {
+        try
+        {
+            (Stack a, Stack b) = TwoStack_CheckInput(numbersLines);
+            return (a,b);
+        }
+        catch (DoubleStackException)
+        {
+            throw new DoubleStackException("Нельзя сравнить стопку саму с собой.");
+        }
+    }
+
+    static int CompareStack_Choice()
+    {
+        Console.WriteLine(
+            """
+            Что вы хотите проверить
+            1 - Сходство
+            2 - Различие
+            """);
+        int choice;
+        do
+        {
+            choice = strToint();
+        }
+        while (choice<1 && choice>2);
+
+        return choice;
+    }
+
     static void DivideStack_I()
     {
         Console.Write("Введите номер стопки, и на сколько частей хотите ее поделить\n(через пробел)\n: ");
@@ -277,6 +376,7 @@ class Program
         AllStacks.AddRange(input.a / input.b);
         AllStacks.Remove(input.a);
     }
+    
     static (Stack a, int b) DivideStack_CheckInput(string line)
     {
         if (line.Trim() == "")
@@ -349,6 +449,19 @@ class Program
 
     static (Stack a, Stack b) MergeStack_CheckInput(string numbersLines)
     {
+        try
+        {
+            (Stack a, Stack b) = TwoStack_CheckInput(numbersLines);
+            return (a,b);
+        }
+        catch (DoubleStackException)
+        {
+            throw new DoubleStackException("Нельзя сложить стопку саму с собой.");
+        }
+    }
+
+    static (Stack a, Stack b) TwoStack_CheckInput(string numbersLines)
+    {
         if (numbersLines.Trim() == "")
         {
             throw new InputErrorFormatException("Строка пустая.");
@@ -380,13 +493,13 @@ class Program
                 throw new IndexOutOfRangeException("Обращение к несуществующей стопке.");
             }
         }
-
+        
         int Aind = Convert.ToInt32(AllNumbers_Str[0]);
         int Bind = Convert.ToInt32(AllNumbers_Str[1]);
 
         if (Aind == Bind)
         {
-            throw new DoubleStackException("Нельзя сложить стопку саму с собой.");
+            throw new DoubleStackException("");
         }
 
         Stack a = AllStacks[Aind-1];
