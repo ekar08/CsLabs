@@ -11,6 +11,8 @@ public interface IReplaySession
 
 public readonly record struct ReplayCell(int X, int Y);
 
+public readonly record struct Chest(int X, int Y, bool isOpen);
+
 public sealed record ReplayFrame(
     IReadOnlyList<string> MapRows, //список доступный только для чтения
     int Health,
