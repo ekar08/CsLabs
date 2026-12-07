@@ -5,7 +5,7 @@ class Stack
     public string item { get; }
     public int count { get; private set; }
 
-        public Stack(string tempItem)
+    public Stack(string tempItem)
     {
         item = tempItem;
     }
@@ -53,6 +53,22 @@ class Stack
 
         return new Stack(a.item){count = a.count+b.count};
     }
+
+    public static Stack[] operator /(Stack input, int divider)
+    {
+        int[] AllCounts = new int[divider];
+        Array.Fill(AllCounts, input.count / divider);
+        AllCounts[0] = AllCounts[0] + input.count % divider;
+        
+        Stack[] NewStacks = new Stack[divider];
+
+        for (int i=0; i<NewStacks.Length; i++)
+        {
+            NewStacks[i] = new Stack(input.item) {count = AllCounts[i]};
+        }
+
+        return NewStacks;
+    }
 }
 
 //неправильный формат входных данных
@@ -83,6 +99,7 @@ public class DifferenceInItemException : Exception
     {
     }
 }
+
 public class DoubleStackException : Exception
 {
     public DoubleStackException(string message) : base(message)
@@ -107,7 +124,6 @@ class Program
         }
         UserInterface();
     }
-
 
     static void CheckFileStruct(string path)
     {
@@ -176,7 +192,6 @@ class Program
         AllStacks.Add(tempStack);
     }
 
-
     static void UserInterface()
     {
         string AllComands = 
@@ -235,12 +250,83 @@ class Program
             case 2:
                 MergeStack_I();
                 break;
+            case 3:
+                DivideStack_I();
+                break;
             case 5:
                 ShowListStacks();
                 break;
         }   
     }
     
+    static void DivideStack_I()
+    {
+        Console.Write("Введите номер стопки, и на сколько частей хотите ее поделить\n(через пробел)\n: ");
+        string numbersLines = Console.ReadLine();
+
+        try
+        {
+            DivideStack(DivideStack_CheckInput(numbersLines));
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
+    }
+
+    static void DivideStack((Stack a, int b) input)
+    {
+        AllStacks.AddRange(input.a / input.b);
+        AllStacks.Remove(input.a);
+    }
+    static (Stack a, int b) DivideStack_CheckInput(string line)
+    {
+        if (line.Trim() == "")
+        {
+            throw new InputErrorFormatException("Строка пустая.");
+        }
+
+        if (line.Count(' ') == 0)
+        {
+            throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
+        }
+
+        string[] AllNumbers_Str = line.Split(' ');
+
+        if (AllNumbers_Str.Length != 2)
+        {
+            throw new FileErrorFormatException("Неверный формат входных данных. Передано больше двух значений.");
+        }
+
+        
+        string oneNumberLine = AllNumbers_Str[0];
+        int numLine;
+        if (!int.TryParse(oneNumberLine, out numLine))
+        {
+            throw new InputErrorFormatException("Неверный формат входных данных. Номер стопки представлен не int.");
+        }
+
+        if (numLine > AllStacks.Count() || numLine<=0)
+        {
+            throw new IndexOutOfRangeException("Обращение к несуществующей стопке.");
+        }
+        
+        string oneDivide = AllNumbers_Str[1];
+        int numDivide;
+        if (!int.TryParse(oneDivide, out numDivide))
+        {
+            throw new InputErrorFormatException("Неверный формат входных данных. Делитель представлен не int.");
+        }
+
+        if (numDivide<=0)
+        {
+            throw new IndexOutOfRangeException("Нельзя разделить стопку на отрицательное количество частей.");
+        }
+
+        Stack a = AllStacks[numLine-1];
+        return (a,numDivide);
+    }
+
     static void MergeStack_I()
     {
         Console.Write("Введите номера ДВУХ стопок, которые хотите объединить\n(через пробел)\n: ");
@@ -309,6 +395,7 @@ class Program
         Stack b = AllStacks[Bind-1];
         return (a,b);
     }
+    
     static void NewStack_I()
     {
         Console.Write("Начинаем создание стопки\nВведите Название предмета\n: ");
