@@ -44,6 +44,15 @@ class Stack
         this.count = tempCount;
     }
 
+    public static Stack operator +(Stack a, Stack b)
+    {
+        if (a.item != b.item)
+        {
+            throw new DifferenceInItemException($"Нельзя объединить стопки из разных предметов: {a.item} и {b.item}");
+        }
+
+        return new Stack(a.item){count = a.count+b.count};
+    }
 }
 
 //неправильный формат входных данных
@@ -71,6 +80,12 @@ public class InputErrorFormatException : Exception
 public class DifferenceInItemException : Exception
 {
     public DifferenceInItemException(string message) : base(message)
+    {
+    }
+}
+public class DoubleStackException : Exception
+{
+    public DoubleStackException(string message) : base(message)
     {
     }
 }
@@ -233,7 +248,7 @@ class Program
 
         try
         {
-            MergeStack(MergeStack_Check(numbersLines));
+            MergeStack(MergeStack_CheckInput(numbersLines));
         }
         catch (Exception e)
         {
@@ -241,22 +256,20 @@ class Program
         }
     }
 
-    static void MergeStack(int[] NumLines)
+    static void MergeStack((Stack a, Stack b) stacks)
     {
-        Stack OneStack = AllStacks[NumLines[0]-1];
-        Stack TwoStack = AllStacks[NumLines[1]-1];
-
-        string newItem = OneStack.item;
-        string newCount = $"{OneStack.count + TwoStack.count}";
-
-        string[] newStackData = {newItem,newCount};
-        CreateStack(newStackData);
-        AllStacks.Remove(OneStack);
-        AllStacks.Remove(TwoStack);
+        AllStacks.Add(stacks.a + stacks.b);
+        AllStacks.Remove(stacks.a);
+        AllStacks.Remove(stacks.b);
     }
 
-    static int[] MergeStack_Check(string numbersLines)
+    static (Stack a, Stack b) MergeStack_CheckInput(string numbersLines)
     {
+        if (numbersLines.Trim() == "")
+        {
+            throw new InputErrorFormatException("Строка пустая.");
+        }
+
         if (numbersLines.Count(' ') == 0)
         {
             throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
@@ -269,46 +282,32 @@ class Program
             throw new FileErrorFormatException("Неверный формат входных данных. Передано больше двух стопок");
         }
 
-        //можно представить в виде массива, но мне лень
-        List<Stack> ListMerge = new List<Stack>();
-        foreach (string oneNumberLine in AllNumbers_Str)
+        for (int i=0; i<AllNumbers_Str.Length; i++)
         {
-            if (oneNumberLine.Trim() == "")
-            {
-                throw new InputErrorFormatException("Строка пустая.");
-            }
-            
+            string oneNumberLine = AllNumbers_Str[i];
             int numLine;
             if (!int.TryParse(oneNumberLine, out numLine))
             {
                 throw new InputErrorFormatException("Неверный формат входных данных. Номер стопки представлен не int.");
             }
 
-            if (numLine >= AllStacks.Count() || numLine<=0)
+            if (numLine > AllStacks.Count() || numLine<=0)
             {
                 throw new IndexOutOfRangeException("Обращение к несуществующей стопке.");
             }
-
-            Stack oneStack = AllStacks[numLine-1];
-            ListMerge.Add(oneStack);
         }
 
-        
-        for (int i=1; i<ListMerge.Count(); i++)
+        int Aind = Convert.ToInt32(AllNumbers_Str[0]);
+        int Bind = Convert.ToInt32(AllNumbers_Str[1]);
+
+        if (Aind == Bind)
         {
-            if (ListMerge[i-1].item != ListMerge[i].item)
-            {
-                throw new DifferenceInItemException("Нельзя объединить стопки из разных предметов");
-            }
+            throw new DoubleStackException("Нельзя сложить стопку саму с собой.");
         }
 
-        int[] AllNumbsrs_Int = new int[AllNumbers_Str.Length];
-        for (int i=0; i<AllNumbsrs_Int.Length; i++)
-        {
-            AllNumbsrs_Int[i] = Convert.ToInt32(AllNumbers_Str[i]);
-        }
-
-        return AllNumbsrs_Int;
+        Stack a = AllStacks[Aind-1];
+        Stack b = AllStacks[Bind-1];
+        return (a,b);
     }
     static void NewStack_I()
     {
