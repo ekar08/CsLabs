@@ -78,7 +78,7 @@ public class Monster : GameObject
         if (player.ChangeHealth(-10))
         {
             
-            LogText = $"Монстр нанёс 10 урона. Здоровье: {player.Health}.";
+            LogText = $" | {Position.X} , {Position.Y} | Монстр нанёс 10 урона. Здоровье: {player.Health}.";
         }
         else
         {
@@ -116,19 +116,28 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
-        ReplayCell sessionCell = interactionsList[_step];
+        ReplayCell? sessionCell = interactionsList[_step-1];
         ReplayFrame currentFrame = new ReplayFrame(wordRowList,player.Health,_step,interactionsList.Length,sessionCell,AllLogs.ToString());
 
         return currentFrame;
     }
 
     public void Step() 
-    {
-        ReplayCell sessionCell = interactionsList[_step];
-        GameObject sessionGameObject = FindGameObject(sessionCell);
+    {   
+        if (_step < interactionsList.Length - 1)
+        {
+            ReplayCell? sessionCell = interactionsList[_step];
+            GameObject sessionGameObject = FindGameObject(sessionCell);
 
-        string sessionLog = sessionGameObject.Interact(player);
-        AllLogs.Append(sessionLog);
+            string sessionLog = sessionGameObject.Interact(player);
+            AllLogs.Append(sessionLog);
+            
+        }
+        else
+        {
+            _step = interactionsList.Length;
+            AllLogs.Clear();
+        }
     }
 
 
@@ -205,7 +214,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         return AllGameObjects;
     }
 
-    public GameObject? FindGameObject(ReplayCell currentCell)
+    public GameObject? FindGameObject(ReplayCell? currentCell)
     {
         foreach (GameObject gameObject in ListGameObjects)
         {
