@@ -40,7 +40,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     //пока единственный баг, это то, что у меня суднук не объект и что журнал не выводится нормально
     public void Step() //просто делает шаг
     {
-        if (_step <= interactionsList.Length - 1)
+        if (_step < interactionsList.Length - 1)
         {
             _step++;
             if (_step != interactionsList.Length)
@@ -48,7 +48,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                 currentCell = interactionsList[_step];
             }
             StepCheck();
-            
+
             string Log="";
 
             //currentCell == null, только до начала или после конца ходов, именно поэтому мы ничего не пишем в этом случае
@@ -58,8 +58,14 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             }
             
             AllLogs.Append(Log);
-        
+
+            if (_step == interactionsList.Length - 1)
+            {
+                AllLogs.Append($"Итоговое здоровье: {Health}");
+
+            }
         }
+        
         else
         {
             _step = interactionsList.Length;
@@ -99,7 +105,15 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                 else if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'M')
                 {
                     Health -= 10;
-                    statusPlayer = $"Монстр нанёс 10 урона. Здоровье: {Health}.";
+                    if (Health >= 0)
+                    {
+                        statusPlayer = $"Монстр нанёс 10 урона. Здоровье: {Health}.";
+                    }
+                    else
+                    {
+                        Health = 0;
+                        statusPlayer = $"Монстр атаковал. Здоровье: {Health}.";
+                    }
                 }
 
                 else if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'F')
