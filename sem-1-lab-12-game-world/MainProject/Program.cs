@@ -44,6 +44,12 @@ public class Player
         }
         return false;
     }
+
+    public Player()
+    {
+        maxHealth = 30;
+        Health = 30;
+    }
 }
 
 public abstract class GameObject
@@ -104,21 +110,25 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 {
     private string[] wordRowList = LoadFileWorld("world.txt");
     private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
-    private int _step = -1;
-    public Player player;
+    private int _step = 0;
+    public Player player = new Player();
     static List<GameObject> ListGameObjects;
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
-        
-        ReplayFrame currentFrame = new ReplayFrame(wordRowList,player.Health,_step+1,interactionsList.Length,null,AllLogs.ToString());
+        ReplayCell sessionCell = interactionsList[_step];
+        ReplayFrame currentFrame = new ReplayFrame(wordRowList,player.Health,_step,interactionsList.Length,sessionCell,AllLogs.ToString());
 
         return currentFrame;
     }
 
     public void Step() 
     {
-        
+        ReplayCell sessionCell = interactionsList[_step];
+        GameObject sessionGameObject = FindGameObject(sessionCell);
+
+        string sessionLog = sessionGameObject.Interact(player);
+        AllLogs.Append(sessionLog);
     }
 
 
