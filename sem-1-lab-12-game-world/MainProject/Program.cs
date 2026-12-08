@@ -27,7 +27,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
     private int _step = -1;
     private int Health = 30;
-    ReplayCell? currentCell;
+    ReplayCell? currentCell = null;
     private string statusPlayer;
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
@@ -76,16 +76,15 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     public void StepCheck()
     {
-        
-            string[] newWordRowList = wordRowList;
-            if (currentCell !=null)
+        string[] newWordRowList = wordRowList;
+        if (currentCell !=null)
+        {
+            if (currentCell.Value.Y>=wordRowList.Length || currentCell.Value.X>=wordRowList[0].Length)
             {
-                if (currentCell.Value.Y>=wordRowList.Length || currentCell.Value.X>=wordRowList[0].Length)
-                {
-                    statusPlayer = "Объект для взаимодействия отсутствует.";
-                }     
-                
-                else
+                statusPlayer = "Объект для взаимодействия отсутствует.";
+            }     
+            
+            else
             {
                 if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'C')
                 {
@@ -132,8 +131,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                     statusPlayer = "Объект для взаимодействия отсутствует.";
                 }
             }
-            }
-      
+        }
     }
 
     static ReplayCell[] LoadFileInteractions(string path)
