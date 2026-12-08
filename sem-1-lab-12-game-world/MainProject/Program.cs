@@ -32,17 +32,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
-        string Log="";
-
-        if (currentCell != null)
-        {
-            Log = $"Ход {_step+1} | ({currentCell.X},{currentCell.Y}) | {statusPlayer}"+Environment.NewLine;
-        }
         
-        AllLogs.Append(Log);
-        
-        
-
         ReplayFrame currentFrame = new ReplayFrame(wordRowList,Health,_step+1,interactionsList.Length,currentCell,AllLogs.ToString());
 
         return currentFrame;
@@ -58,6 +48,17 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                 currentCell = interactionsList[_step];
             }
             StepCheck();
+            
+            string Log="";
+
+            //currentCell == null, только до начала или после конца ходов, именно поэтому мы ничего не пишем в этом случае
+            if (currentCell != null)
+            {
+                Log = $"Ход {_step+1} | ({currentCell.Value.X},{currentCell.Value.Y}) | {statusPlayer}"+Environment.NewLine;
+            }
+            
+            AllLogs.Append(Log);
+        
         }
         else
         {
@@ -73,35 +74,35 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             string[] newWordRowList = wordRowList;
             if (currentCell !=null)
             {
-                if (currentCell.Y>=wordRowList.Length || currentCell.X>=wordRowList[0].Length)
+                if (currentCell.Value.Y>=wordRowList.Length || currentCell.Value.X>=wordRowList[0].Length)
                 {
                     statusPlayer = "Объект для взаимодействия отсутствует.";
                 }     
                 
                 else
             {
-                if (wordRowList[currentCell.Y][currentCell.X] == 'C')
+                if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'C')
                 {
                     statusPlayer = "Сундук открыт.";
-                    StringBuilder newWordRow = new StringBuilder(newWordRowList[currentCell.Y]);
-                    newWordRow[currentCell.X] = 'c';
+                    StringBuilder newWordRow = new StringBuilder(newWordRowList[currentCell.Value.Y]);
+                    newWordRow[currentCell.Value.X] = 'c';
 
-                    newWordRowList[currentCell.Y] = Convert.ToString(newWordRow);
+                    newWordRowList[currentCell.Value.Y] = Convert.ToString(newWordRow);
                     wordRowList = newWordRowList;
                 }
 
-                else if (wordRowList[currentCell.Y][currentCell.X] == 'c')
+                else if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'c')
                 {
                     statusPlayer = "Сундук уже открыт.";
                 }
 
-                else if (wordRowList[currentCell.Y][currentCell.X] == 'M')
+                else if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'M')
                 {
                     Health -= 10;
                     statusPlayer = $"Монстр нанёс 10 урона. Здоровье: {Health}.";
                 }
 
-                else if (wordRowList[currentCell.Y][currentCell.X] == 'F')
+                else if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'F')
                 {
                     Health += 5;
                     statusPlayer = $"Костёр восстановил 5 здоровья. Здоровье: {Health}.";
