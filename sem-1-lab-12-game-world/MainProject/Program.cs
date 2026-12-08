@@ -27,17 +27,20 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
     private int _step = -1;
     private int Health = 30;
-    ReplayCell currentCell;
+    ReplayCell? currentCell;
     private string statusPlayer;
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
-        string Log = $"Ход {_step+1} | ({currentCell.X},{currentCell.Y}) | {statusPlayer}"+Environment.NewLine;
+        string Log="";
 
-        if (_step < interactionsList.Length - 1)
+        if (currentCell != null)
         {
-            AllLogs.Append(Log);
+            Log = $"Ход {_step+1} | ({currentCell.X},{currentCell.Y}) | {statusPlayer}"+Environment.NewLine;
         }
+        
+        AllLogs.Append(Log);
+        
         
 
         ReplayFrame currentFrame = new ReplayFrame(wordRowList,Health,_step+1,interactionsList.Length,currentCell,AllLogs.ToString());
@@ -47,7 +50,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     //пока единственный баг, это то, что у меня суднук не объект и что журнал не выводится нормально
     public void Step() //просто делает шаг
     {
-        if (_step < interactionsList.Length - 1)
+        if (_step <= interactionsList.Length - 1)
         {
             _step++;
             if (_step != interactionsList.Length)
@@ -56,12 +59,14 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             }
             
             string[] newWordRowList = wordRowList;
-
-            if (currentCell.Y>=wordRowList.Length || currentCell.X>=wordRowList[0].Length)
+            if (currentCell !=null)
             {
-                statusPlayer = "Объект для взаимодействия отсутствует.";
-            }     
-            else
+                if (currentCell.Y>=wordRowList.Length || currentCell.X>=wordRowList[0].Length)
+                {
+                    statusPlayer = "Объект для взаимодействия отсутствует.";
+                }     
+                
+                else
             {
                 if (wordRowList[currentCell.Y][currentCell.X] == 'C')
                 {
@@ -100,6 +105,13 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                     statusPlayer = "Объект для взаимодействия отсутствует.";
                 }
             }
+            }
+        }
+        else
+        {
+            _step = interactionsList.Length;
+            AllLogs.Clear();
+            currentCell = null;
         }
     }
 
