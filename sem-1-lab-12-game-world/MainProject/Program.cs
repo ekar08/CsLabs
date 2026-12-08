@@ -16,6 +16,8 @@ internal static class Program
     {
         ReplayScreen.Run(new Session());
     }
+
+
 }
 
 public class Player
@@ -46,9 +48,20 @@ public class Player
 
 public abstract class GameObject
 {
-    ReplayCell position;
-    char type;
+    public ReplayCell Position { get; }
+    public abstract char MapSymbol { get; }
     public abstract string Interact(Player player);
+
+    public GameObject(string pos)
+    {
+        string[] xy = pos.Split('|');
+
+        Position = new ReplayCell
+        {
+            X = Convert.ToInt32(xy[0]),
+            Y = Convert.ToInt32(xy[1]),
+        };
+    }
 }
 
 
@@ -70,6 +83,19 @@ public class Monster : GameObject
 
         return LogText;
     }
+
+    public override char MapSymbol
+    {
+        get
+        {
+            return 'M';
+        }
+    }
+
+    public Monster(string pos) : base(pos)
+    {
+        
+    }
 }
 
 
@@ -81,14 +107,14 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     private string[] wordRowList = LoadFileWorld("world.txt");
     private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
     private int _step = -1;
-    private int Health = 30;
-    ReplayCell? currentCell = null;
-    private string statusPlayer;
+    public Player player;
+    static List<GameObject> ListGameObjects;
+    private string statusPlayer; //
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
         
-        ReplayFrame currentFrame = new ReplayFrame(wordRowList,Health,_step+1,interactionsList.Length,currentCell,AllLogs.ToString());
+        ReplayFrame currentFrame = new ReplayFrame(wordRowList,player.Health,_step+1,interactionsList.Length,null,AllLogs.ToString());
 
         return currentFrame;
     }
@@ -116,7 +142,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
             if (_step == interactionsList.Length - 1)
             {
-                AllLogs.Append($"Итоговое здоровье: {Health}");
+                AllLogs.Append($"Итоговое здоровье: {player.Health}");
 
             }
         }
@@ -132,61 +158,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     public void StepCheck()
     {
         string[] newWordRowList = wordRowList;
-        if (currentCell !=null)
-        {
-            if (currentCell.Value.Y>=wordRowList.Length || currentCell.Value.X>=wordRowList[0].Length)
-            {
-                statusPlayer = "Объект для взаимодействия отсутствует.";
-            }     
-            
-            else
-            {
-                if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'C')
-                {
-                    statusPlayer = "Сундук открыт.";
-                    StringBuilder newWordRow = new StringBuilder(newWordRowList[currentCell.Value.Y]);
-                    newWordRow[currentCell.Value.X] = 'c';
-
-                    newWordRowList[currentCell.Value.Y] = Convert.ToString(newWordRow);
-                    wordRowList = newWordRowList;
-                }
-
-                else if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'c')
-                {
-                    statusPlayer = "Сундук уже открыт.";
-                }
-
-                else if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'M')
-                {
-                    Health -= 10;
-                    if (Health >= 0)
-                    {
-                        statusPlayer = $"Монстр нанёс 10 урона. Здоровье: {Health}.";
-                    }
-                    else
-                    {
-                        Health = 0;
-                        statusPlayer = $"Монстр атаковал. Здоровье: {Health}.";
-                    }
-                }
-
-                else if (wordRowList[currentCell.Value.Y][currentCell.Value.X] == 'F')
-                {
-                    Health += 5;
-                    statusPlayer = $"Костёр восстановил 5 здоровья. Здоровье: {Health}.";
-                    if (Health > 30)
-                    {
-                        Health = 30;
-                        statusPlayer = "У игрока уже полное здоровье.";
-                    }
-                }
-
-                else
-                {
-                    statusPlayer = "Объект для взаимодействия отсутствует.";
-                }
-            }
-        }
+        
     }
 
     static ReplayCell[] LoadFileInteractions(string path)
@@ -237,6 +209,27 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             newFile[i] = file[i+1];
         }
         
+        ListGameObjects = LoadGameObjects(newFile);
+
         return newFile;
+    }
+
+    static List<GameObject> LoadGameObjects(string[] map)
+    {
+        List<GameObject> AllGameObjects = new List<GameObject>();
+        for (int i=0; i<map.Length; i++)
+        {
+            string row = map[i];
+
+            for (int j=0; j<row.Length; j++)
+            {
+                if (row[j] == 'M')
+                {
+                    AllGameObjects.Add(new Monster($"{j}|{i}"));
+                }
+            }
+        }
+
+        return AllGameObjects;
     }
 }
