@@ -34,17 +34,11 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     {
         string Log = $"Ход {_step+1} | ({currentCell.X},{currentCell.Y}) | {statusPlayer}"+Environment.NewLine;
 
-        if (_step + 1 == 0)
+        if (_step < interactionsList.Length - 1)
         {
-            Log = "";
+            AllLogs.Append(Log);
         }
-
-        AllLogs.Append(Log);
-
-        if (_step == 18)
-        {
-            AllLogs.Clear();
-        }
+        
 
         ReplayFrame currentFrame = new ReplayFrame(wordRowList,Health,_step+1,interactionsList.Length,currentCell,AllLogs.ToString());
 
@@ -53,57 +47,60 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     //пока единственный баг, это то, что у меня суднук не объект и что журнал не выводится нормально
     public void Step() //просто делает шаг
     {
-
-        _step++;
-        currentCell = interactionsList[_step];
-        
-        string[] newWordRowList = wordRowList;
-
-        if (currentCell.Y>=wordRowList.Length || currentCell.X>=wordRowList[0].Length)
+        if (_step < interactionsList.Length - 1)
         {
-            statusPlayer = "Объект для взаимодействия отсутствует.";
-        }     
-        else
-        {
-            if (wordRowList[currentCell.Y][currentCell.X] == 'C')
+            _step++;
+            if (_step != interactionsList.Length)
             {
-                statusPlayer = "Сундук открыт.";
-                StringBuilder newWordRow = new StringBuilder(newWordRowList[currentCell.Y]);
-                newWordRow[currentCell.X] = 'c';
-
-                newWordRowList[currentCell.Y] = Convert.ToString(newWordRow);
-                wordRowList = newWordRowList;
+                currentCell = interactionsList[_step];
             }
+            
+            string[] newWordRowList = wordRowList;
 
-            else if (wordRowList[currentCell.Y][currentCell.X] == 'c')
-            {
-                statusPlayer = "Сундук уже открыт.";
-            }
-
-            else if (wordRowList[currentCell.Y][currentCell.X] == 'M')
-            {
-                Health -= 10;
-                statusPlayer = $"Монстр нанёс 10 урона. Здоровье: {Health}.";
-            }
-
-            else if (wordRowList[currentCell.Y][currentCell.X] == 'F')
-            {
-                Health += 5;
-                statusPlayer = $"Костёр восстановил 5 здоровья. Здоровье: {Health}.";
-                if (Health > 30)
-                {
-                    Health = 30;
-                    statusPlayer = "У игрока уже полное здоровье.";
-                }
-            }
-
-            else
+            if (currentCell.Y>=wordRowList.Length || currentCell.X>=wordRowList[0].Length)
             {
                 statusPlayer = "Объект для взаимодействия отсутствует.";
-            }
+            }     
+            else
+            {
+                if (wordRowList[currentCell.Y][currentCell.X] == 'C')
+                {
+                    statusPlayer = "Сундук открыт.";
+                    StringBuilder newWordRow = new StringBuilder(newWordRowList[currentCell.Y]);
+                    newWordRow[currentCell.X] = 'c';
 
+                    newWordRowList[currentCell.Y] = Convert.ToString(newWordRow);
+                    wordRowList = newWordRowList;
+                }
+
+                else if (wordRowList[currentCell.Y][currentCell.X] == 'c')
+                {
+                    statusPlayer = "Сундук уже открыт.";
+                }
+
+                else if (wordRowList[currentCell.Y][currentCell.X] == 'M')
+                {
+                    Health -= 10;
+                    statusPlayer = $"Монстр нанёс 10 урона. Здоровье: {Health}.";
+                }
+
+                else if (wordRowList[currentCell.Y][currentCell.X] == 'F')
+                {
+                    Health += 5;
+                    statusPlayer = $"Костёр восстановил 5 здоровья. Здоровье: {Health}.";
+                    if (Health > 30)
+                    {
+                        Health = 30;
+                        statusPlayer = "У игрока уже полное здоровье.";
+                    }
+                }
+
+                else
+                {
+                    statusPlayer = "Объект для взаимодействия отсутствует.";
+                }
             }
-        
+        }
     }
 
     static ReplayCell[] LoadFileInteractions(string path)
