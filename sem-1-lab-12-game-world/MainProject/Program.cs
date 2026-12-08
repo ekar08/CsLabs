@@ -57,7 +57,19 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             {
                 currentCell = interactionsList[_step];
             }
-            
+            StepCheck();
+        }
+        else
+        {
+            _step = interactionsList.Length;
+            AllLogs.Clear();
+            currentCell = null;
+        }
+    }
+
+    public void StepCheck()
+    {
+        
             string[] newWordRowList = wordRowList;
             if (currentCell !=null)
             {
@@ -106,13 +118,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                 }
             }
             }
-        }
-        else
-        {
-            _step = interactionsList.Length;
-            AllLogs.Clear();
-            currentCell = null;
-        }
+      
     }
 
     static ReplayCell[] LoadFileInteractions(string path)
