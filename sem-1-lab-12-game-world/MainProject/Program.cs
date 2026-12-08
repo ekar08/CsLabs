@@ -78,11 +78,11 @@ public class Monster : GameObject
         if (player.ChangeHealth(-10))
         {
             
-            LogText = $" | {Position.X} , {Position.Y} | Монстр нанёс 10 урона. Здоровье: {player.Health}.";
+            LogText = $" | {Position.X} , {Position.Y} | Монстр нанёс 10 урона. Здоровье: {player.Health}." + Environment.NewLine;
         }
         else
         {
-            LogText = $"Монстр атаковал. Здоровье: {player.Health}.";
+            LogText = $"Монстр атаковал. Здоровье: {player.Health}." + Environment.NewLine;
         }
 
         return LogText;
@@ -103,44 +103,46 @@ public class Monster : GameObject
 }
 
 
-// В демо карта и результаты двух ходов заданы прямо в массиве снимков.
-// В своей реализации загрузите карту из world.txt и действия из interactions.txt.
-// Передайте в ReplayScreen.Run свой сеанс, который выполняет действия и формирует снимки.
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
     private string[] wordRowList = LoadFileWorld("world.txt");
     private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
-    private int _step = 0;
+    private int _step = -1;
     public Player player = new Player();
     static List<GameObject> ListGameObjects;
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
-        ReplayCell? sessionCell = interactionsList[_step-1];
-        ReplayFrame currentFrame = new ReplayFrame(wordRowList,player.Health,_step,interactionsList.Length,sessionCell,AllLogs.ToString());
+        ReplayCell? sessionCell = GetReplayCell();
+        ReplayFrame currentFrame = new ReplayFrame(wordRowList,player.Health,_step+1,interactionsList.Length,sessionCell,AllLogs.ToString());
 
         return currentFrame;
     }
 
     public void Step() 
     {   
-        if (_step < interactionsList.Length - 1)
+        _step++;
+        ReplayCell? sessionCell = GetReplayCell();
+        
+        if (sessionCell != null)
         {
-            ReplayCell? sessionCell = interactionsList[_step];
             GameObject sessionGameObject = FindGameObject(sessionCell);
 
             string sessionLog = sessionGameObject.Interact(player);
             AllLogs.Append(sessionLog);
-            
         }
-        else
-        {
-            _step = interactionsList.Length;
-            AllLogs.Clear();
-        }
+
     }
 
-
+    public ReplayCell? GetReplayCell()
+    {
+        if (_step >= 0 && _step < interactionsList.Length)
+        {
+            ReplayCell? sessionCell = interactionsList[_step];
+            return sessionCell;
+        }
+        return null;
+    }
     static ReplayCell[] LoadFileInteractions(string path)
     {
         string ful_path = $"./{path}";
