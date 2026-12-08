@@ -103,6 +103,39 @@ public class Monster : GameObject
 }
 
 
+public class Fire : GameObject
+{
+    public override string Interact(Player player)
+    {
+        string LogText;
+
+        if (player.ChangeHealth(5))
+        {
+            
+            LogText = $" | {Position.X} , {Position.Y} | Костёр восстановил 5 здоровья. Здоровье: {player.Health}." + Environment.NewLine;
+        }
+        else
+        {
+            LogText = $"У игрока уже полное здоровье.." + Environment.NewLine;
+        }
+
+        return LogText;
+    }
+
+    public override char MapSymbol
+    {
+        get
+        {
+            return 'F';
+        }
+    }
+
+    public Fire(int inputX, int inputY) : base(inputX, inputY)
+    {
+        
+    }
+}
+
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
     private string[] wordRowList = LoadFileWorld("world.txt");
@@ -209,6 +242,11 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                 if (row[j] == 'M')
                 {
                     AllGameObjects.Add(new Monster(j,i));
+                }
+
+                if (row[j] == 'F')
+                {
+                    AllGameObjects.Add(new Fire(j,i));
                 }
             }
         }
