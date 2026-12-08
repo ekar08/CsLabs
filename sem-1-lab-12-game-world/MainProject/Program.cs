@@ -20,7 +20,28 @@ internal static class Program
 
 public class Player
 {
-    public int Health = 30;
+    public int maxHealth { get; }
+    public int Health { get; private set;  }
+    public bool ChangeHealth(int change)
+    {
+        int oldHealth = Health;
+        Health += change;
+        
+        if (Health > maxHealth)
+        {
+            Health = maxHealth;
+        }
+        if (Health < 0)
+        {
+            Health = 0;
+        }
+
+        if (Health - oldHealth == change)
+        {
+            return true;
+        }
+        return false;
+    }
 }
 
 public abstract class GameObject
@@ -35,19 +56,22 @@ public class Monster : GameObject
 {
     public override string Interact(Player player)
     {
-        player.Health -= 10;
+        string LogText;
 
-        string LogText = $"Монстр нанёс 10 урона. Здоровье: {player.Health}.";
-        
-        if (player.Health < 0)
+        if (player.ChangeHealth(-10))
         {
-            player.Health = 0;
+            
+            LogText = $"Монстр нанёс 10 урона. Здоровье: {player.Health}.";
+        }
+        else
+        {
             LogText = $"Монстр атаковал. Здоровье: {player.Health}.";
         }
 
         return LogText;
     }
 }
+
 
 // В демо карта и результаты двух ходов заданы прямо в массиве снимков.
 // В своей реализации загрузите карту из world.txt и действия из interactions.txt.
