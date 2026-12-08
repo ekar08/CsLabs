@@ -82,7 +82,7 @@ public class Monster : GameObject
         }
         else
         {
-            LogText = $"Монстр атаковал. Здоровье: {player.Health}." + Environment.NewLine;
+            LogText = $" | {Position.X} , {Position.Y} | Монстр атаковал. Здоровье: {player.Health}." + Environment.NewLine;
         }
 
         return LogText;
@@ -102,7 +102,6 @@ public class Monster : GameObject
     }
 }
 
-
 public class Fire : GameObject
 {
     public override string Interact(Player player)
@@ -116,7 +115,7 @@ public class Fire : GameObject
         }
         else
         {
-            LogText = $"У игрока уже полное здоровье.." + Environment.NewLine;
+            LogText = $" | {Position.X} , {Position.Y} | У игрока уже полное здоровье.." + Environment.NewLine;
         }
 
         return LogText;
@@ -136,6 +135,44 @@ public class Fire : GameObject
     }
 }
 
+public class Chest : GameObject
+{
+    public bool isOpen;
+    public override string Interact(Player player)
+    {
+        string LogText;
+
+        if (isOpen)
+        {
+            
+            LogText = $" | {Position.X} , {Position.Y} | Сундук уже открыт." + Environment.NewLine;
+        }
+        else
+        {
+            LogText = $" | {Position.X} , {Position.Y} | Сундук открыт." + Environment.NewLine;
+            isOpen = true;
+        }
+
+        return LogText;
+    }
+
+    public override char MapSymbol
+    {
+        get
+        {
+            if (isOpen)
+            {
+                return 'c';
+            }
+            return 'C';
+        }
+    }
+
+    public Chest(int inputX, int inputY) : base(inputX, inputY)
+    {
+        isOpen = false;
+    }
+}
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
     private string[] wordRowList = LoadFileWorld("world.txt");
@@ -247,6 +284,11 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                 if (row[j] == 'F')
                 {
                     AllGameObjects.Add(new Fire(j,i));
+                }
+
+                if (row[j] == 'C')
+                {
+                    AllGameObjects.Add(new Chest(j,i));
                 }
             }
         }
