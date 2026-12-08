@@ -34,7 +34,7 @@ public static class ReplayScreen
                 return;
             }
 
-            if (key == ConsoleKey.Spacebar && frame.CompletedSteps < frame.TotalSteps)
+            if (key == ConsoleKey.Spacebar && frame.CompletedSteps < frame.TotalSteps+1)
             {
                 session.Step();
             }
