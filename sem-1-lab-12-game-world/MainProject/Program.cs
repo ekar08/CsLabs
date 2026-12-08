@@ -18,6 +18,37 @@ internal static class Program
     }
 }
 
+public class Player
+{
+    public int Health = 30;
+}
+
+public abstract class GameObject
+{
+    ReplayCell position;
+    char type;
+    public abstract string Interact(Player player);
+}
+
+
+public class Monster : GameObject
+{
+    public override string Interact(Player player)
+    {
+        player.Health -= 10;
+
+        string LogText = $"Монстр нанёс 10 урона. Здоровье: {player.Health}.";
+        
+        if (player.Health < 0)
+        {
+            player.Health = 0;
+            LogText = $"Монстр атаковал. Здоровье: {player.Health}.";
+        }
+
+        return LogText;
+    }
+}
+
 // В демо карта и результаты двух ходов заданы прямо в массиве снимков.
 // В своей реализации загрузите карту из world.txt и действия из interactions.txt.
 // Передайте в ReplayScreen.Run свой сеанс, который выполняет действия и формирует снимки.
