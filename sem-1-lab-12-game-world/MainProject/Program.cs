@@ -52,14 +52,12 @@ public abstract class GameObject
     public abstract char MapSymbol { get; }
     public abstract string Interact(Player player);
 
-    public GameObject(string pos)
+    public GameObject(int inputX, int inputY)
     {
-        string[] xy = pos.Split('|');
-
         Position = new ReplayCell
         {
-            X = Convert.ToInt32(xy[0]),
-            Y = Convert.ToInt32(xy[1]),
+            X = inputX,
+            Y = inputY,
         };
     }
 }
@@ -92,7 +90,7 @@ public class Monster : GameObject
         }
     }
 
-    public Monster(string pos) : base(pos)
+    public Monster(int inputX, int inputY) : base(inputX, inputY)
     {
         
     }
@@ -109,7 +107,6 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     private int _step = -1;
     public Player player;
     static List<GameObject> ListGameObjects;
-    private string statusPlayer; //
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
@@ -118,48 +115,12 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
         return currentFrame;
     }
-    //пока единственный баг, это то, что у меня суднук не объект и что журнал не выводится нормально
-    public void Step() //просто делает шаг
+
+    public void Step() 
     {
-        if (_step < interactionsList.Length - 1)
-        {
-            _step++;
-            if (_step != interactionsList.Length)
-            {
-                currentCell = interactionsList[_step];
-            }
-            StepCheck();
-
-            string Log="";
-
-            //currentCell == null, только до начала или после конца ходов, именно поэтому мы ничего не пишем в этом случае
-            if (currentCell != null)
-            {
-                Log = $"Ход {_step+1} | ({currentCell.Value.X},{currentCell.Value.Y}) | {statusPlayer}"+Environment.NewLine;
-            }
-            
-            AllLogs.Append(Log);
-
-            if (_step == interactionsList.Length - 1)
-            {
-                AllLogs.Append($"Итоговое здоровье: {player.Health}");
-
-            }
-        }
-        
-        else
-        {
-            _step = interactionsList.Length;
-            AllLogs.Clear();
-            currentCell = null;
-        }
-    }
-
-    public void StepCheck()
-    {
-        string[] newWordRowList = wordRowList;
         
     }
+
 
     static ReplayCell[] LoadFileInteractions(string path)
     {
@@ -183,6 +144,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         return allPositions;
 
     }
+
     static string[] LoadFileWorld(string path)
     {
         string ful_path = $"./{path}";
@@ -225,11 +187,23 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             {
                 if (row[j] == 'M')
                 {
-                    AllGameObjects.Add(new Monster($"{j}|{i}"));
+                    AllGameObjects.Add(new Monster(j,i));
                 }
             }
         }
 
         return AllGameObjects;
+    }
+
+    public GameObject? FindGameObject(ReplayCell currentCell)
+    {
+        foreach (GameObject gameObject in ListGameObjects)
+        {
+            if (gameObject.Position == currentCell)
+            {
+                return gameObject;
+            }
+        }
+        return null;
     }
 }
