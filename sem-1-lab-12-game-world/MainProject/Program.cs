@@ -55,7 +55,7 @@ public class Player
 public abstract class GameObject
 {
     public ReplayCell Position { get; }
-    public abstract char MapSymbol { get; }
+    public abstract char MapSymbol { get; protected set;}
     public abstract string Interact(Player player);
 
     public GameObject(int inputX, int inputY)
@@ -75,7 +75,7 @@ public class NotInteractive : GameObject
         MapSymbol = symbol;
     }
 
-    public override char MapSymbol { get; }
+    public override char MapSymbol { get; protected set; }
 
     public override string Interact(Player player)
     {
@@ -86,7 +86,7 @@ public class NotInteractive : GameObject
 public class Monster : GameObject
 {
 
-    public override char MapSymbol { get; }
+    public override char MapSymbol { get; protected set;}
 
     public Monster(int inputX, int inputY) : base(inputX, inputY)
     {
@@ -114,7 +114,7 @@ public class Monster : GameObject
 
 public class Fire : GameObject
 {
-    public override char MapSymbol {get;}
+    public override char MapSymbol { get; protected set; }
 
     public Fire(int inputX, int inputY) : base(inputX, inputY)
     {
@@ -143,21 +143,13 @@ public class Chest : GameObject
 {
     public bool isOpen;
 
-    public override char MapSymbol {get;}
+    public override char MapSymbol { get; protected set; }
 
     public Chest(int inputX, int inputY) : base(inputX, inputY)
     {
         isOpen = false;
 
-        if (isOpen)
-        {
-            MapSymbol = 'c';
-        }
-
-        else
-        {
-            MapSymbol = 'C';
-        }
+        MapSymbol = 'C';
     }
 
     public override string Interact(Player player)
@@ -173,6 +165,8 @@ public class Chest : GameObject
         {
             LogText = $" | ({Position.X}, {Position.Y}) | Сундук открыт." + Environment.NewLine;
             isOpen = true;
+            MapSymbol = 'c';
+
         }
 
         return LogText;
@@ -204,8 +198,9 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         if (sessionCell != null)
         {
             GameObject sessionGameObject = FindGameObject(sessionCell);
-
+            
             string sessionLog = $"Ход {_step+1}{sessionGameObject.Interact(player)}";
+            ChangeMap(sessionGameObject);
             AllLogs.Append(sessionLog);
 
             if (_step == interactionsList.Length - 1)
@@ -216,14 +211,20 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     }
 
-    // public string[] ChangeMap(GameObject changeGameObject)
-    // {
-    //     int changeX = changeGameObject.Position.X;
-    //     int changeY = changeGameObject.Position.Y;
+    public void ChangeMap(GameObject changeGameObject)
+    {
+        int changeX = changeGameObject.Position.X;
+        int changeY = changeGameObject.Position.Y;
 
-    //     string changeMapRow = wordRowList[changeY];
+        char changeMapSymbol = wordRowList[changeY][changeX];
         
-    // }
+        if (changeGameObject.MapSymbol != changeMapSymbol)
+        {
+            StringBuilder newRow = new StringBuilder(wordRowList[changeY]);
+            newRow[changeX] = changeGameObject.MapSymbol;
+            wordRowList[changeY] = newRow.ToString();
+        }
+    }
     public ReplayCell? GetReplayCell()
     {
         if (_step >= 0 && _step < interactionsList.Length)
@@ -310,6 +311,8 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                 {
                     AllGameObjects.Add(new Chest(j,i));
                 }
+
+                
             }
         }
 
