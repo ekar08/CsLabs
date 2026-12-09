@@ -78,11 +78,11 @@ public class Monster : GameObject
         if (player.ChangeHealth(-10))
         {
             
-            LogText = $" | {Position.X} , {Position.Y} | Монстр нанёс 10 урона. Здоровье: {player.Health}." + Environment.NewLine;
+            LogText = $" | ({Position.X}, {Position.Y}) | Монстр нанёс 10 урона. Здоровье: {player.Health}." + Environment.NewLine;
         }
         else
         {
-            LogText = $" | {Position.X} , {Position.Y} | Монстр атаковал. Здоровье: {player.Health}." + Environment.NewLine;
+            LogText = $" | ({Position.X}, {Position.Y}) | Монстр атаковал. Здоровье: {player.Health}." + Environment.NewLine;
         }
 
         return LogText;
@@ -111,11 +111,11 @@ public class Fire : GameObject
         if (player.ChangeHealth(5))
         {
             
-            LogText = $" | {Position.X} , {Position.Y} | Костёр восстановил 5 здоровья. Здоровье: {player.Health}." + Environment.NewLine;
+            LogText = $" | ({Position.X}, {Position.Y}) | Костёр восстановил 5 здоровья. Здоровье: {player.Health}." + Environment.NewLine;
         }
         else
         {
-            LogText = $" | {Position.X} , {Position.Y} | У игрока уже полное здоровье.." + Environment.NewLine;
+            LogText = $" | ({Position.X}, {Position.Y}) | У игрока уже полное здоровье.." + Environment.NewLine;
         }
 
         return LogText;
@@ -145,11 +145,11 @@ public class Chest : GameObject
         if (isOpen)
         {
             
-            LogText = $" | {Position.X} , {Position.Y} | Сундук уже открыт." + Environment.NewLine;
+            LogText = $" | ({Position.X}, {Position.Y}) | Сундук уже открыт." + Environment.NewLine;
         }
         else
         {
-            LogText = $" | {Position.X} , {Position.Y} | Сундук открыт." + Environment.NewLine;
+            LogText = $" | ({Position.X}, {Position.Y}) | Сундук открыт." + Environment.NewLine;
             isOpen = true;
         }
 
@@ -198,8 +198,13 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         {
             GameObject sessionGameObject = FindGameObject(sessionCell);
 
-            string sessionLog = sessionGameObject.Interact(player);
+            string sessionLog = $"Ход {_step+1}{sessionGameObject.Interact(player)}";
             AllLogs.Append(sessionLog);
+
+            if (_step == interactionsList.Length - 1)
+            {
+                AllLogs.Append($"Итоговое здоровье: {player.Health}.");
+            }
         }
 
     }
