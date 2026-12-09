@@ -20,6 +20,15 @@ internal static class Program
 
 }
 
+public static class StringBuiderExtention
+{
+    public static void AppendGameEvent(this StringBuilder LogText, string log)
+    {
+        LogText.Append(log);
+        File.WriteAllText("game.log", LogText.ToString());
+    }
+}
+
 public class Player
 {
     public int maxHealth { get; }
@@ -118,7 +127,7 @@ public class Fire : GameObject
     public Fire(ReplayCell objectsPos) : base(objectsPos)
     {
         MapSymbol = 'F';
-     isUpdate = false;
+        isUpdate = false;
     }
     public override bool isUpdate {get; set;}
     public override string Interact(Player player)
@@ -206,11 +215,11 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             ChangeMap(sessionGameObject);
 
 
-            AllLogs.Append(sessionLog);
+            AllLogs.AppendGameEvent(sessionLog);
 
             if (_step == interactionsList.Length - 1)
             {
-                AllLogs.Append($"Итоговое здоровье: {player.Health}.");
+                AllLogs.AppendGameEvent($"Итоговое здоровье: {player.Health}.");
             }
         }
 
