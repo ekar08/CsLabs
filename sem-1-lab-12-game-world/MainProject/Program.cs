@@ -200,7 +200,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         {
             GameObject sessionGameObject = FindGameObject(sessionCell);
             
-            string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + ListGameObjects.Count + Environment.NewLine;
+            string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + Environment.NewLine;
 
 
             ChangeMap(sessionGameObject);
@@ -316,6 +316,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             }
             if (isExist)
             {
+                isExist = false;
                 continue;
             }
 
