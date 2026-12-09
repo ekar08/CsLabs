@@ -2,23 +2,44 @@
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        Console.Write("Hello bro. Let's create your own character!\nName: ");
-        string name = Console.ReadLine();
-        Console.Write("Age: ");
-        string tmp = Console.ReadLine();
-        Console.WriteLine("Accepted!!");
-        int age = Convert.ToInt32(tmp);
-        Console.WriteLine("==================================================\nAdditional Information about your character:");
-        Console.Write($"20 years later, the character's name will still be {name},\nbut the character will be ");
-        if (age+20==67)
-        {
-            Console.Write("(hehehe~) ");
+        Console.Write("Регистрация пользователя началась\nВведите логин: ");
+        string login = Console.ReadLine();
 
-        }
-        
-        Console.WriteLine($"{age+20}, not {age}");
-        
+        Console.Write("Введите ваш возраст: ");
+        int age = Convert.ToInt32(Console.ReadLine());
+
+        Console.Write("Введите страну: ");
+        string country = Console.ReadLine();
+
+        Console.Write("Введите класс персонажа: ");
+        string clas = Console.ReadLine();
+
+        Console.Write("Введите любимую игру: ");
+        string favgame = Console.ReadLine();
+
+        Console.Write("Введите ваш уровень: ");
+        int level = Convert.ToInt32(Console.ReadLine());
+
+        Console.Write("Введите ваше игровое время (часов в неделю): ");
+        int hours = Convert.ToInt32(Console.ReadLine());
+
+        Console.WriteLine(
+            $"""
+
+            
+            ╔  ▸ карточка игрока ◂
+            ╠══════════════════════════════
+            ║ ◇ Логин.          {login}
+            ║ ◇ Возраст.        {age}
+            ║ ◇ Страна.         {country}
+            ║ ◇ Класс.          {clas}
+            ║ ◇ Любимая игра.   {favgame}
+            ║ ◇ Уровень.        {level}
+            ║ ◇ Часов в неделю. {hours}
+            ╠══════════════════════════════
+            ╚  ▸ карточка пользователя успешно создана ◂
+            """);
     }
 }
