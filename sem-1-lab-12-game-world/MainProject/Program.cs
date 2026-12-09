@@ -57,6 +57,7 @@ public abstract class GameObject
     public ReplayCell Position { get; }
     public abstract char MapSymbol { get; protected set;}
     public abstract string Interact(Player player);
+    public abstract bool isUpdate {get; set;}
 
     public GameObject(ReplayCell objectsPos)
     {
@@ -69,8 +70,9 @@ public class NotInteractive : GameObject
     public NotInteractive(ReplayCell objectsPos, char symbol) : base(objectsPos)
     {
         MapSymbol = symbol;
+        isUpdate = false;
     }
-
+    public override bool isUpdate {get; set;}
     public override char MapSymbol { get; protected set; }
 
     public override string Interact(Player player)
@@ -87,8 +89,9 @@ public class Monster : GameObject
     public Monster(ReplayCell objectsPos) : base(objectsPos)
     {
         MapSymbol = 'M';
+        isUpdate = false;
     }
-
+    public override bool isUpdate {get; set;}
     public override string Interact(Player player)
     {
         string LogText;
@@ -115,8 +118,9 @@ public class Fire : GameObject
     public Fire(ReplayCell objectsPos) : base(objectsPos)
     {
         MapSymbol = 'F';
+     isUpdate = false;
     }
-
+    public override bool isUpdate {get; set;}
     public override string Interact(Player player)
     {
         string LogText;
@@ -128,7 +132,7 @@ public class Fire : GameObject
         }
         else
         {
-            LogText = $"У игрока уже полное здоровье..";
+            LogText = $"У игрока уже полное здоровье.";
         }
 
         return LogText;
@@ -144,10 +148,10 @@ public class Chest : GameObject
     public Chest(ReplayCell objectsPos) : base(objectsPos)
     {
         isOpen = false;
-
         MapSymbol = 'C';
+        isUpdate = false;
     }
-
+    public override bool isUpdate {get; set;}
     public override string Interact(Player player)
     {
         string LogText;
@@ -161,6 +165,7 @@ public class Chest : GameObject
         {
             LogText = $"Сундук открыт.";
             isOpen = true;
+            isUpdate = true;
             MapSymbol = 'c';
 
         }
@@ -209,22 +214,23 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     public void ChangeMap(GameObject changeGameObject)
     {
-        if (changeGameObject is NotInteractive)
+        if (changeGameObject.isUpdate)
         {
-            return;
-        }
-        
-        int changeX = changeGameObject.Position.X;
-        int changeY = changeGameObject.Position.Y;
+            int changeX = changeGameObject.Position.X;
+            int changeY = changeGameObject.Position.Y;
 
-        char changeMapSymbol = wordRowList[changeY][changeX];
-        
-        if (changeGameObject.MapSymbol != changeMapSymbol)
-        {
-            StringBuilder newRow = new StringBuilder(wordRowList[changeY]);
-            newRow[changeX] = changeGameObject.MapSymbol;
-            wordRowList[changeY] = newRow.ToString();
+            char changeMapSymbol = wordRowList[changeY][changeX];
+            
+            if (changeGameObject.MapSymbol != changeMapSymbol)
+            {
+                StringBuilder newRow = new StringBuilder(wordRowList[changeY]);
+                newRow[changeX] = changeGameObject.MapSymbol;
+                wordRowList[changeY] = newRow.ToString();
+            }
+            changeGameObject.isUpdate = false;
         }
+        
+        
     }
     public ReplayCell? GetReplayCell()
     {
