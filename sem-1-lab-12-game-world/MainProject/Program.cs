@@ -75,7 +75,7 @@ public class NotInteractive : GameObject
 
     public override string Interact(Player player)
     {
-        return $" | ({Position.X}, {Position.Y}) | Объект для взаимодействия отсутствует.";
+        return $"Объект для взаимодействия отсутствует.";
     }
 
 }
@@ -96,11 +96,11 @@ public class Monster : GameObject
         if (player.ChangeHealth(-10))
         {
             
-            LogText = $" | ({Position.X}, {Position.Y}) | Монстр нанёс 10 урона. Здоровье: {player.Health}." + Environment.NewLine;
+            LogText = $"Монстр нанёс 10 урона. Здоровье: {player.Health}.";
         }
         else
         {
-            LogText = $" | ({Position.X}, {Position.Y}) | Монстр атаковал. Здоровье: {player.Health}." + Environment.NewLine;
+            LogText = $"Монстр атаковал. Здоровье: {player.Health}.";
         }
 
         return LogText;
@@ -124,11 +124,11 @@ public class Fire : GameObject
         if (player.ChangeHealth(5))
         {
             
-            LogText = $" | ({Position.X}, {Position.Y}) | Костёр восстановил 5 здоровья. Здоровье: {player.Health}." + Environment.NewLine;
+            LogText = $"Костёр восстановил 5 здоровья. Здоровье: {player.Health}.";
         }
         else
         {
-            LogText = $" | ({Position.X}, {Position.Y}) | У игрока уже полное здоровье.." + Environment.NewLine;
+            LogText = $"У игрока уже полное здоровье..";
         }
 
         return LogText;
@@ -155,11 +155,11 @@ public class Chest : GameObject
         if (isOpen)
         {
             
-            LogText = $" | ({Position.X}, {Position.Y}) | Сундук уже открыт." + Environment.NewLine;
+            LogText = $"Сундук уже открыт.";
         }
         else
         {
-            LogText = $" | ({Position.X}, {Position.Y}) | Сундук открыт." + Environment.NewLine;
+            LogText = $"Сундук открыт.";
             isOpen = true;
             MapSymbol = 'c';
 
@@ -195,7 +195,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         {
             GameObject sessionGameObject = FindGameObject(sessionCell);
             
-            string sessionLog = $"Ход {_step+1}{sessionGameObject.Interact(player)}";
+            string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + Environment.NewLine;
             ChangeMap(sessionGameObject);
             AllLogs.Append(sessionLog);
 
