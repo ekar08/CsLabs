@@ -25,7 +25,6 @@ public static class StringBuiderExtention
     public static void AppendGameEvent(this StringBuilder LogText, string log)
     {
         LogText.Append(log);
-        File.WriteAllText("game.log", LogText.ToString());
     }
 }
 
@@ -220,6 +219,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             if (_step == interactionsList.Length - 1)
             {
                 AllLogs.AppendGameEvent($"Итоговое здоровье: {player.Health}.");
+                File.WriteAllText("game.log", AllLogs.ToString());
             }
         }
 
