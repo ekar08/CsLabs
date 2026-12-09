@@ -58,19 +58,15 @@ public abstract class GameObject
     public abstract char MapSymbol { get; protected set;}
     public abstract string Interact(Player player);
 
-    public GameObject(int inputX, int inputY)
+    public GameObject(ReplayCell objectsPos)
     {
-        Position = new ReplayCell
-        {
-            X = inputX,
-            Y = inputY,
-        };
+        Position = objectsPos;
     }
 }
 
 public class NotInteractive : GameObject
 {
-    public NotInteractive(int inputX, int inputY, char symbol) : base(inputX, inputY)
+    public NotInteractive(ReplayCell objectsPos, char symbol) : base(objectsPos)
     {
         MapSymbol = symbol;
     }
@@ -88,7 +84,7 @@ public class Monster : GameObject
 
     public override char MapSymbol { get; protected set;}
 
-    public Monster(int inputX, int inputY) : base(inputX, inputY)
+    public Monster(ReplayCell objectsPos) : base(objectsPos)
     {
         MapSymbol = 'M';
     }
@@ -116,7 +112,7 @@ public class Fire : GameObject
 {
     public override char MapSymbol { get; protected set; }
 
-    public Fire(int inputX, int inputY) : base(inputX, inputY)
+    public Fire(ReplayCell objectsPos) : base(objectsPos)
     {
         MapSymbol = 'F';
     }
@@ -145,7 +141,7 @@ public class Chest : GameObject
 
     public override char MapSymbol { get; protected set; }
 
-    public Chest(int inputX, int inputY) : base(inputX, inputY)
+    public Chest(ReplayCell objectsPos) : base(objectsPos)
     {
         isOpen = false;
 
@@ -176,11 +172,11 @@ public class Chest : GameObject
 
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
-    private string[] wordRowList = LoadFileWorld("world.txt");
-    private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
+    static private string[] wordRowList = LoadFileWorld("world.txt");
+    static private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
     private int _step = -1;
     public Player player = new Player();
-    static List<GameObject> ListGameObjects;
+    static List<GameObject> ListGameObjects = LoadGameObjects();
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
@@ -213,6 +209,11 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     public void ChangeMap(GameObject changeGameObject)
     {
+        if (changeGameObject is NotInteractive)
+        {
+            return;
+        }
+        
         int changeX = changeGameObject.Position.X;
         int changeY = changeGameObject.Position.Y;
 
@@ -282,38 +283,47 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         {
             newFile[i] = file[i+1];
         }
-        
-        ListGameObjects = LoadGameObjects(newFile);
 
         return newFile;
     }
 
-    static List<GameObject> LoadGameObjects(string[] map)
+    static List<GameObject> LoadGameObjects()
     {
         List<GameObject> AllGameObjects = new List<GameObject>();
-        for (int i=0; i<map.Length; i++)
+        
+        foreach (ReplayCell stepCell in interactionsList)
         {
-            string row = map[i];
-
-            for (int j=0; j<row.Length; j++)
+            int stepX = stepCell.X;
+            int stepY = stepCell.Y;
+            
+            if (stepY < wordRowList.Length && stepX < wordRowList[0].Length)
             {
-                if (row[j] == 'M')
+                if (wordRowList[stepY][stepX] == 'M')
                 {
-                    AllGameObjects.Add(new Monster(j,i));
+                    AllGameObjects.Add(new Monster(stepCell));
                 }
 
-                if (row[j] == 'F')
+                if (wordRowList[stepY][stepX] == 'F')
                 {
-                    AllGameObjects.Add(new Fire(j,i));
+                    AllGameObjects.Add(new Fire(stepCell));
                 }
 
-                if (row[j] == 'C')
+                if (wordRowList[stepY][stepX] == 'C')
                 {
-                    AllGameObjects.Add(new Chest(j,i));
+                    AllGameObjects.Add(new Chest(stepCell));
                 }
 
-                
+                if (wordRowList[stepY][stepX] == '.' || wordRowList[stepY][stepX] == '#')
+                {
+                    AllGameObjects.Add(new NotInteractive(stepCell, wordRowList[stepY][stepX]));
+                }
             }
+
+            else
+            {
+                AllGameObjects.Add(new NotInteractive(stepCell, '!'));
+            }
+            
         }
 
         return AllGameObjects;
