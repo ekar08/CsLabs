@@ -68,9 +68,31 @@ public abstract class GameObject
     }
 }
 
+public class NotInteractive : GameObject
+{
+    public NotInteractive(int inputX, int inputY, char symbol) : base(inputX, inputY)
+    {
+        MapSymbol = symbol;
+    }
 
+    public override char MapSymbol { get; }
+
+    public override string Interact(Player player)
+    {
+        return $" | ({Position.X}, {Position.Y}) | Объект для взаимодействия отсутствует.";
+    }
+
+}
 public class Monster : GameObject
 {
+
+    public override char MapSymbol { get; }
+
+    public Monster(int inputX, int inputY) : base(inputX, inputY)
+    {
+        MapSymbol = 'M';
+    }
+
     public override string Interact(Player player)
     {
         string LogText;
@@ -88,22 +110,17 @@ public class Monster : GameObject
         return LogText;
     }
 
-    public override char MapSymbol
-    {
-        get
-        {
-            return 'M';
-        }
-    }
-
-    public Monster(int inputX, int inputY) : base(inputX, inputY)
-    {
-        
-    }
 }
 
 public class Fire : GameObject
 {
+    public override char MapSymbol {get;}
+
+    public Fire(int inputX, int inputY) : base(inputX, inputY)
+    {
+        MapSymbol = 'F';
+    }
+
     public override string Interact(Player player)
     {
         string LogText;
@@ -120,24 +137,29 @@ public class Fire : GameObject
 
         return LogText;
     }
-
-    public override char MapSymbol
-    {
-        get
-        {
-            return 'F';
-        }
-    }
-
-    public Fire(int inputX, int inputY) : base(inputX, inputY)
-    {
-        
-    }
 }
 
 public class Chest : GameObject
 {
     public bool isOpen;
+
+    public override char MapSymbol {get;}
+
+    public Chest(int inputX, int inputY) : base(inputX, inputY)
+    {
+        isOpen = false;
+
+        if (isOpen)
+        {
+            MapSymbol = 'c';
+        }
+
+        else
+        {
+            MapSymbol = 'C';
+        }
+    }
+
     public override string Interact(Player player)
     {
         string LogText;
@@ -156,23 +178,8 @@ public class Chest : GameObject
         return LogText;
     }
 
-    public override char MapSymbol
-    {
-        get
-        {
-            if (isOpen)
-            {
-                return 'c';
-            }
-            return 'C';
-        }
-    }
-
-    public Chest(int inputX, int inputY) : base(inputX, inputY)
-    {
-        isOpen = false;
-    }
 }
+
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
     private string[] wordRowList = LoadFileWorld("world.txt");
@@ -209,6 +216,14 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     }
 
+    // public string[] ChangeMap(GameObject changeGameObject)
+    // {
+    //     int changeX = changeGameObject.Position.X;
+    //     int changeY = changeGameObject.Position.Y;
+
+    //     string changeMapRow = wordRowList[changeY];
+        
+    // }
     public ReplayCell? GetReplayCell()
     {
         if (_step >= 0 && _step < interactionsList.Length)
