@@ -200,8 +200,12 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         {
             GameObject sessionGameObject = FindGameObject(sessionCell);
             
-            string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + Environment.NewLine;
+            string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + ListGameObjects.Count + Environment.NewLine;
+
+
             ChangeMap(sessionGameObject);
+
+
             AllLogs.Append(sessionLog);
 
             if (_step == interactionsList.Length - 1)
@@ -296,13 +300,26 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     static List<GameObject> LoadGameObjects()
     {
         List<GameObject> AllGameObjects = new List<GameObject>();
-        
+        bool isExist = false;
         foreach (ReplayCell stepCell in interactionsList)
         {
             int stepX = stepCell.X;
             int stepY = stepCell.Y;
             
-            if (stepY < wordRowList.Length && stepX < wordRowList[0].Length)
+            foreach (GameObject exist in AllGameObjects)
+            {
+                if (exist.Position == stepCell)
+                {
+                    isExist = true;
+                    break;
+                }
+            }
+            if (isExist)
+            {
+                continue;
+            }
+
+            if (stepY >= 0 && stepX >= 0 && stepY < wordRowList.Length && stepX < wordRowList[0].Length)
             {
                 if (wordRowList[stepY][stepX] == 'M')
                 {
@@ -319,7 +336,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                     AllGameObjects.Add(new Chest(stepCell));
                 }
 
-                if (wordRowList[stepY][stepX] == '.' || wordRowList[stepY][stepX] == '#')
+                if (wordRowList[stepY][stepX] == '.' || wordRowList[stepY][stepX] == '#' || wordRowList[stepY][stepX] == 'P')
                 {
                     AllGameObjects.Add(new NotInteractive(stepCell, wordRowList[stepY][stepX]));
                 }
