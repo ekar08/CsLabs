@@ -71,6 +71,11 @@ class Program
         return true;
     }
 
+    public static void Output(string log)
+    {
+        Console.WriteLine(log);
+    }
+
     public static string Solo_mode(int buff_count_pl)
     {
         string result_solo;
