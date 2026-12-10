@@ -1,5 +1,4 @@
-﻿using System.Text.Json.Serialization;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 
 namespace sem_1_lab_05_save_manager;
 
@@ -29,15 +28,32 @@ class Program
 
     static void Main()
     {
-        string indexPath = "../../../index.json";
-        string savesPath = "../../../saves";
-        string backupPath = "../../../backups";
+        string indexPath = "./index.json";
+        string savesPath = "./saves";
+        string backupPath = "./backups";
+        Directory.CreateDirectory(savesPath);
+        Directory.CreateDirectory(backupPath);
 
         List<SaveEntry> indexList = LoadIndex(indexPath);
-        int choice=0;
+
+        int choice;
         //это и есть то самое меню, которое бесконечно выполняется, пока я из него не выйду
         do{
-            Console.Write("\n\n1# Показать список сохранений.\n2# Посмотреть данные сохранения.\n3# Изменить данные персонажа и записать их обратно.\n4# Создать резервную копию.\n5# Восстановить резервную копию.\n6# Удалить сохранение.\n7# Выйти.\n\n=======================================\n\nВаш выбор# ");
+            Console.Write(
+                """
+
+
+                1# Показать список сохранений.
+                2# Посмотреть данные сохранения.
+                3# Изменить данные персонажа и записать их обратно.
+                4# Создать резервную копию.
+                5# Восстановить резервную копию.
+                6# Удалить сохранение.
+                0# Выйти.
+                =======================================
+                
+                Ваш выбор# 
+                """);
 
             choice = Convert.ToInt32(Console.ReadLine());
             
@@ -104,14 +120,14 @@ class Program
             }
 
         }
-        while(choice!=7);
+        while(choice!=0);
     }
     static List<SaveEntry> LoadIndex(string indexPath)
     {
         try 
         {
-        List<SaveEntry> indexSave = JsonConvert.DeserializeObject<List<SaveEntry>>(File.ReadAllText(indexPath));
-        return indexSave;
+            List<SaveEntry> indexSave = JsonConvert.DeserializeObject<List<SaveEntry>>(File.ReadAllText(indexPath));
+            return indexSave;
         }
         catch (FileNotFoundException)
         {
@@ -128,8 +144,8 @@ class Program
     {
         try 
         {
-        SaveData save = JsonConvert.DeserializeObject<SaveData>(File.ReadAllText($"{savesDirectory}/{entry.File}"));;
-        return save;
+            SaveData save = JsonConvert.DeserializeObject<SaveData>(File.ReadAllText($"{savesDirectory}/{entry.File}"));;
+            return save;
         }
         catch (FileNotFoundException)
         {
