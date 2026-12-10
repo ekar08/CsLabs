@@ -22,5 +22,11 @@
     "File": "save-01.json",
     "UpdatedAt": "2026-04-18T10:15:00",
     "isBackup": true
+  },
+  {
+    "Name": "slot-02-copy",
+    "File": "save-02.json",
+    "UpdatedAt": "2026-10-17T11:42:54",
+    "isBackup": true
   }
 ]

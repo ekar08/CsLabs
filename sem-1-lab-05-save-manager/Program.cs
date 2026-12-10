@@ -81,13 +81,7 @@ class Program
                     break;
 
                 case 4:
-                    Console.Write("\nВведите имя сохранения, для которого хотите сделать резервную копию: ");
-                    string nameSave4 = Console.ReadLine();
-                    SaveEntry interestEntry4 = FindByName(indexList,nameSave4);
-                    if (interestEntry4!=null)
-                    {
-                        CreateBackup(savesPath,backupPath,interestEntry4);
-                    }
+                    CreateBackup_I();
                     break;
 
                 case 5:
@@ -349,6 +343,18 @@ class Program
         string user_index = JsonConvert.SerializeObject(entries, Formatting.Indented);
 
         File.WriteAllText($"{indexPath}", user_index);
+    }
+
+    static void CreateBackup_I()
+    {
+        Console.Write("\nВведите имя сохранения, для которого хотите сделать резервную копию: ");
+        string nameSave = Console.ReadLine();
+
+        SaveEntry interestEntry = FindByName(indexList,nameSave);
+        if (interestEntry != null)
+        {
+            CreateBackup(savesPath, backupPath, interestEntry);
+        }
     }
 
     static void CreateBackup(string savesDirectory, string backupsDirectory, SaveEntry entry)
