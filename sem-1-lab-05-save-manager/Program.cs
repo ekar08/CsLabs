@@ -85,13 +85,7 @@ class Program
                     break;
 
                 case 5:
-                    Console.Write("\nВведите имя сохранения, чью резервную копию вы хотите восстановить: ");
-                    string nameSave5 = Console.ReadLine();
-                    SaveEntry interestEntry5 = FindByName(indexList,nameSave5);
-                    if (interestEntry5 != null)
-                    {
-                        RestoreBackup(savesPath,backupPath,interestEntry5);
-                    }
+                    RestoreBackup_I();
                     break;
 
                 case 6:
@@ -206,8 +200,17 @@ class Program
 
         if (interestEntry != null)
         {
-            SaveData interestData2 = LoadSave(savesPath,interestEntry);
-            Console.WriteLine(PrintSave(interestEntry,interestData2));
+            SaveData interestData = new SaveData();
+            if (interestEntry.isBackup == true) //неявное приведение типов
+            {
+                interestData = LoadSave(backupPath,interestEntry);
+            }
+            else
+            {
+                interestData = LoadSave(savesPath,interestEntry);
+            }
+            
+            Console.WriteLine(PrintSave(interestEntry,interestData));
         }
     }
 
@@ -241,10 +244,10 @@ class Program
 
     static SaveEntry FindByName(List<SaveEntry> entries, string name)
     {
+        string nameL = name.ToLower();
         foreach (SaveEntry entry in entries)
         {
             string userNameL = entry.Name.ToLower();
-            string nameL = name.ToLower();
             if (userNameL == nameL)
             {
                 return entry; 
@@ -373,9 +376,24 @@ class Program
         
     }
 
+    static void RestoreBackup_I()
+    {
+        Console.Write("\nВведите имя сохранения, чью резервную копию вы хотите восстановить: ");
+        string nameSave = Console.ReadLine();
+
+        List<SaveEntry> onlyBackups = OnlyBackups();
+
+        SaveEntry interestEntry = FindByName(onlyBackups, nameSave);
+        if (interestEntry != null)
+        {
+            RestoreBackup(savesPath, backupPath, interestEntry);
+        }
+    }
+
     static void RestoreBackup(string savesDirectory, string backupsDirectory, SaveEntry entry)
     {
         SaveData saveData = LoadSave(backupsDirectory,entry);
+
         string json = JsonConvert.SerializeObject(saveData, Formatting.Indented);
         File.WriteAllText($"{savesDirectory}/{entry.File}", json);
     }
