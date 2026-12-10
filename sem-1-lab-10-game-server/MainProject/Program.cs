@@ -14,6 +14,16 @@ class Player
         login = tempLogin;
     }
 
+
+    public bool CheckLogin()
+    {
+        if (Program.DictionaryPlayers.ContainsKey(login))
+        {
+            return false;
+        }
+        return true;
+    }
+
     public void CheckStructPlayer(string[] tempPlayerInfo)
     {
         List<string> OnePlayerErrors = new List<string>();
@@ -77,9 +87,9 @@ public class FileErrorFormatException : Exception
 }
 
 //проверка наличия параметра
-public class VoidParameter : Exception
+public class AlreadyExistPlayerException : Exception
 {
-    public VoidParameter(string message) : base(message)
+    public AlreadyExistPlayerException(string message) : base(message)
     {
     }
 }
@@ -92,7 +102,7 @@ public class InvalidPlayerParameterException : Exception
     }
 }
 
-//СЕЙЧАС У МЕНЯ ЕСТЬ БАГ, ЧТО ПРИ ОШИБКЕ В СЕРЕДИНЕ ФАЙЛА - ТЕ ЧТО ВЫШЕ ЗАПИСАЛИСЬ, А ТЕ ЧТО НИЖЕ - НЕТ. ЭТО НЕХОРОШО, ВЕДЬ ЛИБО ВСЕХ ЗАПИСЫВАТЬ, ЛИБО НИКОГО
+
 class Program
 {
     public static List<Player> ListPlayers = new List<Player>();
@@ -174,13 +184,21 @@ class Program
 
         tempPlayer.CheckStructPlayer(tempPlayerInfo);
 
-        int tempLevel = Convert.ToInt32(tempPlayerInfo[1]);
-        int tempHealth = Convert.ToInt32(tempPlayerInfo[2]);
-        bool tempIsOnline = Convert.ToBoolean(tempPlayerInfo[3]);
+        if (tempPlayer.CheckLogin())
+        {
+            int tempLevel = Convert.ToInt32(tempPlayerInfo[1]);
+            int tempHealth = Convert.ToInt32(tempPlayerInfo[2]);
+            bool tempIsOnline = Convert.ToBoolean(tempPlayerInfo[3]);
 
-        tempPlayer.Deserialisation(tempLevel,tempHealth,tempIsOnline);
-        
-        AddToListAndDictionary(tempPlayer);
+            tempPlayer.Deserialisation(tempLevel,tempHealth,tempIsOnline);
+            
+            AddToListAndDictionary(tempPlayer);
+        }
+
+        else
+        {
+            throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в системе.");
+        }
     }
 
     static void AddToListAndDictionary(Player tempPlayer)
@@ -210,6 +228,7 @@ class Program
             Console.Write(e.Message);
         }
     }
+    
     static Player FindPlayer(string tempLogin)
     {
         if (!DictionaryPlayers.ContainsKey(tempLogin))
@@ -315,7 +334,7 @@ class Program
         {
             CreatePlayer(newAllData);
         }
-        catch (InvalidPlayerParameterException e)
+        catch (Exception e)
         {
             Console.WriteLine(e.Message);
         }
