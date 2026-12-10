@@ -6,10 +6,11 @@ namespace sem_1_lab_02_server_config;
 
 class Program
 {
+    public static string orig_password = "";
     public static void Main()
     {
         Console.Write("Начинаем анализ сервера для запуска...\nВведите пароль администратора для продолжения действий (придумайте): ");
-        string orig_password = Console.ReadLine();
+        orig_password = Console.ReadLine();
 
         Console.Write("\nРежимы игры:\n#1 Сам за себя\n#2 Командный бой\n#3 Дуэль\nВыберите режим игры: ");
         string tmp_game_mode = Console.ReadLine();
@@ -22,33 +23,33 @@ class Program
         
         if (tmp_game_mode == "1")
         {
-            result = Solo_mode(count_pl, orig_password);
+            result = Solo_mode(count_pl);
         } 
         if (tmp_game_mode == "2")
         {
-            result = Team_mode(count_pl, orig_password);
+            result = Team_mode(count_pl);
         }
         if (tmp_game_mode == "3")
         {
-            result = Duel_mode(count_pl, orig_password);
+            result = Duel_mode(count_pl);
         }  
 
         Console.WriteLine(result);
     }
 
-    public static string Admin_Pass(string buff_admin_password)
+    public static string Admin_Pass()
     {
         Console.Write("\nВведите пароль для подтверждения: ");
         string user_password = Console.ReadLine();
-        if (user_password == buff_admin_password)
+        if (user_password == orig_password)
             return "\n###Сервер запущен с предупреждением";
         
         return "\n###Пароль неверный. Сервер не запущен";
     }
 
-    public static string Solo_mode(int buff_count_pl, string admin_password)
+    public static string Solo_mode(int buff_count_pl)
     {
-        string result_solo="";
+        string result_solo;
         int max_pl = 50;
         int min_pl_solo = 3;
         
@@ -61,7 +62,7 @@ class Program
         {
             Console.Write("\nСлишком много игроков,часть из них уйдет в ожидание след раунда");
             //Много игроков
-            result_solo = Admin_Pass(admin_password);
+            result_solo = Admin_Pass();
         }
         else
         {
@@ -70,9 +71,9 @@ class Program
         return result_solo;
     }
 
-    public static string Team_mode(int buff_count_pl, string admin_password)
+    public static string Team_mode(int buff_count_pl)
     {
-        string result_team="";
+        string result_team;
         int max_pl = 50;
         
         Console.Write("Кол-во команд: ");
@@ -90,7 +91,7 @@ class Program
         else if (buff_count_pl>max_pl)
         {
             //Много игроков
-            result_team = Admin_Pass(admin_password);
+            result_team = Admin_Pass();
         }
         
         while (pl_in_team < 2)
@@ -103,7 +104,7 @@ class Program
         if (count_team*pl_in_team!=buff_count_pl)
         {
             Console.WriteLine("Не все игроки распределены по командам, часть из них уйдет в ожидание след раунда");
-            result_team = Admin_Pass(admin_password);
+            result_team = Admin_Pass();
         }
         else
         {
@@ -113,9 +114,9 @@ class Program
         return result_team;
     }
 
-    public static string Duel_mode(int buff_count_pl, string admin_password)
+    public static string Duel_mode(int buff_count_pl)
     {
-        string result_duel="";
+        string result_duel;
         int max_pl = 50;
 
         if (buff_count_pl<2)
@@ -126,7 +127,7 @@ class Program
         {
             Console.Write("\nСлишком много игроков,часть из них уйдет в ожидание след раунда");
             
-            result_duel = Admin_Pass(admin_password);
+            result_duel = Admin_Pass();
         }
         else
         {
