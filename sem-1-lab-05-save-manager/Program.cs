@@ -28,12 +28,14 @@ class Program
         public int Y;
     }
 
+    public static string indexPath = "./index.json";
+    public static string savesPath = "./saves";
+    public static string backupPath = "./backups";
+
     static void Main()
     {
         Console.WriteLine(Environment.CurrentDirectory);
-        string indexPath = "./index.json";
-        string savesPath = "./saves";
-        string backupPath = "./backups";
+        
         Directory.CreateDirectory(savesPath);
         Directory.CreateDirectory(backupPath);
 
@@ -125,6 +127,7 @@ class Program
         }
         while(choice!=0);
     }
+    
     static List<SaveEntry> LoadIndex(string indexPath)
     {
         try 
@@ -134,6 +137,7 @@ class Program
             {
                 loadEntry.isBackup = false;
             }
+            SaveIndex(indexPath,indexSave);
             return indexSave;
         }
         catch (FileNotFoundException)
@@ -282,6 +286,11 @@ class Program
     static void CreateBackup(string savesDirectory, string backupsDirectory, SaveEntry entry)
     {
         SaveData saveData = LoadSave(savesDirectory,entry);
+        entry.isBackup = true;
+        entry.Name += "-copy";
+        List<SaveEntry> newList = LoadIndex(indexPath);
+        newList.Add(entry);
+        SaveIndex(indexPath, newList);
         string json = JsonConvert.SerializeObject(saveData, Formatting.Indented);
         File.WriteAllText($"{backupsDirectory}/{entry.File}", json);
     }

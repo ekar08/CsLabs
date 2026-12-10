@@ -2,16 +2,25 @@
   {
     "Name": "slot-01",
     "File": "save-01.json",
-    "UpdatedAt": "2026-04-18T10:15:00"
+    "UpdatedAt": "2026-04-18T10:15:00",
+    "isBackup": false
   },
   {
     "Name": "slot-02",
     "File": "save-02.json",
-    "UpdatedAt": "2026-10-17T11:42:54"
+    "UpdatedAt": "2026-10-17T11:42:54",
+    "isBackup": false
   },
   {
     "Name": "autosave",
     "File": "autosave.json",
-    "UpdatedAt": "2026-04-20T08:00:00"
+    "UpdatedAt": "2026-04-20T08:00:00",
+    "isBackup": false
+  },
+  {
+    "Name": "slot-01-copy",
+    "File": "save-01.json",
+    "UpdatedAt": "2026-04-18T10:15:00",
+    "isBackup": true
   }
 ]
