@@ -89,13 +89,7 @@ class Program
                     break;
 
                 case 6:
-                    Console.Write("\nВведите имя сохранения, которое хотите удалить: ");
-                    string nameSave6 = Console.ReadLine();
-                    SaveEntry interestEntry6 = FindByName(indexList,nameSave6);
-                    if (interestEntry6 != null)
-                    {
-                        DeleteSave(savesPath,indexPath,indexList,interestEntry6);
-                    }
+                    DeleteSave_I();
                     break;
             }
 
@@ -398,9 +392,29 @@ class Program
         File.WriteAllText($"{savesDirectory}/{entry.File}", json);
     }
 
+    static void DeleteSave_I()
+    {
+        Console.Write("\nВведите имя сохранения, которое хотите удалить: ");
+        string nameSave = Console.ReadLine();
+
+
+        List<SaveEntry> onlySaves = OnlySaves();
+        SaveEntry interestEntry = FindByName(onlySaves, nameSave);
+
+        if (interestEntry != null)
+        {
+            DeleteSave(savesPath, indexPath, indexList, interestEntry);
+        }
+    }
+
     static void DeleteSave(string savesDirectory, string indexPath, List<SaveEntry> entries, SaveEntry entry)
     {
-        File.Delete($"{savesDirectory}/{entry.File}");
-        //int removeIndex = entries.FindIndex()
+        if (File.Exists($"{savesDirectory}/{entry.File}"))
+            File.Delete($"{savesDirectory}/{entry.File}");
+        else
+            Console.WriteLine("Файл не найден");
+
+        entries.RemoveAll(entry_rem => entry_rem.Name == entry.Name);
+        SaveIndex(indexPath,indexList);
     }
 }

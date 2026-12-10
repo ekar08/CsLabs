@@ -2,13 +2,13 @@
   {
     "Name": "slot-01",
     "File": "save-01.json",
-    "UpdatedAt": "2026-12-10T22:00:03",
+    "UpdatedAt": "2026-04-18T10:15:00",
     "isBackup": false
   },
   {
     "Name": "slot-02",
     "File": "save-02.json",
-    "UpdatedAt": "2026-10-17T11:42:54",
+    "UpdatedAt": "2026-04-19T21:05:10",
     "isBackup": false
   },
   {
@@ -21,12 +21,6 @@
     "Name": "slot-01-copy",
     "File": "save-01.json",
     "UpdatedAt": "2026-04-18T10:15:00",
-    "isBackup": true
-  },
-  {
-    "Name": "slot-02-copy",
-    "File": "save-02.json",
-    "UpdatedAt": "2026-10-17T11:42:54",
     "isBackup": true
   }
 ]
