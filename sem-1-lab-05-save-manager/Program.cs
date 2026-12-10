@@ -9,7 +9,7 @@ class Program
         public string Name;
         public string File;
         public DateTime UpdatedAt;
-        public bool isBackup;
+        public bool? isBackup;
         
     }
 
@@ -39,7 +39,7 @@ class Program
         Directory.CreateDirectory(savesPath);
         Directory.CreateDirectory(backupPath);
 
-        List<SaveEntry> indexList = LoadIndex(indexPath);
+        List<SaveEntry> indexList = LoadIndex();
 
         int choice;
         //это и есть то самое меню, которое бесконечно выполняется, пока я из него не выйду
@@ -65,9 +65,7 @@ class Program
             switch (choice)
             {
                 case 1:
-                    Console.WriteLine("\nСписок сохранений: ");
-                    foreach (SaveEntry index_one in indexList)  
-                        Console.WriteLine(index_one.Name);
+                    ShowAllSavesAndBackups();
                     break;
 
                 case 2:
@@ -128,15 +126,62 @@ class Program
         while(choice!=0);
     }
     
-    static List<SaveEntry> LoadIndex(string indexPath)
+    static void ShowAllSavesAndBackups()
+    {
+        List<SaveEntry> onlySaves = OnlySaves();
+        List<SaveEntry> onlyBackups = OnlyBackups();
+
+        Console.WriteLine("Список сохранений:");
+        foreach (SaveEntry save in onlySaves)
+        {
+            Console.WriteLine(save.Name);
+        }
+
+        Console.WriteLine("\nСписок резервных копий:");
+        foreach (SaveEntry backup in onlyBackups)
+        {
+            Console.WriteLine(backup.Name);
+        } 
+    }
+
+    static List<SaveEntry> OnlySaves()
+    {
+        List<SaveEntry> allSaveEntry = LoadIndex();
+        List<SaveEntry> onlySaves = new List<SaveEntry>();
+
+        foreach (SaveEntry saveEntry in allSaveEntry)
+        {
+            if (saveEntry.isBackup == false)
+            {
+                onlySaves.Add(saveEntry);
+            }
+        }
+
+        return onlySaves;
+    }
+
+    static List<SaveEntry> OnlyBackups()
+    {
+        List<SaveEntry> allSaveEntry = LoadIndex();
+        List<SaveEntry> onlyBackups = new List<SaveEntry>();
+
+        foreach (SaveEntry saveEntry in allSaveEntry)
+        {
+            if (saveEntry.isBackup == true)
+            {
+                onlyBackups.Add(saveEntry);
+            }
+        }
+
+        return onlyBackups;
+    }
+
+    static List<SaveEntry> LoadIndex()
     {
         try 
         {
             List<SaveEntry> indexSave = JsonConvert.DeserializeObject<List<SaveEntry>>(File.ReadAllText(indexPath));
-            foreach (SaveEntry loadEntry in indexSave)
-            {
-                loadEntry.isBackup = false;
-            }
+            
             SaveIndex(indexPath,indexSave);
             return indexSave;
         }
@@ -278,6 +323,13 @@ class Program
 
     static void SaveIndex(string indexPath, List<SaveEntry> entries)
     {
+        foreach (SaveEntry saveEntry in entries)
+        {
+            if (saveEntry.isBackup == null)
+            {
+                saveEntry.isBackup = false;
+            }
+        }
         string user_index = JsonConvert.SerializeObject(entries, Formatting.Indented);
 
         File.WriteAllText($"{indexPath}", user_index);
@@ -288,7 +340,7 @@ class Program
         SaveData saveData = LoadSave(savesDirectory,entry);
         entry.isBackup = true;
         entry.Name += "-copy";
-        List<SaveEntry> newList = LoadIndex(indexPath);
+        List<SaveEntry> newList = LoadIndex();
         newList.Add(entry);
         SaveIndex(indexPath, newList);
         string json = JsonConvert.SerializeObject(saveData, Formatting.Indented);
