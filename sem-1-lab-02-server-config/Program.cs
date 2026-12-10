@@ -52,6 +52,24 @@ class Program
         return false;
     }
 
+    public static bool CheckPlayersMinMax(int tempCount, int maxCount, int minCount, out string result)
+    {
+        if (tempCount < minCount)
+        {
+            result = "Слишком мало игроков, подождите еще\n###Запуск невозможен";
+            return false;
+        }
+
+        if (tempCount > maxCount)
+        {
+            result = ("\nСлишком много игроков,часть из них уйдет в ожидание след раунда");
+            return false;
+        }
+
+        result = "";
+        return true;
+    }
+
     public static string Solo_mode(int buff_count_pl)
     {
         string result_solo;
@@ -93,6 +111,7 @@ class Program
         string tmp_pl_in_team = Console.ReadLine();
         int pl_in_team = Convert.ToInt32(tmp_pl_in_team);
 
+        //проверка на слишком мало игроков для подключения
         if (buff_count_pl < 2)
         {
             result_team = "Слишком мало игроков, подождите еще\n###Запуск невозможен";
@@ -100,7 +119,10 @@ class Program
         else if (buff_count_pl>max_pl)
         {
             //Много игроков
-            result_team = Admin_Pass();
+            if(Admin_Pass(out result_team))
+            {
+                Console.WriteLine(result_team);
+            }
         }
         
         while (pl_in_team < 2)
