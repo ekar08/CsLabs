@@ -1,10 +1,14 @@
 {
-  "character": "Mira",
-  "map": "Ashen Coast",
-  "position": {
-    "x": 128,
-    "y": 47
+  "Character": "Mira",
+  "Map": "Ashen Coast",
+  "Position": {
+    "X": 1,
+    "Y": 1
   },
-  "health": 76,
-  "inventory": ["iron sword", "healing potion", "old map"]
+  "Health": 1,
+  "Inventory": [
+    "iron sword",
+    "healing potion",
+    "old map"
+  ]
 }

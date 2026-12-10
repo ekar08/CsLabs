@@ -77,14 +77,7 @@ class Program
                     break;
 
                 case 3:
-                    Console.Write("\nВведите имя сохранения, которое хотите редактировать: ");
-                    string nameSave3 = Console.ReadLine();
-                    SaveEntry interestEntry3 = FindByName(indexList,nameSave3);
-                    if (interestEntry3!=null) 
-                    {
-                        SaveData interestData3 = LoadSave(savesPath,interestEntry3);
-                        SaveGame(savesPath,interestEntry3,indexPath,indexList);
-                    }
+                    SaveGame_I();
                     break;
 
                 case 4:
@@ -266,6 +259,18 @@ class Program
 
         Console.WriteLine("Файл не найден");
         return null;
+    }
+
+    static void SaveGame_I()
+    {
+        Console.Write("\nВведите имя сохранения, которое хотите редактировать: ");
+        string nameSave = Console.ReadLine();
+
+        SaveEntry interestEntry = FindByName(indexList, nameSave);
+        if (interestEntry != null) 
+        {
+            SaveGame(savesPath,interestEntry, indexPath, indexList);
+        }
     }
 
     static void SaveGame(string savesDirectory, SaveEntry entry, string indexPath,List<SaveEntry> entries)
