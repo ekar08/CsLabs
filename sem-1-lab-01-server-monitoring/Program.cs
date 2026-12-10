@@ -6,8 +6,8 @@ class Program
 {
         static void Main(string[] args)
     {
-        string path_to_data = "./data.txt"; //путь к файлу
-        File.AppendAllText(path_to_data,"");
+        string path_to_file = "./data.txt"; //путь к файлу
+        File.AppendAllText(path_to_file,"");
 
 
         Console.WriteLine("Запись данных...");
@@ -15,36 +15,29 @@ class Program
 
         Console.Write("Дата (dd-mm-yyyy): ");
         string w_date = Console.ReadLine();
-        File.AppendAllText(path_to_data,w_date+';');
+        File.AppendAllText(path_to_file,w_date+';');
          
         Console.Write("Кол-во зарегестрированных игроков на сервере: ");
         string w_gamers = Console.ReadLine();
-        File.AppendAllText(path_to_data,w_gamers+';');
+        File.AppendAllText(path_to_file,w_gamers+';');
 
         Console.Write("Кол-во активных игроков на сервере: ");
         string w_activity = Console.ReadLine();
-        File.AppendAllText(path_to_data,w_activity+';');
+        File.AppendAllText(path_to_file,w_activity+';');
 
         Console.WriteLine("Координаты последнего уровня: ");
         Console.Write("X: ");
         string w_coordinate_x = Console.ReadLine();
-        File.AppendAllText(path_to_data,w_coordinate_x+';');
+        File.AppendAllText(path_to_file,w_coordinate_x+';');
+
         Console.Write("Y: ");
         string w_coordinate_y = Console.ReadLine();
-        File.AppendAllText(path_to_data,w_coordinate_y+';'+Environment.NewLine);
+        File.AppendAllText(path_to_file,w_coordinate_y+';'+Environment.NewLine);
 
+
+        string[] AllData = File.ReadAllLines(path_to_file); //данные из файла, но в массиве
         
-        string[] AllData = File.ReadAllLines(path_to_data); //данные из файла, но в массиве
-        
-
-        
-
-
         string heading = "| Дата       | Зареганых | Активных |  X  |  Y  |";
-
-
-
-        
 
         if (AllData.Length == 1)
         {
@@ -53,12 +46,15 @@ class Program
         if (AllData.Length == 3)
         {
             Console.WriteLine("Для аналитики сервера слишком много данных, старые данные будут удалены");
-            
+            string[] newData = new string[2];
+            newData[0] = AllData[1];
+            newData[1] = AllData[2];
+            File.WriteAllLines(path_to_file,newData);
+            AllData = File.ReadAllLines(path_to_file);
         }
 
         if (AllData.Length == 2)
         {
-            AllData = File.ReadAllLines(path_to_data);
             string[] data1 = AllData[0].Split(';');
             string[] data2 = AllData[1].Split(';');
             
