@@ -4,7 +4,7 @@ namespace sem_1_lab_05_save_manager;
 
 class Program
 {
-    class SaveEntry
+    public class SaveEntry
     {
         public string Name;
         public string File;
@@ -13,7 +13,7 @@ class Program
         
     }
 
-    class SaveData
+    public class SaveData
     {
         public string Character;
         public string Map;
@@ -22,7 +22,7 @@ class Program
         public List<string> Inventory;
     }
 
-    struct Position
+    public struct Position
     {
         public int X;
         public int Y;
@@ -32,6 +32,8 @@ class Program
     public static string savesPath = "./saves";
     public static string backupPath = "./backups";
 
+    public static List<SaveEntry> indexList = new List<SaveEntry>();
+
     static void Main()
     {
         Console.WriteLine(Environment.CurrentDirectory);
@@ -39,7 +41,9 @@ class Program
         Directory.CreateDirectory(savesPath);
         Directory.CreateDirectory(backupPath);
 
-        List<SaveEntry> indexList = LoadIndex();
+        indexList = LoadIndex();
+        SaveIndex(indexPath,indexList);
+
 
         int choice;
         //это и есть то самое меню, которое бесконечно выполняется, пока я из него не выйду
@@ -69,15 +73,7 @@ class Program
                     break;
 
                 case 2:
-                    Console.Write("\nВведите имя сохранения: ");
-                    string nameSave2 = Console.ReadLine();
-                    SaveEntry interestEntry2 = FindByName(indexList,nameSave2);
-                    if (interestEntry2 != null)
-                    {
-                        SaveData interestData2 = LoadSave(savesPath,interestEntry2);
-                        Console.WriteLine(PrintSave(interestEntry2,interestData2));
-                    }
-                    
+                    PrintSave_I();
                     break;
 
                 case 3:
@@ -214,6 +210,20 @@ class Program
         return null;
     }
 
+    static void PrintSave_I()
+    {
+        Console.Write("\nВведите имя сохранения: ");
+        string nameSave = Console.ReadLine();
+
+        SaveEntry interestEntry = FindByName(indexList,nameSave);
+
+        if (interestEntry != null)
+        {
+            SaveData interestData2 = LoadSave(savesPath,interestEntry);
+            Console.WriteLine(PrintSave(interestEntry,interestData2));
+        }
+    }
+
     static string PrintSave(SaveEntry entry, SaveData save)
     {
         string[] inventory_arr = save.Inventory.ToArray();
@@ -238,6 +248,7 @@ class Program
         Здоровье: {save.Health}
         Инвентарь: {inventory_str}
         """;
+
         return printSave;
     }
 
@@ -337,14 +348,18 @@ class Program
 
     static void CreateBackup(string savesDirectory, string backupsDirectory, SaveEntry entry)
     {
+        //сохраняем новый файл
         SaveData saveData = LoadSave(savesDirectory,entry);
+        string json = JsonConvert.SerializeObject(saveData, Formatting.Indented);
+        File.WriteAllText($"{backupsDirectory}/{entry.File}", json);
+
+        //сохраняем копию в index.json
         entry.isBackup = true;
         entry.Name += "-copy";
         List<SaveEntry> newList = LoadIndex();
         newList.Add(entry);
         SaveIndex(indexPath, newList);
-        string json = JsonConvert.SerializeObject(saveData, Formatting.Indented);
-        File.WriteAllText($"{backupsDirectory}/{entry.File}", json);
+        
     }
 
     static void RestoreBackup(string savesDirectory, string backupsDirectory, SaveEntry entry)
