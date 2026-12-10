@@ -21,6 +21,8 @@ class Program
     static void Main()
     {
         string[] serverLog = File.ReadAllLines("./event_server.log");
+        LogEntry[] allLogEntries = ParseLog(serverLog);
+        Console.WriteLine(GetServerStatus(allLogEntries));
     }
 
 
@@ -55,9 +57,13 @@ class Program
         List<LogEntry> filterList = new List<LogEntry>();
 
         foreach (LogEntry log in entries)
+        {
             if(log.Timestamp.Date == date.Date)
+            {
                 filterList.Add(log);
-
+            }
+        }
+            
         LogEntry[] filterResult = filterList.ToArray();
             
         return filterResult;
@@ -69,8 +75,13 @@ class Program
         List<LogEntry> filterList = new List<LogEntry>();
 
         foreach (LogEntry log in entries)
+        {
             if(log.Level == level)
+            {
                 filterList.Add(log);
+            }
+                
+        }
 
         LogEntry[] filterResult = filterList.ToArray();
             
@@ -118,8 +129,8 @@ class Program
     static int CountByLevel(LogEntry[] entries, string level)
     {
         LogEntry[] filterLevel = FilterByLevel(entries,level);
-        int count_levels = filterLevel.Length;
-        return count_levels;
+        int countLevels = filterLevel.Length;
+        return countLevels;
     }
 
     
@@ -129,15 +140,21 @@ class Program
         int fatalCount = CountByLevel(FilterByCategory(entries,"Server"),"Fatal");
 
         string serverStatus = "";
-        if (errorCount == 0 && fatalCount == 0)
-            serverStatus = "Сервер работает штатно";
-        
-        if (errorCount != 0 && fatalCount == 0)
-            serverStatus = "Есть ошибки: требуется проверка";
-
         if (fatalCount != 0)
+        {
             serverStatus = "КРИТИЧЕСКАЯ ОШИБКА: сервер остановлен";
+        }
+
+        else if (errorCount != 0 && fatalCount == 0)
+        {
+            serverStatus = "Есть ошибки: требуется проверка";
+        }
         
+        else if (errorCount == 0 && fatalCount == 0)
+        {
+            serverStatus = "Сервер работает штатно";
+        }
+  
         return serverStatus;
     }
 }
