@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Linq.Expressions;
 using System.Reflection.Metadata;
+using System.Text;
 
 namespace sem_1_lab_02_server_config;
 
@@ -44,7 +45,7 @@ class Program
 
         if (user_password == orig_password)
         {
-            admin_result = "\n###Сервер запущен с предупреждением";
+            admin_result = "\n###Пароль верный.";
             return true;
         }
             
@@ -62,8 +63,8 @@ class Program
 
         if (tempCount > maxCount)
         {
-            result = ("\nСлишком много игроков,часть из них уйдет в ожидание след раунда");
-            return false;
+            result = "\nСлишком много игроков,часть из них уйдет в ожидание след раунда";
+            return true;
         }
 
         result = "";
@@ -100,49 +101,50 @@ class Program
 
     public static string Team_mode(int buff_count_pl)
     {
-        string result_team;
+        StringBuilder result_team = new StringBuilder();
         int max_pl = 50;
+        int min_pl = 3;
         
-        Console.Write("Кол-во команд: ");
-        string tmp_count_team = Console.ReadLine();
-        int count_team = Convert.ToInt32(tmp_count_team);
-
-        Console.Write("Игроков в команде: ");
-        string tmp_pl_in_team = Console.ReadLine();
-        int pl_in_team = Convert.ToInt32(tmp_pl_in_team);
-
-        //проверка на слишком мало игроков для подключения
-        if (buff_count_pl < 2)
+        if (CheckPlayersMinMax(buff_count_pl, max_pl, min_pl, out string minmax))
         {
-            result_team = "Слишком мало игроков, подождите еще\n###Запуск невозможен";
-        }
-        else if (buff_count_pl>max_pl)
-        {
-            //Много игроков
-            if(Admin_Pass(out result_team))
+            string admin="";
+            if (minmax != "")
             {
-                Console.WriteLine(result_team);
+                if (Admin_Pass(out admin))
+                {
+                    result_team.Append(admin+" Продолжаем конфиурацию сервера");
+                }
+                else
+                {
+                    return admin;
+                }
+            }
+            
+            Console.Write("Игроков в команде: ");
+            int pl_in_team;
+            do
+            {
+                pl_in_team = Convert.ToInt32(Console.ReadLine());
+                if (pl_in_team < min_pl)
+                {
+                    Console.WriteLine($"Слишком мало игроков в команде.\nДолжно быть как минимум {min_pl}");
+                }
+            }
+            while (pl_in_team<3);
+
+            if (buff_count_pl % pl_in_team != 0)
+            {
+                Console.WriteLine("Не все игроки распределены по командам.");
+
+                if (Admin_Pass(out admin))
+                {
+                    result_team.Append(admin+$" {buff_count_pl - buff_count_pl % pl_in_team} уйдет в ожидание следующего раунда.");
+                    return result_team.ToString();
+                }
+                return admin;
             }
         }
-        
-        while (pl_in_team < 2)
-        {
-            Console.Write("В команде слишком мало игроков, измените параметры\nИгроков в команде: ");
-            tmp_pl_in_team = Console.ReadLine();
-            pl_in_team = Convert.ToInt32(tmp_pl_in_team);
-        }
-
-        if (count_team*pl_in_team!=buff_count_pl)
-        {
-            Console.WriteLine("Не все игроки распределены по командам, часть из них уйдет в ожидание след раунда");
-            result_team = Admin_Pass();
-        }
-        else
-        {
-            result_team = "###Сервер готов к запуску";
-        }
-
-        return result_team;
+        return minmax;
     }
 
     public static string Duel_mode(int buff_count_pl)
@@ -158,12 +160,12 @@ class Program
         {
             Console.Write("\nСлишком много игроков,часть из них уйдет в ожидание след раунда");
             
-            result_duel = Admin_Pass();
+            //result_duel = Admin_Pass();
         }
         else
         {
             result_duel = "###Сервер готов к запуску";
         }
-        return result_duel;
+        return "";//result_duel;
     }
 }
