@@ -9,6 +9,8 @@ class Program
         public string Name;
         public string File;
         public DateTime UpdatedAt;
+        public bool isBackup;
+        
     }
 
     class SaveData
@@ -28,6 +30,7 @@ class Program
 
     static void Main()
     {
+        Console.WriteLine(Environment.CurrentDirectory);
         string indexPath = "./index.json";
         string savesPath = "./saves";
         string backupPath = "./backups";
@@ -127,6 +130,10 @@ class Program
         try 
         {
             List<SaveEntry> indexSave = JsonConvert.DeserializeObject<List<SaveEntry>>(File.ReadAllText(indexPath));
+            foreach (SaveEntry loadEntry in indexSave)
+            {
+                loadEntry.isBackup = false;
+            }
             return indexSave;
         }
         catch (FileNotFoundException)
@@ -171,7 +178,17 @@ class Program
             inventory_str+=loot;
         }
 
-        string printSave = $"Имя сохранения: {entry.Name}\nИмя персонажа: {save.Character}\nКарта: {save.Map}\nКоординаты: x={save.Position.X} ; y={save.Position.Y}\nЗдоровье: {save.Health}\nИнвентарь: {inventory_str}";
+        string printSave = 
+        $"""
+
+
+        Имя сохранения: {entry.Name}
+        Имя персонажа: {save.Character}
+        Карта: {save.Map}
+        Координаты: x={save.Position.X} ; y={save.Position.Y}
+        Здоровье: {save.Health}
+        Инвентарь: {inventory_str}
+        """;
         return printSave;
     }
 
@@ -190,8 +207,10 @@ class Program
         }
 
         if (find==false)
+        {
             Console.WriteLine("Файл не найден");
-        
+        }
+
         return null;
         
     }
