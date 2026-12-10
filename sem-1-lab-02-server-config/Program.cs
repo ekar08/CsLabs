@@ -37,14 +37,19 @@ class Program
         Console.WriteLine(result);
     }
 
-    public static string Admin_Pass()
+    public static bool Admin_Pass(out string admin_result)
     {
         Console.Write("\nВведите пароль для подтверждения: ");
         string user_password = Console.ReadLine();
+
         if (user_password == orig_password)
-            return "\n###Сервер запущен с предупреждением";
-        
-        return "\n###Пароль неверный. Сервер не запущен";
+        {
+            admin_result = "\n###Сервер запущен с предупреждением";
+            return true;
+        }
+            
+        admin_result = "\n###Пароль неверный. Сервер не запущен";
+        return false;
     }
 
     public static string Solo_mode(int buff_count_pl)
@@ -62,7 +67,11 @@ class Program
         {
             Console.Write("\nСлишком много игроков,часть из них уйдет в ожидание след раунда");
             //Много игроков
-            result_solo = Admin_Pass();
+            if (Admin_Pass(out result_solo))
+            {
+                Console.WriteLine(result_solo);
+            }
+            
         }
         else
         {
