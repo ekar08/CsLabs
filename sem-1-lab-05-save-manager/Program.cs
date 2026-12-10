@@ -194,25 +194,18 @@ class Program
 
     static SaveEntry FindByName(List<SaveEntry> entries, string name)
     {
-        bool find = false;
         foreach (SaveEntry entry in entries)
         {
             string userNameL = entry.Name.ToLower();
             string nameL = name.ToLower();
             if (userNameL == nameL)
             {
-                find = true;
                 return entry; 
             }  
         }
 
-        if (find==false)
-        {
-            Console.WriteLine("Файл не найден");
-        }
-
+        Console.WriteLine("Файл не найден");
         return null;
-        
     }
 
     static void SaveGame(string savesDirectory, SaveEntry entry, string indexPath,List<SaveEntry> entries)
