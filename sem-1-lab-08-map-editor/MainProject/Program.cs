@@ -26,6 +26,7 @@ public class Map
         _height = height;
         _mapCell = new Cell[_height,_width];
         dateTime = DateTime.Now;
+        _player = LoadPlayerPos();
     }
 
     public void CreateMapCells(string[] mapRows)
@@ -62,6 +63,26 @@ public class Map
         }
 
         return mapString.ToString();
+    }
+
+    public Player? LoadPlayerPos()
+    {
+        Player tempPlayer = new Player();
+
+        for (int i=0; i<_height; i++)
+        {
+            for (int j=0;j<_width; j++)
+            {
+                if (_mapCell[i, j]._type == 'P')
+                {
+                    tempPlayer.Pos.X = j;
+                    tempPlayer.Pos.Y = i;
+                    return tempPlayer;
+                }
+            }
+        }
+
+        return null;
     }
 
     // public void CreateSnapshot(Map tempMap)
@@ -134,35 +155,6 @@ public class Map
 public struct Player
 {
     public Position Pos;
-
-    // public Player? LoadPlayerPos(Map tempMap)
-    // {
-    //     bool isExist = false;
-    //     Player tempPlayer = new Player();
-
-    //     for (int i=0; i<tempMap._height; i++)
-    //     {
-    //         for (int j=0;j<tempMap._width; j++)
-    //         {
-    //             if (tempMap._scheme[i, j] == 'P')
-    //             {
-    //                 tempPlayer.Pos.X = j+1;
-    //                 tempPlayer.Pos.Y = i+1;
-    //                 isExist = true;
-    //                 break;
-    //             }
-    //         }
-    //     }
-
-    //     if (!isExist)
-    //     {
-    //         return null;
-    //     }
-
-    //     return tempPlayer;
-    // }
-
-    
 
 // добавить исключение на случай выхода за координаты
     // public void MovePlayer(Map tempMap, int tempX, int tempY)
@@ -383,8 +375,6 @@ class Program
 
     static void MovePlayer_I()
     {
-        Map tempMap = CurrentMap;
-
         Console.Write("Введите координаты игрока\nX: ");
         int tempPlayerX = strToint();
         Console.Write("Y: ");
@@ -448,7 +438,7 @@ class Program
         
     }
 
-    // хочу немного автоматизировать эти повторяющиеся ввод/проверка/ввод/принято
+
     static int strToint()
     {
         string input;
