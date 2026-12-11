@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Microsoft.VisualBasic;
+using System.Diagnostics;
 namespace MainProject;
 
 class Player
@@ -112,7 +113,6 @@ class Program
     static void Main()
     {
         string path = "players.csv";
-
         try
         {
             CheckFileStruct(path);
@@ -251,6 +251,7 @@ class Program
         4 - Найти игрока
         5 - Изменить характеристики
         6 - Показать информацию
+        7 - Сравнить производительность разных структур
         0 - Выход
         """;
         
@@ -259,7 +260,7 @@ class Program
         { 
             Console.Write($"\n------------\n{AllComands}\n\n: ");
             UserCommand = strToint();
-            if (UserCommand>=0 && UserCommand<=6)
+            if (UserCommand>=0 && UserCommand<=7)
             {
                 Console.WriteLine("\n");
                 try
@@ -310,6 +311,9 @@ class Program
                 break;
             case 6:
                 ShowPlayerInfo_I();
+                break;
+            case 7:
+                ResearchSearchSpeed();
                 break;
         }
     }
@@ -438,5 +442,44 @@ class Program
         DeleteFromListAndDictionary(FindPlayer(newLogin));
         CreatePlayer(newAllData);
         
+    }
+
+    static void ResearchSearchSpeed()
+    {
+        string testLogin = ListPlayers[ListPlayers.Count-1].login;
+        int iterations = 10000;
+
+        Stopwatch stopwatch = new Stopwatch();
+
+        //поиск через List
+        stopwatch.Start();
+
+        for (int i = 0; i < iterations; i++)
+        {
+            foreach (Player player in ListPlayers)
+            {
+                if (player.login == testLogin)
+                {
+                    break;
+                }
+            }
+        }
+
+        stopwatch.Stop();
+        Console.WriteLine($"Поиск через List: {stopwatch.Elapsed.TotalMilliseconds} мс");
+
+        //поиск через Dictionary
+        stopwatch.Restart();
+
+        for (int i = 0; i < iterations; i++)
+        {
+            if (DictionaryPlayers.ContainsKey(testLogin))
+            {
+                Player foundPlayer = DictionaryPlayers[testLogin];
+            }
+        }
+
+        stopwatch.Stop();
+        Console.WriteLine($"Поиск через Dictionary: {stopwatch.Elapsed.TotalMilliseconds} мс");
     }
 }
