@@ -15,7 +15,7 @@ public class Map()
 {
     public int _width;
     public int _height;
-    public char[,] _scheme;
+    public Cell[] _scheme;
     public Player? _player;
     public Cell _cell;
     public DateTime dateTime;
@@ -91,7 +91,7 @@ public class Map()
       
     public void ShowMap(Map tempMap)
     {
-        char[,] shem = tempMap._scheme;
+        Cell[] shem = tempMap._scheme;
 
         try 
         {
@@ -111,7 +111,7 @@ public class Map()
     }
 
 
-    public static Map CreateMap(int tempWidth, int tempHeight)
+    public Map CreateMap(int tempWidth, int tempHeight)
     {
         Map New_Map = new Map();
 
@@ -220,6 +220,13 @@ public class MapNotFormatException : Exception
     }
 }
 
+public class FileErrorFormatException : Exception
+{
+    public FileErrorFormatException(string message) : base(message)
+    {
+    }
+}
+
 public struct Cell
 {
     public Position Pos;
@@ -259,6 +266,63 @@ class Program
 
         UserInterface();
     }
+    
+    static void CheckFileStruct(string path)
+    {
+        string fulPath = $"./{path}";
+
+        //существование файла
+        if (File.Exists(fulPath) == false)
+        {
+            throw new FileNotFoundException("Файл не найден.");
+        }
+
+        //чтение
+        string[] fileLines = File.ReadAllLines(fulPath);
+
+        if (fileLines.Length == 0)
+        {
+            throw new FileErrorFormatException("Отсутствует карта. Файл пустой.");
+        }
+
+        CheckStructMapFromFile(fileLines);
+    }
+    
+    static void CheckStructMapFromFile(string[] fileLines)
+    {
+        if (fileLines[0].Count('|') != 1)
+        {
+            throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
+        }
+
+        string[] WidthHeight = fileLines[0].Split('|');
+        int width;
+        int height;
+
+        if (!(int.TryParse(WidthHeight[0], out width) && int.TryParse(WidthHeight[1], out height)))
+        {
+            throw new FileErrorFormatException("Высота и ширина представлены не числами.");
+        }
+
+        string[] mapRows = new string[fileLines.Length-1];
+
+        if (height != mapRows.Length)
+        {
+            throw new MapNotFormatException("Высота карты не соответствует заявленной.");
+        }
+
+        for (int i=0; i<height; i++)
+        {
+            string currentLine = mapRows[i];
+            if (currentLine.Length != width)
+            {
+                throw new MapNotFormatException("Ширина карты не соответствует заявленной.");
+            }
+        }
+
+
+    }
+    
     // тут будет общение интерфейса с пользователем
     static void UserInterface()
     {
