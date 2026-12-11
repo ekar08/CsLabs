@@ -46,17 +46,13 @@ public class Player
             Health = 0;
         }
 
-        if (Health - oldHealth == change)
-        {
-            return true;
-        }
-        return false;
+        return Health - oldHealth == change;
     }
 
     public Player()
     {
         maxHealth = 30;
-        Health = 30;
+        Health = maxHealth;
     }
 }
 
@@ -201,28 +197,31 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     public void Step() 
     {   
-        _step++;
-        ReplayCell? sessionCell = GetReplayCell();
-        
-        if (sessionCell != null)
+        if (_step < interactionsList.Length)
         {
-            GameObject sessionGameObject = FindGameObject(sessionCell);
+            _step++;
+            ReplayCell? sessionCell = GetReplayCell();
             
-            string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + Environment.NewLine;
-
-
-            ChangeMap(sessionGameObject);
-
-
-            AllLogs.AppendGameEvent(sessionLog);
-
-            if (_step == interactionsList.Length - 1)
+            if (sessionCell != null)
             {
-                AllLogs.AppendGameEvent($"Итоговое здоровье: {player.Health}.");
-                File.WriteAllText("game.log", AllLogs.ToString());
+                GameObject sessionGameObject = FindGameObject(sessionCell);
+                
+                string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + Environment.NewLine;
+
+
+                ChangeMap(sessionGameObject);
+
+
+                AllLogs.AppendGameEvent(sessionLog);
+
+                if (_step == interactionsList.Length - 1)
+                {
+                    AllLogs.AppendGameEvent($"Итоговое здоровье: {player.Health}.");
+                    File.WriteAllText("game.log", AllLogs.ToString());
+                }
             }
         }
-
+        
     }
 
     public void ChangeMap(GameObject changeGameObject)
