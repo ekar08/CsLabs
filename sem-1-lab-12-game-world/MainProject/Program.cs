@@ -1,7 +1,5 @@
-using System;
 using System.Text;
 using GameReplay;
-using Microsoft.VisualBasic;
 
 public class WorldNotFormatException : Exception
 {
@@ -181,23 +179,29 @@ public class Chest : GameObject
 
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
-    static private string[] wordRowList = LoadFileWorld("world.txt");
+    private string[] wordRowList = LoadFileWorld("world.txt");
     static private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
     private int _step = -1;
     public Player player = new Player();
-    static List<GameObject> ListGameObjects = LoadGameObjects();
+    private List<GameObject> ListGameObjects;
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
         ReplayCell? sessionCell = GetReplayCell();
-        ReplayFrame currentFrame = new ReplayFrame(wordRowList,player.Health,_step+1,interactionsList.Length,sessionCell,AllLogs.ToString());
+        ReplayFrame currentFrame = new ReplayFrame(wordRowList.ToArray(),player.Health,_step+1,interactionsList.Length,sessionCell,AllLogs.ToString());
 
         return currentFrame;
     }
 
+    public Session()
+    {
+        wordRowList = LoadFileWorld("world.txt");
+        ListGameObjects = LoadGameObjects();
+        player = new Player();
+    }
     public void Step() 
     {   
-        if (_step < interactionsList.Length)
+        if (_step < interactionsList.Length-1)
         {
             _step++;
             ReplayCell? sessionCell = GetReplayCell();
@@ -262,13 +266,13 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             throw new FileNotFoundException("Файл не найден");
         }
 
-        string[] file = File.ReadAllLines(ful_path);
+        string[] fileLines = File.ReadAllLines(ful_path);
 
-        ReplayCell[] allPositions = new ReplayCell[file.Length];
+        ReplayCell[] allPositions = new ReplayCell[fileLines.Length];
 
         for (int i=0; i<allPositions.Length; i++)
         {
-            string[] allPosInStr = file[i].Split('|');
+            string[] allPosInStr = fileLines[i].Split('|');
             allPositions[i] = new ReplayCell{X = Convert.ToInt32(allPosInStr[0]), Y = Convert.ToInt32(allPosInStr[1])};
         }
 
@@ -285,29 +289,57 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             throw new FileNotFoundException("Файл не найден");
         }
 
-        string[] file = File.ReadAllLines(ful_path);
+        string[] fileLines = File.ReadAllLines(ful_path);
 
         //добавить проверку что файл не пустой
 
-        if (file[0].Contains("|") == false)
+        if (fileLines[0].Contains("|") == false)
         {
             throw new WorldNotFormatException("Неверный формат карты");
         }
         
         
-        string[] newFile = new string[file.Length-1];
+        string[] mapRows = new string[fileLines.Length-1];
         
-        for (int i=0; i<file.Length-1; i++)
+        for (int i=0; i<fileLines.Length-1; i++)
         {
-            newFile[i] = file[i+1];
+            mapRows[i] = fileLines[i+1];
         }
 
-        return newFile;
+        return mapRows;
     }
 
-    static List<GameObject> LoadGameObjects()
+    public List<GameObject> LoadGameObjects()
     {
         List<GameObject> AllGameObjects = new List<GameObject>();
+
+        for (int i = 0; i < wordRowList.Length; i++)
+        {
+            string row = wordRowList[i];
+
+            for (int j = 0; j < row.Length; j++)
+            {
+                ReplayCell cell = new ReplayCell { X = j, Y = i };
+
+                if (row[j] == 'M')
+                {
+                    AllGameObjects.Add(new Monster(cell));
+                }
+                else if (row[j] == 'F')
+                {
+                    AllGameObjects.Add(new Fire(cell));
+                }
+                else if (row[j] == 'C')
+                {
+                    AllGameObjects.Add(new Chest(cell));
+                }
+                else
+                {
+                    AllGameObjects.Add(new NotInteractive(cell, row[j]));
+                }
+            }
+        }
+
         bool isExist = false;
         foreach (ReplayCell stepCell in interactionsList)
         {
