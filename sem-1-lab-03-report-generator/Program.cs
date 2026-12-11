@@ -1,4 +1,5 @@
-﻿namespace sem_1_lab_03_report_generator;
+﻿using System.Globalization;
+namespace sem_1_lab_03_report_generator;
 
 class Program
 {
@@ -60,14 +61,34 @@ class Program
         }
 
 
-
         if (date_DMYhms.Trim() == "")
         {
             return "Встреча состоялась совсем недавно и оставила после себя приятные впечатления.";
         }
         else
         {
-            DateTime date_all = Convert.ToDateTime(date_DMYhms);
+            DateTime Date_DMY = new DateTime();
+            if (date_DMY.Trim() != "")
+            {
+                Date_DMY = DateTime.ParseExact(
+                date_DMY,
+                "dd.MM.yy",
+                CultureInfo.InvariantCulture
+                );
+            }
+
+            TimeSpan Date_hms = new TimeSpan();
+            if (date_hms.Trim() != "")
+            {
+                Date_hms = TimeSpan.ParseExact(
+                    date_hms,
+                    "hh\\:mm\\:ss",
+                    CultureInfo.InvariantCulture
+                );
+            }
+            
+            DateTime date_all = Date_DMY.Add(Date_hms);
+            
             string date = Convert.ToString(date_all);
             return $"Встреча состоялась {date} ";
         }
@@ -105,7 +126,27 @@ class Program
         }
         else
         {
-            DateTime date_all = Convert.ToDateTime(date_DMYhms);
+            DateTime Date_DMY = new DateTime();
+            if (date_DMY.Trim() != "")
+            {
+                Date_DMY = DateTime.ParseExact(
+                date_DMY,
+                "dd.MM.yy",
+                CultureInfo.InvariantCulture
+                );
+            }
+
+            TimeSpan Date_hms = new TimeSpan();
+            if (date_hms.Trim() != "")
+            {
+                Date_hms = TimeSpan.ParseExact(
+                    date_hms,
+                    "hh\\:mm\\:ss",
+                    CultureInfo.InvariantCulture
+                );
+            }
+            
+            DateTime date_all = Date_DMY.Add(Date_hms);
             string date = Convert.ToString(date_all);
             return $"и продолжалась до {date}. Мероприятие подарило участникам немало ярких моментов";
         }
