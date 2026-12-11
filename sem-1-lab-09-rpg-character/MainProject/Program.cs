@@ -344,6 +344,12 @@ public class FileNotFormatException : Exception
     }
 }
 
+public class PlayerNotExistException : Exception
+{
+    public PlayerNotExistException(string message) : base(message)
+    {
+    }
+}
 class Program
 {
     public static string pathToFile = "./character.txt";
@@ -360,7 +366,15 @@ class Program
             Console.WriteLine(e.Message);
         }
 
-        UserInterface();
+        try
+        {
+            UserInterface();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        
     }
 
     static void LoadFile(string path)
@@ -384,19 +398,6 @@ class Program
         CreatePlayer(playerInfo);
     }
 
-    //выкидавает исключение
-    static int TryConvert(string tempData)
-    {
-        int correctData;
-        
-        if (int.TryParse(tempData, out int Data) == false)
-        {
-            throw new FormatException("Не верный формат входных данных: ");
-        }
-
-        correctData = Convert.ToInt32(tempData);
-        return correctData;
-    }
 
     static void CreatePlayer(string[] tempPlayerInfo)
     {
@@ -451,29 +452,36 @@ class Program
 
     static void Commands(int tempCommand)
     {
-        switch (tempCommand)
+        if (CurrentPlayer != null)
         {
-            case 1:
-                ShowInfo_I();
-                break;
-            case 2:
-                TakeDamage_I();
-                break;
-            case 3:
-                RestoreHealth_I();
-                break; 
-            case 4:
-                GetEXP_I();
-                break;
-            case 5:
-                GetGold_I();
-                break;
-            case 6:
-                SpendGold_I();
-                break;
-            case 7:
-                LevelUp_I();
-                break;
+            switch (tempCommand)
+            {
+                case 1:
+                    ShowInfo_I();
+                    break;
+                case 2:
+                    TakeDamage_I();
+                    break;
+                case 3:
+                    RestoreHealth_I();
+                    break; 
+                case 4:
+                    GetEXP_I();
+                    break;
+                case 5:
+                    GetGold_I();
+                    break;
+                case 6:
+                    SpendGold_I();
+                    break;
+                case 7:
+                    LevelUp_I();
+                    break;
+            }
+        }
+        else
+        {
+            throw new PlayerNotExistException("Невозможно выполнить операцию. Персонаж не создан.");
         }
     }
 
