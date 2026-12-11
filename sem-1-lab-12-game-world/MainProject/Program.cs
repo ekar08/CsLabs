@@ -54,6 +54,12 @@ public class Player
         maxHealth = 30;
         Health = maxHealth;
     }
+
+    public Player(Player previousPlayer)
+    {
+        maxHealth = 30;
+        Health = previousPlayer.Health;
+    }
 }
 
 public abstract class GameObject
@@ -181,16 +187,16 @@ public class Chest : GameObject
 
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
-    public string[] wordRowList = LoadFileWorld("world.txt");
+    private string[] wordRowList;
     static ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
     private int _step = -1;
-    public Player player = new Player();
-    public List<GameObject> ListGameObjects = new List<GameObject>();
+    public Player player;
+    private List<GameObject> ListGameObjects;
     private StringBuilder AllLogs = new StringBuilder();
     public ReplayFrame GetFrame()
     {
         ReplayCell? sessionCell = GetReplayCell();
-        ReplayFrame currentFrame = new ReplayFrame(wordRowList,player.Health,_step+1,interactionsList.Length,sessionCell,AllLogs.ToString());
+        ReplayFrame currentFrame = new ReplayFrame(wordRowList.ToArray(),player.Health,_step+1,interactionsList.Length,sessionCell,AllLogs.ToString());
 
         return currentFrame;
     }
@@ -210,34 +216,18 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     public Session()
     {
+        wordRowList = LoadFileWorld("world.txt");
+        ListGameObjects = LoadGameObjects();
+        player = new Player();
+    }
 
-        //смотрим в процессе ли хода мы еще или уже нет
-        ReplayCell? sessionCell = GetReplayCell();
-
-        //если да - начинаем генерить сессию  
-        if (sessionCell != null)
-        {
-            //создаем объект на котором стоим
-            GameObject sessionGameObject = FindGameObject(sessionCell);
-            
-            //формируем лог
-            string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + Environment.NewLine;
-
-            //меняем карту
-            wordRowList = ChangeMap(sessionGameObject);
-            //создаем список объектов
-            ListGameObjects = LoadGameObjects();
-
-            AllLogs.AppendGameEvent(sessionLog);
-
-            if (_step == interactionsList.Length - 1)
-            {
-                AllLogs.AppendGameEvent($"Итоговое здоровье: {player.Health}.");
-                File.WriteAllText("game.log", AllLogs.ToString());
-            }
-
-            
-        }
+    public Session (Session previousSession)
+    {
+        wordRowList = previousSession.wordRowList.ToArray();
+        ListGameObjects = LoadGameObjects();
+        player = new Player(previousSession.player);
+        _step = previousSession._step;
+        AllLogs.Append(previousSession.AllLogs.ToString());
     }
 
     public string[] ChangeMap(GameObject changeGameObject)
