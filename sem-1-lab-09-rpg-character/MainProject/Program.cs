@@ -433,8 +433,14 @@ class Program
             if (UserCommand>=0 && UserCommand<=7)
             {
                 Console.WriteLine("\n");
-                Commands(UserCommand);
-                
+                if (CurrentPlayer != null)
+                {
+                    Commands(UserCommand);
+                }
+                else if (UserCommand != 0)
+                {
+                    Console.WriteLine("Невозможно выполнить операцию. Персонаж не создан.");
+                }
             }
         }
         while (UserCommand!=0);
@@ -458,36 +464,30 @@ class Program
 
     static void Commands(int tempCommand)
     {
-        if (CurrentPlayer != null)
+        
+        switch (tempCommand)
         {
-            switch (tempCommand)
-            {
-                case 1:
-                    ShowInfo_I();
-                    break;
-                case 2:
-                    TakeDamage_I();
-                    break;
-                case 3:
-                    RestoreHealth_I();
-                    break; 
-                case 4:
-                    GetEXP_I();
-                    break;
-                case 5:
-                    GetGold_I();
-                    break;
-                case 6:
-                    SpendGold_I();
-                    break;
-                case 7:
-                    LevelUp_I();
-                    break;
-            }
-        }
-        else
-        {
-            throw new PlayerNotExistException("Невозможно выполнить операцию. Персонаж не создан.");
+            case 1:
+                ShowInfo_I();
+                break;
+            case 2:
+                TakeDamage_I();
+                break;
+            case 3:
+                RestoreHealth_I();
+                break; 
+            case 4:
+                GetEXP_I();
+                break;
+            case 5:
+                GetGold_I();
+                break;
+            case 6:
+                SpendGold_I();
+                break;
+            case 7:
+                LevelUp_I();
+                break;
         }
     }
 
