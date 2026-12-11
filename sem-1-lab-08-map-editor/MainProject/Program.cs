@@ -54,7 +54,15 @@ public class Map
 
     public static Map RestoreSnap(int tempChoice)
     {
-        Map restoreMap = Program.AllSmapShots[tempChoice-1];
+        Map snapshot = Program.AllSmapShots[tempChoice - 1];
+
+        Map restoreMap = new Map(snapshot._width, snapshot._height)
+        {
+            _mapCell = (Cell[,])snapshot._mapCell.Clone(),
+            _player = snapshot._player,
+            dateTime = snapshot.dateTime
+        };
+
         return restoreMap;
     }
 
