@@ -1,6 +1,7 @@
 ﻿using System.Net.Http.Headers;
 using System.Net.NetworkInformation;
 using System.Reflection.Metadata;
+using System.Text;
 using Newtonsoft.Json;
 namespace MainProject;
 
@@ -24,6 +25,7 @@ public class Map
         _width = width;
         _height = height;
         _mapCell = new Cell[_height,_width];
+        dateTime = DateTime.Now;
     }
 
     public void CreateMapCells(string[] mapRows)
@@ -46,185 +48,152 @@ public class Map
         return restoreMap;
     }
 
-    public void CreateSnapshot(Map tempMap)
+    public string ShowMap()
     {
-        Map CopyMap = new Map()
+        StringBuilder mapString = new StringBuilder();
+
+        for (int i=0; i<_height; i++)
         {
-            _width = tempMap._width,
-            _height = tempMap._height,
-            _scheme = (char[,])tempMap._scheme.Clone(),
-            _player = tempMap._player,
-            dateTime = DateTime.Now
-        };
-        Program.AllSmapShots.Add(CopyMap);
-    }
-
-    public Map LoadMap(string path)
-    {   
-        string ful_path = $"./{path}";
-
-        if (File.Exists(ful_path) == false)
-        {
-            throw new FileNotFoundException("Файл не найден");
-        }
-
-        string[] file = File.ReadAllLines(ful_path);
-
-        if (file[0].Contains("|") == false)
-        {
-            throw new MapNotFormatException("Неверный формат карты");
-        }
-        string[] hw = file[0].Split("|");
-
-        Map tempMap = new Map();
-
-        tempMap._width = Convert.ToInt32(hw[0]);
-        tempMap._height = Convert.ToInt32(hw[1]);
-        
-        tempMap = LoadShemeMap(tempMap,file);
-
-        Player tempPlayer = new Player();
-        tempMap._player = tempPlayer.LoadPlayerPos(tempMap);
-        
-        return tempMap;
-    }
-
-
-    public Map LoadShemeMap(Map tempMap, string[] tempFile)
-    {
-        char[,] shem = new char[tempMap._height,tempMap._width];
-
-
-        // возможно было бы лучше выкидывать exception, а то никто и не узнает, что карта обрезана
-        for (int i=1; i<tempMap._height+1; i++)
-        {
-            string current = tempFile[i];
-            for (int j=0; j<tempMap._width; j++)
+            for (int j=0; j<_width; j++)
             {
-                shem[i-1,j] = current[j];
+                mapString.Append(_mapCell[i,j]._type);
             }
+            mapString.Append(Environment.NewLine);
         }
-        tempMap._scheme = shem;
-        return tempMap;
+
+        return mapString.ToString();
     }
+
+    // public void CreateSnapshot(Map tempMap)
+    // {
+    //     Map CopyMap = new Map()
+    //     {
+    //         _width = tempMap._width,
+    //         _height = tempMap._height,
+    //         _scheme = (char[,])tempMap._scheme.Clone(),
+    //         _player = tempMap._player,
+    //         dateTime = DateTime.Now
+    //     };
+    //     Program.AllSmapShots.Add(CopyMap);
+    // }
 
       
-    public void ShowMap(Map tempMap)
-    {
-        Cell[] shem = tempMap._scheme;
+    // public void ShowMap(Map tempMap)
+    // {
+    //     Cell[] shem = tempMap._scheme;
 
-        try 
-        {
-        for (int i=0; i<tempMap._height; i++)
-        {
-            for (int j=0;j<tempMap._width; j++)
-            {
-                Console.Write(shem[i,j]);
-            }
-            Console.WriteLine();
-        }
-        }
-        catch (NullReferenceException)
-        {
-            Console.WriteLine("Карта пустая");
-        }
-    }
+    //     try 
+    //     {
+    //     for (int i=0; i<tempMap._height; i++)
+    //     {
+    //         for (int j=0;j<tempMap._width; j++)
+    //         {
+    //             Console.Write(shem[i,j]);
+    //         }
+    //         Console.WriteLine();
+    //     }
+    //     }
+    //     catch (NullReferenceException)
+    //     {
+    //         Console.WriteLine("Карта пустая");
+    //     }
+    // }
 
 
-    public Map CreateMap(int tempWidth, int tempHeight)
-    {
-        Map New_Map = new Map();
+    // public Map CreateMap(int tempWidth, int tempHeight)
+    // {
+    //     Map New_Map = new Map();
 
-        New_Map._height = tempHeight;
-        New_Map._width = tempWidth;
+    //     New_Map._height = tempHeight;
+    //     New_Map._width = tempWidth;
 
-        char [,] newShem = new char[tempHeight,tempWidth];
+    //     char [,] newShem = new char[tempHeight,tempWidth];
 
-        for (int i=0; i<tempHeight; i++)
-        {
+    //     for (int i=0; i<tempHeight; i++)
+    //     {
 
-            for (int j=0; j<tempWidth; j++)
-            {
-                if (i==0 || j == 0 || i==tempHeight-1 || j==tempWidth-1)
-                {
-                    newShem[i,j] = '#';
-                }
-                else
-                {
-                    newShem[i,j] = '.';
-                }
-            }
-        }
+    //         for (int j=0; j<tempWidth; j++)
+    //         {
+    //             if (i==0 || j == 0 || i==tempHeight-1 || j==tempWidth-1)
+    //             {
+    //                 newShem[i,j] = '#';
+    //             }
+    //             else
+    //             {
+    //                 newShem[i,j] = '.';
+    //             }
+    //         }
+    //     }
 
-        New_Map._scheme = newShem;
+    //     New_Map._scheme = newShem;
 
-        return New_Map;
-    }
+    //     return New_Map;
+    // }
 }
 
 public struct Player
 {
     public Position Pos;
 
-    public Player? LoadPlayerPos(Map tempMap)
-    {
-        bool isExist = false;
-        Player tempPlayer = new Player();
+    // public Player? LoadPlayerPos(Map tempMap)
+    // {
+    //     bool isExist = false;
+    //     Player tempPlayer = new Player();
 
-        for (int i=0; i<tempMap._height; i++)
-        {
-            for (int j=0;j<tempMap._width; j++)
-            {
-                if (tempMap._scheme[i, j] == 'P')
-                {
-                    tempPlayer.Pos.X = j+1;
-                    tempPlayer.Pos.Y = i+1;
-                    isExist = true;
-                    break;
-                }
-            }
-        }
+    //     for (int i=0; i<tempMap._height; i++)
+    //     {
+    //         for (int j=0;j<tempMap._width; j++)
+    //         {
+    //             if (tempMap._scheme[i, j] == 'P')
+    //             {
+    //                 tempPlayer.Pos.X = j+1;
+    //                 tempPlayer.Pos.Y = i+1;
+    //                 isExist = true;
+    //                 break;
+    //             }
+    //         }
+    //     }
 
-        if (!isExist)
-        {
-            return null;
-        }
+    //     if (!isExist)
+    //     {
+    //         return null;
+    //     }
 
-        return tempPlayer;
-    }
+    //     return tempPlayer;
+    // }
 
     
 
 // добавить исключение на случай выхода за координаты
-    public void MovePlayer(Map tempMap, int tempX, int tempY)
-    {
-        try
-        {
-            tempMap._player = LoadPlayerPos(tempMap);
-            DeletePlayer(tempMap);
-        }
-        catch (PlayerNotExistException)
-        {
-            tempMap._scheme[tempY-1,tempX-1] = 'P';
-        }
+    // public void MovePlayer(Map tempMap, int tempX, int tempY)
+    // {
+    //     try
+    //     {
+    //         tempMap._player = LoadPlayerPos(tempMap);
+    //         DeletePlayer(tempMap);
+    //     }
+    //     catch (PlayerNotExistException)
+    //     {
+    //         tempMap._scheme[tempY-1,tempX-1] = 'P';
+    //     }
         
-        /*Cell NewPosPlayer = new Cell();
-        NewPosPlayer._type = NewPosPlayer.GetTypeCell(tempMap, tempX, tempY);
-        if (NewPosPlayer._type != '.')
-        {
-            дописать проверку, что игрок может встать только на землю
-        }*/
-    }
+    //     /*Cell NewPosPlayer = new Cell();
+    //     NewPosPlayer._type = NewPosPlayer.GetTypeCell(tempMap, tempX, tempY);
+    //     if (NewPosPlayer._type != '.')
+    //     {
+    //         дописать проверку, что игрок может встать только на землю
+    //     }*/
+    // }
 
-    public void DeletePlayer(Map tempMap)
-{
-    if (tempMap._player == null)
-    {
-        throw new PlayerNotExistException();
-    }
+    // public void DeletePlayer(Map tempMap)
+    // {
+    //     if (tempMap._player == null)
+    //     {
+    //         throw new PlayerNotExistException();
+    //     }
 
-    tempMap._scheme[tempMap._player.Value.Pos.Y - 1, tempMap._player.Value.Pos.X - 1] = '.';
-}
+    //     tempMap._scheme[tempMap._player.Value.Pos.Y - 1, tempMap._player.Value.Pos.X - 1] = '.';
+    // }
 }
 
 public struct Position
@@ -264,32 +233,26 @@ public struct Cell
         _type = symbol;
     }
 
-    public char GetTypeCell(Map tempMap, int tempX, int tempY)
-    {
-        char ThisType = tempMap._scheme[tempY-1,tempX-1];
-        return ThisType;
-    }
-
     public void ChangeCell(Map tempMap, int tempX, int tempY, char tempType)
     {
-        tempMap._scheme[tempY-1,tempX-1] = tempType;
+        tempMap._mapCell[tempY-1,tempX-1] = new Cell(new Position(tempX,tempY), tempType);
     }
 }
 
 class Program
 {
     public static List<Map> AllSmapShots = new List<Map>();
-    public static Map CurrentMap = new Map();
+    public static Map CurrentMap;
 
     static void Main()
     {
 
-        string path_to_file = "map.txt";
+        string pathToFile = "map.txt";
 
         
         try
         {
-            CurrentMap = CurrentMap.LoadMap(path_to_file);
+            CheckFileStruct(pathToFile);
         }
         catch (Exception e)
         {
@@ -343,6 +306,11 @@ class Program
             throw new MapNotFormatException("Высота карты не соответствует заявленной.");
         }
 
+        for (int i=0; i<fileLines.Length-1; i++)
+        {
+            mapRows[i] = fileLines[i+1];
+        }
+
         for (int i=0; i<height; i++)
         {
             string currentLine = mapRows[i];
@@ -352,7 +320,8 @@ class Program
             }
         }
 
-
+        CurrentMap = new Map(width,height);
+        CurrentMap.CreateMapCells(mapRows);
     }
     
     // тут будет общение интерфейса с пользователем
@@ -393,7 +362,7 @@ class Program
         switch (tempCommand)
         {
             case 1:
-                CurrentMap.ShowMap(CurrentMap);
+                Console.WriteLine(CurrentMap.ShowMap());
                 break;
             case 2:
                 ChangeCell_I();
@@ -402,7 +371,7 @@ class Program
                 MovePlayer_I();
                 break;
             case 4:
-                CurrentMap.CreateSnapshot(CurrentMap);
+                //CurrentMap.CreateSnapshot(CurrentMap);
                 break;
             case 5:
                 RestoreSnap_I();
@@ -425,7 +394,7 @@ class Program
         
         try
         {
-            tempMap._player.MovePlayer(tempMap, tempPlayerX, tempPlayerY);
+            //tempMap._player.MovePlayer(tempMap, tempPlayerX, tempPlayerY);
         }
         catch (IndexOutOfRangeException)
         {
@@ -471,7 +440,7 @@ class Program
 
         try
         {
-            tempMap._cell.ChangeCell(tempMap, tempCellX, tempCellY, tempType);
+            //tempMap._cell.ChangeCell(tempMap, tempCellX, tempCellY, tempType);
         }
         catch (IndexOutOfRangeException)
         {
@@ -523,7 +492,7 @@ class Program
         Console.Write("Введите ширину новой карты\n: ");
         int tempWidth = strToint();
 
-        CurrentMap = Map.CreateMap(tempWidth, tempHeight);
+        //CurrentMap = Map.CreateMap(tempWidth, tempHeight);
     }
 }
 
