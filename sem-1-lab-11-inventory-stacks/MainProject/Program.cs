@@ -144,6 +144,15 @@ public class DoubleStackException : Exception
     {
     }
 }
+
+//ошибка деления
+public class DivideException : Exception
+{
+    public DivideException(string message) : base(message)
+    {
+    }
+}
+
 class Program
 {
 
@@ -373,8 +382,15 @@ class Program
 
     static void DivideStack((Stack a, int b) input)
     {
-        AllStacks.AddRange(input.a / input.b);
-        AllStacks.Remove(input.a);
+        if (input.a.count > input.b)
+        {
+            AllStacks.AddRange(input.a / input.b);
+            AllStacks.Remove(input.a);
+        }
+        else
+        {
+            throw new DivideException($"Невозможно поделить {input.a.count} объектов на {input.b} частей");
+        }
     }
     
     static (Stack a, int b) DivideStack_CheckInput(string line)
