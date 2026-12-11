@@ -75,41 +75,44 @@ class Stack
         return NewStacks;
     }
 
-    public static string operator ==(Stack a, Stack b)
+    public static bool operator ==(Stack a, Stack b)
     {
-        string allCheck = "ВЕРНО! Стопки одинаковые";
-        string itemCheck = $"Предметы одинаковые: {a.item}";
-        if (a.item != b.item)
-        {
-            itemCheck = $"Предметы разные: {a.item} и {b.item}";
-            allCheck = "НЕВЕРНО! Стопки разные";
-        }
-
-        string countCheck = $"Количество одинаковое: {a.count}";
-        if (a.count != b.count)
-        {
-            countCheck = $"Количество разное: {a.count} и {b.count}";
-            allCheck = "НЕВЕРНО! Стопки разные";
-        }
-
-        return allCheck+"\n"+itemCheck+"\n"+countCheck;
+        return a.item == b.item && a.count == b.count;
     }
 
-    public static string operator !=(Stack a, Stack b)
+    public static bool operator !=(Stack a, Stack b)
     {
-        string allCheck = "НЕВЕРНО! Стопки одинаковые";
+        return !(a==b);
+    }
+
+    public static string ComparisonReport(Stack a, Stack b, bool isEqual)
+    {
+        string TrueConclusion;
+        string FalseConclusion;
+        if (isEqual)
+        {
+            TrueConclusion = "ВЕРНО!";
+            FalseConclusion = "НЕВЕРНО!";
+        }
+        else
+        {
+            TrueConclusion = "НЕВЕРНО!";
+            FalseConclusion = "ВЕРНО!";
+        }
+
+        string allCheck = $"{FalseConclusion}! Стопки одинаковые";
         string itemCheck = $"Предметы одинаковые: {a.item}";
         if (a.item != b.item)
         {
             itemCheck = $"Предметы разные: {a.item} и {b.item}";
-            allCheck = "ВЕРНО! Стопки разные";
+            allCheck = $"{TrueConclusion} Стопки разные";
         }
 
         string countCheck = $"Количество одинаковое: {a.count}";
         if (a.count != b.count)
         {
             countCheck = $"Количество разное: {a.count} и {b.count}";
-            allCheck = "ВЕРНО! Стопки разные";
+            allCheck = $"{TrueConclusion} Стопки разные";
         }
 
         return allCheck+"\n"+itemCheck+"\n"+countCheck;
@@ -328,10 +331,10 @@ class Program
                 switch (choice)
                 {
                     case 1:
-                        Console.WriteLine(a == b);
+                        Console.WriteLine(Stack.ComparisonReport(a,b,a==b));
                         break;
                     case 2:
-                        Console.WriteLine(a != b);
+                        Console.WriteLine(Stack.ComparisonReport(a,b,a!=b));
                         break;
                 } 
         }
