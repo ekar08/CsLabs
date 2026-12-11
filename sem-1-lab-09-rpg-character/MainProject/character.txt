@@ -1,1 +1,1 @@
-Aria|Mage|100|1|0|50|12|5
+name|class|maxHealth|level|experience|gold|strength|defense

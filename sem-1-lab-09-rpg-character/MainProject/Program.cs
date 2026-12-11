@@ -14,22 +14,26 @@ class Player
     public int? _strong { get; private set; }
     public int? _defence { get; private set; }
 
-    public Player(string name, string clas, int mHealth, int level, int exp, int gold, int strong, int defence)
+    public Player(string[] playerInfo)
     {
-        _name = name;
-        _charClass = clas;
-        _maxHealth = mHealth;
-        _health = _maxHealth;
-        _level = level;
-        _experience = exp;
-        _gold = gold;
-        _strong = strong;
-        _defence = defence;
+        CheckStructPlayer(playerInfo);
+        _name = playerInfo[0];
+        _maxHealth = Convert.ToInt32(playerInfo[2]);
     }
 
-    public void CheckStructPlayer(string fileLines)
+    public void Deserialisation(string[] tempPlayerInfo)
     {
-        string[] Parametrs = fileLines.Split('|');
+        _charClass = tempPlayerInfo[1];
+        _health = _maxHealth;
+        _level = Convert.ToInt32(tempPlayerInfo[3]);
+        _experience = Convert.ToInt32(tempPlayerInfo[4]);
+        _gold = Convert.ToInt32(tempPlayerInfo[5]);
+        _strong = Convert.ToInt32(tempPlayerInfo[6]);
+        _defence = Convert.ToInt32(tempPlayerInfo[7]);
+    }
+
+    public void CheckStructPlayer(string[] Parametrs)
+    {
 
         List<string> PlayerErrors = new List<string>();
 
@@ -374,6 +378,10 @@ class Program
         {
             throw new FileNotFormatException("Неверный формат входного файла");
         }
+
+        string[] playerInfo = fileLines.Split('|');
+
+        CreatePlayer(playerInfo);
     }
 
     //выкидавает исключение
@@ -390,7 +398,12 @@ class Program
         return correctData;
     }
 
+    static void CreatePlayer(string[] tempPlayerInfo)
+    {
+        CurrentPlayer = new Player(tempPlayerInfo);
 
+        CurrentPlayer.Deserialisation(tempPlayerInfo);
+    }
     static void UserInterface()
     {
         string AllComands = 
