@@ -16,7 +16,7 @@ public class Map
 {
     public int _width;
     public int _height;
-    public Cell[] _mapCell;
+    public Cell[,] _mapCell;
     public Player? _player;
     public DateTime dateTime;
 
@@ -24,26 +24,22 @@ public class Map
     {
         _width = width;
         _height = height;
-        _mapCell = new Cell[_height*_width];
+        _mapCell = new Cell[_height,_width];
         dateTime = DateTime.Now;
     }
 
     public void CreateMapCells(string[] mapRows)
     {
-        for (int k=0; k < _height * _width; k++)
+        for (int i=0; i<_height; i++)
         {
-            for (int i=0; i<_height; i++)
+            string currentLine = mapRows[i];
+            
+            for (int j=0; j<_width; j++)
             {
-                string currentLine = mapRows[i];
-                
-                for (int j=0; j<_width; j++)
-                {
-                    Cell currentCell = new Cell(new Position(j,i), currentLine[j]);
-                    _mapCell[i] = currentCell;
-                }
+                Cell currentCell = new Cell(new Position(j,i), currentLine[j]);
+                _mapCell[i,j] = currentCell;
             }
         }
-        
     }
 
     public static Map RestoreSnap(int tempChoice)
@@ -54,33 +50,18 @@ public class Map
 
     public string ShowMap()
     {
-        char[,] mapString = new char[_height,_width];
+        StringBuilder mapString = new StringBuilder();
 
-        for (int i=0; i<_height*_width; i++)
+        for (int i=0; i<_height; i++)
         {
-            Cell currentCell = _mapCell[i];
-
-            mapString[currentCell.Pos.Y,currentCell.Pos.X] = currentCell._type;
-        }
-
-        return CharArrayToString(mapString);
-    }
-
-    static string CharArrayToString(char[,] map)
-    {
-        StringBuilder result = new StringBuilder();
-
-        for (int y = 0; y < map.GetLength(0); y++)
-        {
-            for (int x = 0; x < map.GetLength(1); x++)
+            for (int j=0; j<_width; j++)
             {
-                result.Append(map[y, x]);
+                mapString.Append(_mapCell[i,j]._type);
             }
-
-            result.AppendLine();
+            mapString.Append(Environment.NewLine);
         }
 
-        return result.ToString();
+        return mapString.ToString();
     }
 
     // public void CreateSnapshot(Map tempMap)
@@ -252,10 +233,10 @@ public struct Cell
         _type = symbol;
     }
 
-    // public void ChangeCell(Map tempMap, int tempX, int tempY, char tempType)
-    // {
-    //     tempMap._mapCell[tempY-1,tempX-1] = new Cell(new Position(tempX,tempY), tempType);
-    // }
+    public void ChangeCell(Map tempMap, int tempX, int tempY, char tempType)
+    {
+        tempMap._mapCell[tempY-1,tempX-1] = new Cell(new Position(tempX,tempY), tempType);
+    }
 }
 
 class Program
@@ -301,7 +282,6 @@ class Program
 
         CheckStructMapFromFile(fileLines);
     }
-    
     static void CheckStructMapFromFile(string[] fileLines)
     {
         if (fileLines[0].Count('|') != 1)
@@ -423,22 +403,13 @@ class Program
 
     static void ChangeCell_I()
     {
+
         Console.Write("Введите координаты клетки\nX: ");
         int tempCellX = strToint();
         Console.Write("Y: ");
         int tempCellY = strToint();
 
-        Position newCellPos = new Position(tempCellX,tempCellY);
-
-        Console.Write(
-            """
-            Выберите новый тип клетки:
-            1 - Земля
-            2 - Стена
-            3 - Вода
-            4 - Лава
-            : 
-            """);
+        Console.Write("Выберите новый тип клетки:\n1 - Земля\n2 - Стена\n3 - Вода\n4 - Лава\n: ");
         int tempTypeInt;
         do
         {
@@ -464,15 +435,15 @@ class Program
                 break;   
         }
         
+        Cell newCell = new Cell(new Position(tempCellX,tempCellY), tempType);
 
         try
         {
-            //ChangeCell(tempMap, tempCellX, tempCellY, tempType);
+            newCell.ChangeCell(CurrentMap,tempCellX, tempCellY, tempType);
         }
         catch (IndexOutOfRangeException)
         {
             Console.WriteLine($"Несуществует клетки [{tempCellX},{tempCellY}]");
-            //ChangeCell_I(CurrentMap);
         }
         
     }
