@@ -4,12 +4,19 @@ using System.Reflection.Metadata;
 using Newtonsoft.Json;
 namespace MainProject;
 
+public class PlayerNotExistException : Exception
+{
+    public PlayerNotExistException()
+    {
+    }
+}
+
 public class Map()
 {
     public int _width;
     public int _height;
     public char[,] _scheme;
-    public Player _player;
+    public Player? _player;
     public Cell _cell;
     public DateTime dateTime;
 
@@ -34,7 +41,7 @@ public class Map()
 
     public Map LoadMap(string path)
     {   
-        string ful_path = $"../../../{path}";
+        string ful_path = $"./{path}";
 
         if (File.Exists(ful_path) == false)
         {
@@ -53,8 +60,11 @@ public class Map()
 
         tempMap._width = Convert.ToInt32(hw[0]);
         tempMap._height = Convert.ToInt32(hw[1]);
+        
         tempMap = LoadShemeMap(tempMap,file);
-        tempMap._player = tempMap._player.LoadPlayerPos(tempMap);
+
+        Player tempPlayer = new Player();
+        tempMap._player = tempPlayer.LoadPlayerPos(tempMap);
         
         return tempMap;
     }
@@ -94,13 +104,13 @@ public class Map()
             Console.WriteLine();
         }
         }
-        catch (System.NullReferenceException)
+        catch (NullReferenceException)
         {
             Console.WriteLine("Карта пустая");
         }
     }
 
-// возможно чтобы сохранять это разделение на бизнес/вывод нужно сделать один метод, который будет предлагать делать ввод, а другой уже с введенными данными работать
+
     public static Map CreateMap(int tempWidth, int tempHeight)
     {
         Map New_Map = new Map();
@@ -136,8 +146,9 @@ public struct Player
 {
     public Position Pos;
 
-    public Player LoadPlayerPos(Map tempMap)
+    public Player? LoadPlayerPos(Map tempMap)
     {
+        bool isExist = false;
         Player tempPlayer = new Player();
 
         for (int i=0; i<tempMap._height; i++)
@@ -148,8 +159,15 @@ public struct Player
                 {
                     tempPlayer.Pos.X = j+1;
                     tempPlayer.Pos.Y = i+1;
+                    isExist = true;
+                    break;
                 }
             }
+        }
+
+        if (!isExist)
+        {
+            return null;
         }
 
         return tempPlayer;
@@ -160,22 +178,33 @@ public struct Player
 // добавить исключение на случай выхода за координаты
     public void MovePlayer(Map tempMap, int tempX, int tempY)
     {
-        tempMap._player = LoadPlayerPos(tempMap);
-        DeletePlayer(tempMap);
+        try
+        {
+            tempMap._player = LoadPlayerPos(tempMap);
+            DeletePlayer(tempMap);
+        }
+        catch (PlayerNotExistException)
+        {
+            tempMap._scheme[tempY-1,tempX-1] = 'P';
+        }
+        
         /*Cell NewPosPlayer = new Cell();
         NewPosPlayer._type = NewPosPlayer.GetTypeCell(tempMap, tempX, tempY);
         if (NewPosPlayer._type != '.')
         {
             дописать проверку, что игрок может встать только на землю
         }*/
-
-        tempMap._scheme[tempY-1,tempX-1] = 'P';
     }
 
     public void DeletePlayer(Map tempMap)
+{
+    if (tempMap._player == null)
     {
-        tempMap._scheme[tempMap._player.Pos.Y-1,tempMap._player.Pos.X-1] = '.';
+        throw new PlayerNotExistException();
     }
+
+    tempMap._scheme[tempMap._player.Value.Pos.Y - 1, tempMap._player.Value.Pos.X - 1] = '.';
+}
 }
 
 public struct Position
@@ -223,11 +252,7 @@ class Program
         {
             CurrentMap = CurrentMap.LoadMap(path_to_file);
         }
-        catch (FileNotFoundException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (MapNotFormatException e)
+        catch (Exception e)
         {
             Console.WriteLine(e.Message);
         }
@@ -237,7 +262,17 @@ class Program
     // тут будет общение интерфейса с пользователем
     static void UserInterface()
     {
-        string AllComands = "_______________________________\n1 - Показать карту\n2 - Изменить клетку\n3 - Переместить игрока\n4 - Создать снимок карты\n5 - Восстановить снимок\n6 - Создать карту произвольного размера\n0 - Выход";
+        string AllComands = 
+        """
+        _______________________________
+        1 - Показать карту
+        2 - Изменить клетку
+        3 - Переместить игрока
+        4 - Создать снимок карты
+        5 - Восстановить снимок
+        6 - Создать карту произвольного размера
+        0 - Выход
+        """;
 
         
         int command;
@@ -293,13 +328,13 @@ class Program
 
         
         try
-            {
+        {
             tempMap._player.MovePlayer(tempMap, tempPlayerX, tempPlayerY);
-            }
-            catch (IndexOutOfRangeException)
-            {
-                Console.WriteLine($"Невозможно переместить игрока в [{tempPlayerX},{tempPlayerY}]");
-            }
+        }
+        catch (IndexOutOfRangeException)
+        {
+            Console.WriteLine($"Невозможно переместить игрока в [{tempPlayerX},{tempPlayerY}]");
+        }
     }
 
     static void ChangeCell_I()
