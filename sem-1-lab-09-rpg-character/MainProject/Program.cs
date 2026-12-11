@@ -14,19 +14,96 @@ class Player
     public int? _strong { get; private set; }
     public int? _defence { get; private set; }
 
-    public Player(string tempName, int tempMHealth)
+    public Player(string name, string clas, int mHealth, int level, int exp, int gold, int strong, int defence)
     {
-        if (tempName==null || tempName == "")
-        {
-            throw new NullReferenceException("Имя персонажа не может быть пустым");
-        }
-        if (tempMHealth <= 0)
-        {
-            throw new InvalidParametrException($"Максимальное здоровье не может быть = {tempMHealth}");
-        }
-        _name = tempName;
-        _maxHealth = tempMHealth;
+        _name = name;
+        _charClass = clas;
+        _maxHealth = mHealth;
         _health = _maxHealth;
+        _level = level;
+        _experience = exp;
+        _gold = gold;
+        _strong = strong;
+        _defence = defence;
+    }
+
+    public void CheckStructPlayer(string fileLines)
+    {
+        string[] Parametrs = fileLines.Split('|');
+
+        List<string> PlayerErrors = new List<string>();
+
+        if (Parametrs[0].Trim() == "")
+        {
+            PlayerErrors.Add("Отсутствует Имя");
+        }
+        Parametrs[0] = Parametrs[0].Trim();
+
+        if (Parametrs[1].Trim() == "")
+        {
+            PlayerErrors.Add("Отсутствует Класс");
+        }
+        
+
+        if (Parametrs[2].Trim() == "")
+        {
+            PlayerErrors.Add("Отсутствует Максимальное здоровье");
+        }
+        else if (!int.TryParse(Parametrs[2], out _))
+        {
+            PlayerErrors.Add("Неверный формат входных данных. Максимальное здоровье представлено не int");
+        }
+
+        if (Parametrs[3].Trim() == "")
+        {
+            PlayerErrors.Add("Отсутствует Уровень");
+        }
+        else if (!int.TryParse(Parametrs[3], out _))
+        {
+            PlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
+        }
+
+        if (Parametrs[4].Trim() == "")
+        {
+            PlayerErrors.Add("Отсутствует Опыт");
+        }
+        else if (!int.TryParse(Parametrs[3], out _))
+        {
+            PlayerErrors.Add("Неверный формат входных данных. Опыт представлен не int");
+        }
+
+        if (Parametrs[5].Trim() == "")
+        {
+            PlayerErrors.Add("Отсутствует Золото");
+        }
+        else if (!int.TryParse(Parametrs[3], out _))
+        {
+            PlayerErrors.Add("Неверный формат входных данных. Золото представлено не int");
+        }
+
+        if (Parametrs[6].Trim() == "")
+        {
+            PlayerErrors.Add("Отсутствует Сила");
+        }
+        else if (!int.TryParse(Parametrs[3], out _))
+        {
+            PlayerErrors.Add("Неверный формат входных данных. Сила представлена не int");
+        }
+
+        if (Parametrs[7].Trim() == "")
+        {
+            PlayerErrors.Add("Отсутствует Защита");
+        }
+        else if (!int.TryParse(Parametrs[3], out _))
+        {
+            PlayerErrors.Add("Неверный формат входных данных. Защита представлена не int");
+        }
+        
+        if (PlayerErrors.Count != 0)
+        {
+            string errorMessage = string.Join("\n", PlayerErrors);
+            throw new InvalidParametrException(errorMessage);
+        }
     }
 
     public void LoadOtherInfo(string tempCharClass, int? tempLevel, int? tempExperience, int? tempGold, int? tempStrong,int? tempDefence)
@@ -265,36 +342,16 @@ public class FileNotFormatException : Exception
 
 class Program
 {
-    public static string path_to_file = "character.txt";
+    public static string pathToFile = "./character.txt";
     public static Player CurrentPlayer;
     
     static void Main()
     {
         try
         {
-            CurrentPlayer = LoadFile(path_to_file);
+            LoadFile(pathToFile);
         }
-        catch (FileNotFoundException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (FileNotFormatException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (IndexOutOfRangeException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (FormatException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (InvalidParametrException e)
+        catch (Exception e)
         {
             Console.WriteLine(e.Message);
         }
@@ -302,114 +359,22 @@ class Program
         UserInterface();
     }
 
-    static Player LoadFile(string path)
+    static void LoadFile(string path)
     {   
-        string ful_path = $"../../../{path}";
+        string fulPath = $"./{path}";
 
-        if (File.Exists(ful_path) == false)
+        if (File.Exists(fulPath) == false)
         {
             throw new FileNotFoundException("Файл не найден");
         }
 
-        string[] file = File.ReadAllLines(ful_path);
+        string fileLines = File.ReadAllText(fulPath);
 
-        if (file[0].Contains("|")==false)
+        if (fileLines.Count('|')!=7)
         {
             throw new FileNotFormatException("Неверный формат входного файла");
         }
-        string[] Parametrs = file[0].Split("|");
-
-        if (Parametrs.Length != 8)
-        {
-            throw new IndexOutOfRangeException("Неверный формат входного файла\nНедостаточно данных");
-        }
-        
-        string tempName = Parametrs[0];
-        string tempCharClass = Parametrs[1];
-        int tempMaxHealth;
-        int? tempLevel = null;
-        int? tempExperience = null;
-        int? tempGold = null;
-        int? tempStrong = null;
-        int? tempDefence = null;
-
-        //надо последовательно проверить КАЖДЫЙ этот параметр, чтобы сделать пул ошибок и все-таки записать корректные данные
-        string Errors = "";
-        try   
-        {
-            tempMaxHealth = TryConvert(Parametrs[2]); 
-        }
-        catch (FormatException)
-        {
-            throw new FormatException("Неверный формат входных данных\nПерсонажа создать невозможно");
-        }
-
-        Player tempPlayer = new Player(tempName, tempMaxHealth);
-
-        try   
-        {
-            tempLevel = TryConvert(Parametrs[3]);
-        }
-        catch (FormatException e)
-        {
-            Errors += e.Message + "Уровень";
-        }
-
-        try   
-        {
-            tempExperience = TryConvert(Parametrs[4]);
-        }
-        catch (FormatException e)
-        {
-            Errors += e.Message + "Опыт";
-        }
-
-        try   
-        {
-            tempGold = TryConvert(Parametrs[5]);
-        }
-        catch (FormatException e)
-        {
-            Errors += e.Message + "Золото";
-        }
-
-        try   
-        {
-            tempStrong = TryConvert(Parametrs[6]);
-        }
-        catch (FormatException e)
-        {
-            Errors += e.Message + "Сила";
-        }
-
-        try   
-        {
-            tempDefence = TryConvert(Parametrs[7]);
-        }
-        catch (FormatException e)
-        {
-            Errors += e.Message + "Защита";
-        }
-
-        
-        try
-        {
-            tempPlayer.LoadOtherInfo(tempCharClass, tempLevel, tempExperience, tempGold, tempStrong, tempDefence);
-        }
-        catch (InvalidParametrException e)
-        {
-            throw e;
-        }
-        
-        if (Errors != "")
-        {
-            throw new FormatException(Errors);
-        }  
-
-        return tempPlayer;
     }
-
-
 
     //выкидавает исключение
     static int TryConvert(string tempData)
@@ -511,7 +476,6 @@ class Program
         }
     }
 
-    //чисто потенциально все эти функции делают одно и то же, но с разным текстом, мб можно это все объединить в две потенциально разные - потратить и повысить
     static void TakeDamage_I()
     {
         Console.Write("Введите количество полученного урона\n: ");
