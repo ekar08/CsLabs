@@ -39,7 +39,14 @@ class Stack
 
     public void Deserialisation(int tempCount)
     {
-        this.count = tempCount;
+        if (tempCount >= 0)
+        {
+            count = tempCount;
+        }
+        else
+        {
+            throw new InvalidStackParameterException("Количество предметов в стопке не может быть отрицательным.");
+        }
     }
 
     public static Stack operator +(Stack a, Stack b)
@@ -537,7 +544,7 @@ class Program
         {
             CreateStack(newAllData);
         }
-        catch (InvalidStackParameterException e)
+        catch (Exception e)
         {
             Console.WriteLine(e.Message);
         }
