@@ -211,6 +211,12 @@ public struct Position
 {
     public int X;
     public int Y;
+
+    public Position(int x, int y)
+    {
+        X = x;
+        Y = y;
+    }
 }
 
 public class MapNotFormatException : Exception
@@ -231,6 +237,12 @@ public struct Cell
 {
     public Position Pos;
     public char _type;
+    
+    public Cell(Position position, char symbol)
+    {
+        Pos = position;
+        _type = symbol;
+    }
 
     public char GetTypeCell(Map tempMap, int tempX, int tempY)
     {
