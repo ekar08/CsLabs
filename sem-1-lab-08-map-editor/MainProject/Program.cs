@@ -25,6 +25,15 @@ public class Map
         _width = width;
         _height = height;
         _mapCell = new Cell[_height,_width];
+
+        for (int i = 0; i < _height; i++)
+        {
+            for (int j = 0; j < _width; j++)
+            {
+                _mapCell[i,j]._type = '.';
+            }
+        }
+
         dateTime = DateTime.Now;
     }
 
@@ -111,71 +120,18 @@ public class Map
         _player = null;
     }
 
-    // public void CreateSnapshot(Map tempMap)
-    // {
-    //     Map CopyMap = new Map()
-    //     {
-    //         _width = tempMap._width,
-    //         _height = tempMap._height,
-    //         _scheme = (char[,])tempMap._scheme.Clone(),
-    //         _player = tempMap._player,
-    //         dateTime = DateTime.Now
-    //     };
-    //     Program.AllSmapShots.Add(CopyMap);
-    // }
+    public void CreateSnapshot()
+    {
+        Map CopyMap = new Map(_width, _height)
+        {
+            _mapCell = (Cell[,])_mapCell.Clone(),
+            _player = _player,
+            dateTime = DateTime.Now
+        };
+        Program.AllSmapShots.Add(CopyMap);
+    }
 
       
-    // public void ShowMap(Map tempMap)
-    // {
-    //     Cell[] shem = tempMap._scheme;
-
-    //     try 
-    //     {
-    //     for (int i=0; i<tempMap._height; i++)
-    //     {
-    //         for (int j=0;j<tempMap._width; j++)
-    //         {
-    //             Console.Write(shem[i,j]);
-    //         }
-    //         Console.WriteLine();
-    //     }
-    //     }
-    //     catch (NullReferenceException)
-    //     {
-    //         Console.WriteLine("Карта пустая");
-    //     }
-    // }
-
-
-    // public Map CreateMap(int tempWidth, int tempHeight)
-    // {
-    //     Map New_Map = new Map();
-
-    //     New_Map._height = tempHeight;
-    //     New_Map._width = tempWidth;
-
-    //     char [,] newShem = new char[tempHeight,tempWidth];
-
-    //     for (int i=0; i<tempHeight; i++)
-    //     {
-
-    //         for (int j=0; j<tempWidth; j++)
-    //         {
-    //             if (i==0 || j == 0 || i==tempHeight-1 || j==tempWidth-1)
-    //             {
-    //                 newShem[i,j] = '#';
-    //             }
-    //             else
-    //             {
-    //                 newShem[i,j] = '.';
-    //             }
-    //         }
-    //     }
-
-    //     New_Map._scheme = newShem;
-
-    //     return New_Map;
-    // }
 }
 
 public struct Player
@@ -227,7 +183,7 @@ public struct Cell
 
     public void ChangeCell(Map tempMap, int tempX, int tempY, char tempType)
     {
-        tempMap._mapCell[tempY-1,tempX-1] = new Cell(new Position(tempX,tempY), tempType);
+        tempMap._mapCell[tempY,tempX] = new Cell(new Position(tempX,tempY), tempType);
     }
 }
 
@@ -362,7 +318,7 @@ class Program
                 MovePlayer_I();
                 break;
             case 4:
-                //CurrentMap.CreateSnapshot(CurrentMap);
+                CurrentMap.CreateSnapshot();
                 break;
             case 5:
                 RestoreSnap_I();
@@ -480,7 +436,7 @@ class Program
         Console.Write("Введите ширину новой карты\n: ");
         int tempWidth = strToint();
 
-        //CurrentMap = Map.CreateMap(tempWidth, tempHeight);
+        CurrentMap = new Map(tempWidth, tempHeight);
     }
 }
 
