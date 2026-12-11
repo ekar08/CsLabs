@@ -15,7 +15,7 @@ public class Program
 
     public static void Main()
     {
-        _lines = File.ReadAllLines("../../../tree.txt");
+        _lines = File.ReadAllLines("./tree.txt");
 
         Console.WriteLine(_lines[0]);
 
@@ -51,7 +51,14 @@ public class Program
                 var name = line.Substring(6);
 
                 Console.Write(GetIndent());
-                Console.WriteLine("├─" + name);
+                string branch = "├─";
+
+                if (_lineIndex == _lines.Length - 2)
+                {
+                    branch = "└─";
+                }
+
+                Console.WriteLine(branch + name);
                 _lineIndex++;
                 _depth++;
             }
