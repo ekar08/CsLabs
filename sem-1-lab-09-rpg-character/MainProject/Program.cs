@@ -18,7 +18,13 @@ class Player
     {
         CheckStructPlayer(playerInfo);
         _name = playerInfo[0];
-        _maxHealth = Convert.ToInt32(playerInfo[2]);
+
+        int mHealth = Convert.ToInt32(playerInfo[2]);
+        if (mHealth <= 0)
+        {
+            throw new InvalidParametrException("Максимальное здоровье не может быть отрицательным.");
+        }
+        _maxHealth = mHealth;
     }
 
     public void Deserialisation(string[] tempPlayerInfo)
