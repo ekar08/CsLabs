@@ -24,7 +24,7 @@ public class Map
     {
         _width = width;
         _height = height;
-        _mapCell = new Cell[_height,_width];
+        _mapCell = new Cell[_height*_width];
         dateTime = DateTime.Now;
     }
 
@@ -54,18 +54,33 @@ public class Map
 
     public string ShowMap()
     {
-        StringBuilder mapString = new StringBuilder();
+        char[,] mapString = new char[_height,_width];
 
-        for (int i=0; i<_height; i++)
+        for (int i=0; i<_height*_width; i++)
         {
-            for (int j=0; j<_width; j++)
-            {
-                mapString.Append(_mapCell[i,j]._type);
-            }
-            mapString.Append(Environment.NewLine);
+            Cell currentCell = _mapCell[i];
+
+            mapString[currentCell.Pos.Y,currentCell.Pos.X] = currentCell._type;
         }
 
-        return mapString.ToString();
+        return CharArrayToString(mapString);
+    }
+
+    static string CharArrayToString(char[,] map)
+    {
+        StringBuilder result = new StringBuilder();
+
+        for (int y = 0; y < map.GetLength(0); y++)
+        {
+            for (int x = 0; x < map.GetLength(1); x++)
+            {
+                result.Append(map[y, x]);
+            }
+
+            result.AppendLine();
+        }
+
+        return result.ToString();
     }
 
     // public void CreateSnapshot(Map tempMap)
@@ -237,10 +252,10 @@ public struct Cell
         _type = symbol;
     }
 
-    public void ChangeCell(Map tempMap, int tempX, int tempY, char tempType)
-    {
-        tempMap._mapCell[tempY-1,tempX-1] = new Cell(new Position(tempX,tempY), tempType);
-    }
+    // public void ChangeCell(Map tempMap, int tempX, int tempY, char tempType)
+    // {
+    //     tempMap._mapCell[tempY-1,tempX-1] = new Cell(new Position(tempX,tempY), tempType);
+    // }
 }
 
 class Program
@@ -449,7 +464,6 @@ class Program
                 break;   
         }
         
-        for ()
 
         try
         {
