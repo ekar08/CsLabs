@@ -412,15 +412,15 @@ class Program
             throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
         }
 
-        string[] AllNumbers_Str = line.Split(' ');
+        string[] stackNumberTexts = line.Split(' ');
 
-        if (AllNumbers_Str.Length != 2)
+        if (stackNumberTexts.Length != 2)
         {
             throw new FileErrorFormatException("Неверный формат входных данных. Передано больше двух значений.");
         }
 
         
-        string oneNumberLine = AllNumbers_Str[0];
+        string oneNumberLine = stackNumberTexts[0];
         int numLine;
         if (!int.TryParse(oneNumberLine, out numLine))
         {
@@ -432,7 +432,7 @@ class Program
             throw new IndexOutOfRangeException("Обращение к несуществующей стопке.");
         }
         
-        string oneDivide = AllNumbers_Str[1];
+        string oneDivide = stackNumberTexts[1];
         int numDivide;
         if (!int.TryParse(oneDivide, out numDivide))
         {
@@ -495,16 +495,16 @@ class Program
             throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
         }
 
-        string[] AllNumbers_Str = numbersLines.Split(' ');
+        string[] stackNumberTexts = numbersLines.Split(' ');
 
-        if (AllNumbers_Str.Length != 2)
+        if (stackNumberTexts.Length != 2)
         {
             throw new FileErrorFormatException("Неверный формат входных данных. Передано больше двух стопок");
         }
 
-        for (int i=0; i<AllNumbers_Str.Length; i++)
+        for (int i=0; i<stackNumberTexts.Length; i++)
         {
-            string oneNumberLine = AllNumbers_Str[i];
+            string oneNumberLine = stackNumberTexts[i];
             int numLine;
             if (!int.TryParse(oneNumberLine, out numLine))
             {
@@ -517,16 +517,16 @@ class Program
             }
         }
         
-        int Aind = Convert.ToInt32(AllNumbers_Str[0]);
-        int Bind = Convert.ToInt32(AllNumbers_Str[1]);
+        int firstStackIndex = Convert.ToInt32(stackNumberTexts[0]);
+        int secondStackIndex = Convert.ToInt32(stackNumberTexts[1]);
 
-        if (Aind == Bind)
+        if (firstStackIndex == secondStackIndex)
         {
             throw new DoubleStackException("");
         }
 
-        Stack a = AllStacks[Aind-1];
-        Stack b = AllStacks[Bind-1];
+        Stack a = AllStacks[firstStackIndex-1];
+        Stack b = AllStacks[secondStackIndex-1];
         return (a,b);
     }
     
