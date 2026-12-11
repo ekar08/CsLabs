@@ -16,7 +16,7 @@ public class Map
 {
     public int _width;
     public int _height;
-    public Cell[,] _mapCell;
+    public Cell[] _mapCell;
     public Player? _player;
     public DateTime dateTime;
 
@@ -30,16 +30,20 @@ public class Map
 
     public void CreateMapCells(string[] mapRows)
     {
-        for (int i=0; i<_height; i++)
+        for (int k=0; k < _height * _width; k++)
         {
-            string currentLine = mapRows[i];
-            
-            for (int j=0; j<_width; j++)
+            for (int i=0; i<_height; i++)
             {
-                Cell currentCell = new Cell(new Position(j,i), currentLine[j]);
-                _mapCell[i,j] = currentCell;
+                string currentLine = mapRows[i];
+                
+                for (int j=0; j<_width; j++)
+                {
+                    Cell currentCell = new Cell(new Position(j,i), currentLine[j]);
+                    _mapCell[i] = currentCell;
+                }
             }
         }
+        
     }
 
     public static Map RestoreSnap(int tempChoice)
@@ -404,14 +408,22 @@ class Program
 
     static void ChangeCell_I()
     {
-        Map tempMap = CurrentMap;
-
         Console.Write("Введите координаты клетки\nX: ");
         int tempCellX = strToint();
         Console.Write("Y: ");
         int tempCellY = strToint();
 
-        Console.Write("Выберите новый тип клетки:\n1 - Земля\n2 - Стена\n3 - Вода\n4 - Лава\n: ");
+        Position newCellPos = new Position(tempCellX,tempCellY);
+
+        Console.Write(
+            """
+            Выберите новый тип клетки:
+            1 - Земля
+            2 - Стена
+            3 - Вода
+            4 - Лава
+            : 
+            """);
         int tempTypeInt;
         do
         {
@@ -437,10 +449,11 @@ class Program
                 break;   
         }
         
+        for ()
 
         try
         {
-            //tempMap._cell.ChangeCell(tempMap, tempCellX, tempCellY, tempType);
+            //ChangeCell(tempMap, tempCellX, tempCellY, tempType);
         }
         catch (IndexOutOfRangeException)
         {
