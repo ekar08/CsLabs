@@ -11,14 +11,34 @@ public class PlayerNotExistException : Exception
     }
 }
 
-public class Map()
+public class Map
 {
     public int _width;
     public int _height;
-    public Cell[] _scheme;
+    public Cell[,] _mapCell;
     public Player? _player;
-    public Cell _cell;
     public DateTime dateTime;
+
+    public Map(int width, int height)
+    {
+        _width = width;
+        _height = height;
+        _mapCell = new Cell[_height,_width];
+    }
+
+    public void CreateMapCells(string[] mapRows)
+    {
+        for (int i=0; i<_height; i++)
+        {
+            string currentLine = mapRows[i];
+            
+            for (int j=0; j<_width; j++)
+            {
+                Cell currentCell = new Cell(new Position(j,i), currentLine[j]);
+                _mapCell[i,j] = currentCell;
+            }
+        }
+    }
 
     public static Map RestoreSnap(int tempChoice)
     {
