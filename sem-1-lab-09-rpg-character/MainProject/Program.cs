@@ -71,7 +71,7 @@ class Player
         {
             PlayerErrors.Add("Отсутствует Опыт");
         }
-        else if (!int.TryParse(Parametrs[3], out _))
+        else if (!int.TryParse(Parametrs[4], out _))
         {
             PlayerErrors.Add("Неверный формат входных данных. Опыт представлен не int");
         }
@@ -80,7 +80,7 @@ class Player
         {
             PlayerErrors.Add("Отсутствует Золото");
         }
-        else if (!int.TryParse(Parametrs[3], out _))
+        else if (!int.TryParse(Parametrs[5], out _))
         {
             PlayerErrors.Add("Неверный формат входных данных. Золото представлено не int");
         }
@@ -89,7 +89,7 @@ class Player
         {
             PlayerErrors.Add("Отсутствует Сила");
         }
-        else if (!int.TryParse(Parametrs[3], out _))
+        else if (!int.TryParse(Parametrs[6], out _))
         {
             PlayerErrors.Add("Неверный формат входных данных. Сила представлена не int");
         }
@@ -98,7 +98,7 @@ class Player
         {
             PlayerErrors.Add("Отсутствует Защита");
         }
-        else if (!int.TryParse(Parametrs[3], out _))
+        else if (!int.TryParse(Parametrs[7], out _))
         {
             PlayerErrors.Add("Неверный формат входных данных. Защита представлена не int");
         }
