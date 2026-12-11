@@ -26,7 +26,6 @@ public class Map
         _height = height;
         _mapCell = new Cell[_height,_width];
         dateTime = DateTime.Now;
-        _player = LoadPlayerPos();
     }
 
     public void CreateMapCells(string[] mapRows)
@@ -41,6 +40,7 @@ public class Map
                 _mapCell[i,j] = currentCell;
             }
         }
+        _player = LoadPlayerPos();
     }
 
     public static Map RestoreSnap(int tempChoice)
@@ -83,6 +83,32 @@ public class Map
         }
 
         return null;
+    }
+
+    public void MovePlayer(int tempX, int tempY)
+    {
+        if (_player != null)
+        {
+            DeletePlayer();
+        }
+
+        _player = new Player(tempX,tempY);
+        _mapCell[tempY, tempX]._type = 'P';
+    }
+
+    public void DeletePlayer()
+    {
+        if (_player == null)
+        {
+            return;
+        }
+
+        int x = _player.Value.Pos.X;
+        int y = _player.Value.Pos.Y;
+
+        _mapCell[y, x]._type = '.';
+
+        _player = null;
     }
 
     // public void CreateSnapshot(Map tempMap)
@@ -156,36 +182,10 @@ public struct Player
 {
     public Position Pos;
 
-// добавить исключение на случай выхода за координаты
-    // public void MovePlayer(Map tempMap, int tempX, int tempY)
-    // {
-    //     try
-    //     {
-    //         tempMap._player = LoadPlayerPos(tempMap);
-    //         DeletePlayer(tempMap);
-    //     }
-    //     catch (PlayerNotExistException)
-    //     {
-    //         tempMap._scheme[tempY-1,tempX-1] = 'P';
-    //     }
-        
-    //     /*Cell NewPosPlayer = new Cell();
-    //     NewPosPlayer._type = NewPosPlayer.GetTypeCell(tempMap, tempX, tempY);
-    //     if (NewPosPlayer._type != '.')
-    //     {
-    //         дописать проверку, что игрок может встать только на землю
-    //     }*/
-    // }
-
-    // public void DeletePlayer(Map tempMap)
-    // {
-    //     if (tempMap._player == null)
-    //     {
-    //         throw new PlayerNotExistException();
-    //     }
-
-    //     tempMap._scheme[tempMap._player.Value.Pos.Y - 1, tempMap._player.Value.Pos.X - 1] = '.';
-    // }
+    public Player(int x, int y)
+    {
+        Pos = new Position(x,y);
+    }
 }
 
 public struct Position
@@ -383,7 +383,7 @@ class Program
         
         try
         {
-            //tempMap._player.MovePlayer(tempMap, tempPlayerX, tempPlayerY);
+            CurrentMap.MovePlayer(tempPlayerX, tempPlayerY);
         }
         catch (IndexOutOfRangeException)
         {
