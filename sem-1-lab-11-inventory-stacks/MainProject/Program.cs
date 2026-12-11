@@ -365,9 +365,14 @@ class Program
         int choice;
         do
         {
+            Console.Write(": ");
             choice = strToint();
+            if (choice<1 || choice > 2)
+            {
+                Console.WriteLine("Ввод некорректен. Введите 1 или 2.");
+            }
         }
-        while (choice<1 && choice>2);
+        while (choice<1 || choice>2);
 
         return choice;
     }
