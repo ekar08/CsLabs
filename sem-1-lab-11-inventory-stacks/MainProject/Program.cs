@@ -61,18 +61,25 @@ class Stack
 
     public static Stack[] operator /(Stack input, int divider)
     {
-        int[] AllCounts = new int[divider];
-        Array.Fill(AllCounts, input.count / divider);
-        AllCounts[0] = AllCounts[0] + input.count % divider;
-        
-        Stack[] NewStacks = new Stack[divider];
-
-        for (int i=0; i<NewStacks.Length; i++)
+        if (input.count >= divider)
         {
-            NewStacks[i] = new Stack(input.item) {count = AllCounts[i]};
-        }
+            int[] AllCounts = new int[divider];
+            Array.Fill(AllCounts, input.count / divider);
+            AllCounts[0] = AllCounts[0] + input.count % divider;
+            
+            Stack[] NewStacks = new Stack[divider];
 
-        return NewStacks;
+            for (int i=0; i<NewStacks.Length; i++)
+            {
+                NewStacks[i] = new Stack(input.item) {count = AllCounts[i]};
+            }
+            return NewStacks;
+        }
+        else
+        {
+            throw new DivideException($"Невозможно поделить {input.count} объектов на {divider} частей");
+        }
+        
     }
 
     public static bool operator ==(Stack a, Stack b)
@@ -87,35 +94,11 @@ class Stack
 
     public static string ComparisonReport(Stack a, Stack b, bool isEqual)
     {
-        string TrueConclusion;
-        string FalseConclusion;
         if (isEqual)
         {
-            TrueConclusion = "ВЕРНО!";
-            FalseConclusion = "НЕВЕРНО!";
+            return "Верно.";
         }
-        else
-        {
-            TrueConclusion = "НЕВЕРНО!";
-            FalseConclusion = "ВЕРНО!";
-        }
-
-        string allCheck = $"{FalseConclusion}! Стопки одинаковые";
-        string itemCheck = $"Предметы одинаковые: {a.item}";
-        if (a.item != b.item)
-        {
-            itemCheck = $"Предметы разные: {a.item} и {b.item}";
-            allCheck = $"{TrueConclusion} Стопки разные";
-        }
-
-        string countCheck = $"Количество одинаковое: {a.count}";
-        if (a.count != b.count)
-        {
-            countCheck = $"Количество разное: {a.count} и {b.count}";
-            allCheck = $"{TrueConclusion} Стопки разные";
-        }
-
-        return allCheck+"\n"+itemCheck+"\n"+countCheck;
+        return "Неверно.";
     }
 }
 
@@ -397,15 +380,9 @@ class Program
 
     static void DivideStack((Stack a, int b) input)
     {
-        if (input.a.count > input.b)
-        {
-            AllStacks.AddRange(input.a / input.b);
-            AllStacks.Remove(input.a);
-        }
-        else
-        {
-            throw new DivideException($"Невозможно поделить {input.a.count} объектов на {input.b} частей");
-        }
+        Stack[] divideResult = input.a / input.b;
+        AllStacks.AddRange(divideResult);
+        AllStacks.Remove(input.a);
     }
     
     static (Stack a, int b) DivideStack_CheckInput(string line)
