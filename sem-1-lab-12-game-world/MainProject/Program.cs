@@ -282,7 +282,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     static string[] LoadFileWorld(string path)
     {
-        string ful_path = $"./{path}";
+        string ful_path = Path.Combine(AppContext.BaseDirectory, path);
 
         if (File.Exists(ful_path) == false)
         {
