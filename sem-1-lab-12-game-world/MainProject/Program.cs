@@ -14,8 +14,6 @@ internal static class Program
     {
         ReplayScreen.Run(new Session());
     }
-
-
 }
 
 public static class StringBuiderExtention
@@ -79,7 +77,7 @@ public class NotInteractive : GameObject
 
     public override string Interact(Player player)
     {
-        return $"Объект для взаимодействия отсутствует.";
+        return "Объект для взаимодействия отсутствует.";
     }
 
 }
@@ -178,7 +176,7 @@ public class Chest : GameObject
 
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
-    private string[] wordRowList = LoadFileWorld("world.txt");
+    private string[] wordRowList;
     static private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
     private int _step = -1;
     public Player player = new Player();
@@ -203,25 +201,33 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         if (_step < interactionsList.Length-1)
         {
             _step++;
-            ReplayCell? sessionCell = GetReplayCell();
+            ReplayCell sessionCell = interactionsList[_step];
             
-            if (sessionCell != null)
-            {
-                GameObject sessionGameObject = FindGameObject(sessionCell);
-                
-                string sessionLog = $"Ход {_step+1} | ({sessionGameObject.Position.X}, {sessionGameObject.Position.Y}) | {sessionGameObject.Interact(player)}" + Environment.NewLine;
 
+            StringBuilder sessionLog = new StringBuilder();
+            sessionLog.Append($"Ход {_step+1} | ({sessionCell.X}, {sessionCell.Y}) | ");
+            
+            GameObject sessionGameObject = FindGameObject(sessionCell);
+
+            if (sessionGameObject != null)
+            {
+                sessionLog.Append($"{sessionGameObject.Interact(player)}");
 
                 ChangeMap(sessionGameObject);
+            }
 
+            else
+            {
+                sessionLog.Append("Объект для взаимодействия отсутствует.");
+            }
 
-                AllLogs.AppendGameEvent(sessionLog);
+            sessionLog.Append(Environment.NewLine);
+            AllLogs.AppendGameEvent(sessionLog.ToString());
 
-                if (_step == interactionsList.Length - 1)
-                {
-                    AllLogs.AppendGameEvent($"Итоговое здоровье: {player.Health}.");
-                    File.WriteAllText("game.log", AllLogs.ToString());
-                }
+            if (_step == interactionsList.Length - 1)
+            {
+                AllLogs.AppendGameEvent($"Итоговое здоровье: {player.Health}.");
+                File.WriteAllText("game.log", AllLogs.ToString());
             }
         }
         
@@ -247,6 +253,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         
         
     }
+    
     public ReplayCell? GetReplayCell()
     {
         if (_step >= 0 && _step < interactionsList.Length)
@@ -256,6 +263,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
         }
         return null;
     }
+    
     static ReplayCell[] LoadFileInteractions(string path)
     {
         string ful_path = $"./{path}";
@@ -337,56 +345,6 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                     AllGameObjects.Add(new NotInteractive(cell, row[j]));
                 }
             }
-        }
-
-        bool isExist = false;
-        foreach (ReplayCell stepCell in interactionsList)
-        {
-            int stepX = stepCell.X;
-            int stepY = stepCell.Y;
-            
-            foreach (GameObject exist in AllGameObjects)
-            {
-                if (exist.Position == stepCell)
-                {
-                    isExist = true;
-                    break;
-                }
-            }
-            if (isExist)
-            {
-                isExist = false;
-                continue;
-            }
-
-            if (stepY >= 0 && stepX >= 0 && stepY < wordRowList.Length && stepX < wordRowList[0].Length)
-            {
-                if (wordRowList[stepY][stepX] == 'M')
-                {
-                    AllGameObjects.Add(new Monster(stepCell));
-                }
-
-                if (wordRowList[stepY][stepX] == 'F')
-                {
-                    AllGameObjects.Add(new Fire(stepCell));
-                }
-
-                if (wordRowList[stepY][stepX] == 'C')
-                {
-                    AllGameObjects.Add(new Chest(stepCell));
-                }
-
-                if (wordRowList[stepY][stepX] == '.' || wordRowList[stepY][stepX] == '#' || wordRowList[stepY][stepX] == 'P')
-                {
-                    AllGameObjects.Add(new NotInteractive(stepCell, wordRowList[stepY][stepX]));
-                }
-            }
-
-            else
-            {
-                AllGameObjects.Add(new NotInteractive(stepCell, '!'));
-            }
-            
         }
 
         return AllGameObjects;
