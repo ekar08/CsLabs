@@ -266,14 +266,14 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     
     static ReplayCell[] LoadFileInteractions(string path)
     {
-        string ful_path = $"./{path}";
+        string fulPathToFile = Path.Combine(AppContext.BaseDirectory, path);
 
-        if (File.Exists(ful_path) == false)
+        if (File.Exists(fulPathToFile) == false)
         {
             throw new FileNotFoundException("Файл не найден");
         }
 
-        string[] fileLines = File.ReadAllLines(ful_path);
+        string[] fileLines = File.ReadAllLines(fulPathToFile);
 
         ReplayCell[] allPositions = new ReplayCell[fileLines.Length];
 
@@ -289,14 +289,14 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     static string[] LoadFileWorld(string path)
     {
-        string ful_path = Path.Combine(AppContext.BaseDirectory, path);
+        string fulPathToFile = Path.Combine(AppContext.BaseDirectory, path);
 
-        if (File.Exists(ful_path) == false)
+        if (File.Exists(fulPathToFile) == false)
         {
             throw new FileNotFoundException("Файл не найден");
         }
 
-        string[] fileLines = File.ReadAllLines(ful_path);
+        string[] fileLines = File.ReadAllLines(fulPathToFile);
 
         //добавить проверку что файл не пустой
 
