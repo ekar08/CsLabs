@@ -30,7 +30,7 @@ public class Player
 {
     public int maxHealth { get; }
     public int Health { get; private set;  }
-    public bool ChangeHealth(int change, out int changeHealth)
+    public int ChangeHealth(int change)
     {
         int oldHealth = Health;
         Health += change;
@@ -44,15 +44,13 @@ public class Player
             Health = 0;
         }
 
-        changeHealth = Health - oldHealth;
-
-        return Health - oldHealth == change;
+        return Health - oldHealth;
     }
 
     public Player()
     {
         maxHealth = 30;
-        Health = 28;//Health = maxHealth;
+        Health = maxHealth;
     }
 }
 
@@ -99,10 +97,11 @@ public class Monster : GameObject
     public override string Interact(Player player)
     {
         string LogText;
-        if (player.ChangeHealth(-10, out int changeHealth))
+        int changeHealth = player.ChangeHealth(-10);
+        if (changeHealth == -10)
         {
             
-            LogText = $"Монстр нанёс 10 урона. Здоровье: {player.Health}.";
+            LogText = $"Монстр нанёс {changeHealth*(-1)} урона. Здоровье: {player.Health}.";
         }
         else
         {
@@ -127,8 +126,8 @@ public class Fire : GameObject
     public override string Interact(Player player)
     {
         string LogText;
-        int changeHealth;
-        if (player.ChangeHealth(5, out changeHealth) || changeHealth == 0)
+        int changeHealth = player.ChangeHealth(5);
+        if (changeHealth == 0)
         {
             LogText = $"У игрока уже полное здоровье.";
         }
