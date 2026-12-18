@@ -1,15 +1,39 @@
-﻿namespace ProgramTests;
+﻿using System.IO;
+using NUnit.Framework;
+using GameReplay;
 
-public class Tests
+public class WorldTests
 {
-    [SetUp]
-    public void Setup()
+    [Test]
+    public void Interact_ChangesPlayerHealthDependingOnObject()
     {
+        Session world = new Session();
+
+        Monster monster = world.FindAt(5, 1)!;
+        GameObject campfire = world.FindAt(5, 4)!;
+
+        monster.Interact(world.Player);
+        Assert.That(world.Player.Health, Is.EqualTo(20));
+
+        campfire.Interact(world.Player);
+        Assert.That(world.Player.Health, Is.EqualTo(25));
     }
 
     [Test]
-    public void Test1()
+    public void Interact_TwiceWithSameChest_ReportsDifferentResults()
     {
-        Assert.Pass();
+        World world = LoadWorld();
+        GameObject chest = world.FindAt(7, 3)!;
+
+        string firstResult = chest.Interact(world.Player);
+        string secondResult = chest.Interact(world.Player);
+
+        Assert.That(secondResult, Is.Not.EqualTo(firstResult));
+    }
+
+    private static World LoadWorld()
+    {
+        string path = Path.Combine(TestContext.CurrentContext.TestDirectory, "world.txt");
+        return World.Load(path);
     }
 }
