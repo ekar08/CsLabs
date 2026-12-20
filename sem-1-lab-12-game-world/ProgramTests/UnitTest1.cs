@@ -7,33 +7,25 @@ public class WorldTests
     [Test]
     public void Interact_ChangesPlayerHealthDependingOnObject()
     {
-        Session world = new Session();
+        Player player = new Player();
+        Monster monster = new Monster(new ReplayCell(5,1));
+        Fire fire = new Fire(new ReplayCell(5,4));
 
-        Monster monster = world.FindAt(5, 1)!;
-        GameObject campfire = world.FindAt(5, 4)!;
+        monster.Interact(player);
+        Assert.That(player.Health, Is.EqualTo(20));
 
-        monster.Interact(world.Player);
-        Assert.That(world.Player.Health, Is.EqualTo(20));
-
-        campfire.Interact(world.Player);
-        Assert.That(world.Player.Health, Is.EqualTo(25));
+        fire.Interact(player);
+        Assert.That(player.Health, Is.EqualTo(25));
     }
 
     [Test]
     public void Interact_TwiceWithSameChest_ReportsDifferentResults()
     {
-        World world = LoadWorld();
-        GameObject chest = world.FindAt(7, 3)!;
-
-        string firstResult = chest.Interact(world.Player);
-        string secondResult = chest.Interact(world.Player);
+        Player player = new Player();
+        Chest chest = new Chest(new ReplayCell(7,3));
+        string firstResult = chest.Interact(player);
+        string secondResult = chest.Interact(player);
 
         Assert.That(secondResult, Is.Not.EqualTo(firstResult));
-    }
-
-    private static World LoadWorld()
-    {
-        string path = Path.Combine(TestContext.CurrentContext.TestDirectory, "world.txt");
-        return World.Load(path);
     }
 }
