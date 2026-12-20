@@ -207,7 +207,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             StringBuilder sessionLog = new StringBuilder();
             sessionLog.Append($"Ход {_step+1} | ({sessionCell.X}, {sessionCell.Y}) | ");
             
-            GameObject sessionGameObject = FindGameObject(sessionCell);
+            GameObject? sessionGameObject = FindGameObject(sessionCell);
 
             if (sessionGameObject != null)
             {
@@ -250,8 +250,6 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
             }
             changeGameObject.isUpdate = false;
         }
-        
-        
     }
     
     public ReplayCell? GetReplayCell()
