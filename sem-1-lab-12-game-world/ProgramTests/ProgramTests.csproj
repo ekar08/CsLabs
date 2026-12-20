@@ -24,4 +24,10 @@
     <ProjectReference Include="..\MainProject\MainProject.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="world.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
