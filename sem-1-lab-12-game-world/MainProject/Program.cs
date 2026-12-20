@@ -174,6 +174,50 @@ public class Chest : GameObject
 
 }
 
+
+public class Trap : GameObject
+{
+    public bool isOpen;
+
+    public override char MapSymbol { get; protected set; }
+
+    public Trap(ReplayCell objectsPos) : base(objectsPos)
+    {
+        isOpen = false;
+        MapSymbol = 'T';
+        isUpdate = false;
+    }
+    public override bool isUpdate {get; set;}
+    public override string Interact(Player player)
+    {
+        string LogText;
+
+        if (isOpen)
+        {
+            LogText = $"Ловушка уже сработала. Здоровье: {player.Health}.";
+        }
+        else
+        {
+            isOpen = true;
+            isUpdate = true;
+            MapSymbol = 't';
+
+            int changeHealth = player.ChangeHealth(-15);
+            if (changeHealth == -15)
+            {
+                LogText = $"Ловушка нанесла {changeHealth*(-1)} урона. Здоровье: {player.Health}.";
+            }
+            else
+            {
+                LogText = $"Ловушка травмировала. Здоровье: {player.Health}.";
+            }
+        }
+
+        return LogText;
+    }
+}
+
+
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
     private string[] wordRowList;
@@ -337,6 +381,10 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
                 else if (row[j] == 'C')
                 {
                     AllGameObjects.Add(new Chest(cell));
+                }
+                else if (row[j] == 'T')
+                {
+                    AllGameObjects.Add(new Trap(cell));
                 }
                 else
                 {
