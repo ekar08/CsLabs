@@ -270,14 +270,14 @@ class Program
     {
         string CommandFromUser;
         //добавить сюда обработку переполнения int, а то щас непонятно, почему надо много раз вводить здовровье
+        int command;
         do
         {
             CommandFromUser = Console.ReadLine();
         }
-        while(int.TryParse(CommandFromUser, out int command)==false);
+        while(int.TryParse(CommandFromUser, out command)==false);
 
-        int Command = Convert.ToInt32(CommandFromUser);
-        return Command;
+        return command;
     }
 
     static void Commands(int tempCommand)
