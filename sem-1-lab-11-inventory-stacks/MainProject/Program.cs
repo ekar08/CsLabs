@@ -4,10 +4,12 @@ class Stack
 {
     public string item { get; }
     public int count { get; private set; }
+    public int maxValue {get;}
 
-    public Stack(string tempItem)
+    public Stack(string tempItem, int tempMax)
     {
         item = tempItem;
+        maxValue = tempMax;
     }
 
     public void CheckStructStack(string[] tempStackInfo)
