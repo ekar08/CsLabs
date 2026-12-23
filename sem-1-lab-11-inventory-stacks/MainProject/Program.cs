@@ -556,7 +556,7 @@ class Program
         for  (int i=0; i<AllStacks.Count; i++)
         {
             Stack stack = AllStacks[i];
-            Console.WriteLine($"{i+1}. {stack.item}: {stack.count}");
+            Console.WriteLine($"{i+1}. {stack.item}: {stack.count} / {stack.maxValue}");
         }
     }
 
