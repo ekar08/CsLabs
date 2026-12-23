@@ -539,7 +539,10 @@ class Program
         Console.Write("Введите Количество\n: ");
         string newCount = Console.ReadLine();
 
-        string[] newAllData = {newItem,newCount};
+        Console.Write("Введите Максимальное количество\n: ");
+        string newMax = Console.ReadLine();
+
+        string[] newAllData = {newItem,newCount,newMax};
 
         try
         {
