@@ -58,7 +58,12 @@ class Stack
             throw new DifferenceInItemException($"Нельзя объединить стопки из разных предметов: {a.item} и {b.item}");
         }
 
-        return new Stack(a.item){count = a.count+b.count};
+        if (a.maxValue != b.maxValue)
+        {
+            throw new DifferenceInItemException($"Нельзя объединить стопки с разными максимумами: {a.maxValue} и {b.maxValue}");
+        }
+
+        return new Stack(a.item, a.maxValue){count = a.count+b.count};
     }
 
     public static Stack[] operator /(Stack input, int divider)
@@ -73,7 +78,7 @@ class Stack
 
             for (int i=0; i<NewStacks.Length; i++)
             {
-                NewStacks[i] = new Stack(input.item) {count = AllCounts[i]};
+                NewStacks[i] = new Stack(input.item, input.maxValue) {count = AllCounts[i]};
             }
             return NewStacks;
         }
