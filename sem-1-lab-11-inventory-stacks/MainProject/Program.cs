@@ -278,9 +278,9 @@ class Program
                 throw new InvalidStackParameterException("Максимальное значение представлено не числом");
             }
 
-            if (tempMax == 0)
+            if (tempMax <= 0)
             {
-                throw new InvalidStackParameterException("Максимальное значение не может равняться нулю");
+                throw new InvalidStackParameterException("Максимальное значение не может быть <= нуля");
             }
         }
         Stack tempStack = new Stack(tempStackInfo[0], tempMax);
