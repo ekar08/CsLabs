@@ -147,7 +147,7 @@ class Stack
         return !(a==b);
     }
 
-    public static string ComparisonReport(Stack a, Stack b, bool isEqual)
+    public static string ComparisonReport(bool isEqual)
     {
         if (isEqual)
         {
@@ -384,10 +384,10 @@ class Program
                 switch (choice)
                 {
                     case 1:
-                        Console.WriteLine(Stack.ComparisonReport(a,b,a==b));
+                        Console.WriteLine(Stack.ComparisonReport(a==b));
                         break;
                     case 2:
-                        Console.WriteLine(Stack.ComparisonReport(a,b,a!=b));
+                        Console.WriteLine(Stack.ComparisonReport(a!=b));
                         break;
                 } 
         }
