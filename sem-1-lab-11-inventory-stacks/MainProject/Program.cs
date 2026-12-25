@@ -92,7 +92,7 @@ class Stack
         return divideStacks;
     }
 
-    public static Stack operator +(Stack a, Stack b)
+    public static Stack[] operator +(Stack a, Stack b)
     {
         if (a.item != b.item)
         {
@@ -104,7 +104,7 @@ class Stack
             throw new DifferenceInItemException($"Нельзя объединить стопки с разными максимумами: {a.maxValue} и {b.maxValue}");
         }
 
-        return new Stack(a.item, a.maxValue){count = a.count+b.count};
+        return new Stack(a.item, a.maxValue).CheckStackForMax(a.count+b.count);
     }
 
     public static Stack[] operator /(Stack input, int divider)
@@ -283,10 +283,6 @@ class Program
         tempStack.CheckStructStack(tempStackInfo);
 
         int tempCount = Convert.ToInt32(tempStackInfo[1]);
-
-        // tempStack.SetCount(tempCount);
-        
-        // AllStacks.Add(tempStack);
 
         AddToList(tempStack.CheckStackForMax(tempCount));
     }
@@ -517,7 +513,7 @@ class Program
 
     static void MergeStack((Stack a, Stack b) stacks)
     {
-        AllStacks.Add(stacks.a + stacks.b);
+        AddToList(stacks.a + stacks.b);
         AllStacks.Remove(stacks.a);
         AllStacks.Remove(stacks.b);
     }
