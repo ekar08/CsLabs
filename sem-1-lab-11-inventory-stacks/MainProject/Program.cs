@@ -51,7 +51,29 @@ class Stack
         }
     }
 
-    public void 
+    public void CheckStackForMax(Stack stack)
+    {
+        if (stack.count > stack.maxValue)
+        {
+            int countStack = stack.count / stack.maxValue;
+            if (stack.count % stack.maxValue != 0)
+            {
+                countStack+=1;
+            }
+            
+            Stack[] divideStacks = new Stack[countStack];
+
+            int currentCount = stack.count;
+            for (int i=0; i<countStack; i++)
+            {
+                if (currentCount >= stack.maxValue)
+                {
+                    divideStacks[i] = new Stack(stack.item, stack.maxValue);
+                }
+                
+            }
+        }
+    }
 
     public static Stack operator +(Stack a, Stack b)
     {
@@ -111,7 +133,7 @@ class Stack
     }
 }
 
-//неправильный формат входных данных
+
 public class InvalidStackParameterException : Exception
 {
     public InvalidStackParameterException(string message) : base(message)
