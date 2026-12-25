@@ -55,13 +55,11 @@ class Stack
 
         if (tempCount > maxValue)
         {
-            count = maxValue;
             throw new InvalidStackParameterException("Количество предметов стопки превысило максимум.");
         }
-        else
-        {
-            count = tempCount;
-        }
+        
+        count = tempCount;
+        
         
     }
 
@@ -79,13 +77,19 @@ class Stack
             
             divideStacks = new Stack[countStack];
 
-            int currentCount = stackCount;
+            
             for (int i=0; i<countStack; i++)
             {
                 divideStacks[i] = new Stack(item, maxValue);
-                divideStacks[i].SetCount(currentCount);
 
-                currentCount -= divideStacks[i].count;
+                int totalCount = stackCount;
+                if (stackCount > maxValue)
+                {
+                    totalCount = maxValue;
+                    stackCount -= totalCount;
+                }
+                divideStacks[i].SetCount(totalCount);
+                
             }
         }
 
