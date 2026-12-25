@@ -8,7 +8,7 @@ class Stack
 
     public Stack(string tempItem, int tempMax)
     {
-        item = tempItem;
+        item = tempItem.Trim();
 
         if (tempMax <= 0)
         {
