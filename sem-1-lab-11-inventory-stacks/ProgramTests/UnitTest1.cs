@@ -46,6 +46,17 @@ public class Tests
     }
 
     [Test]
+    public void Sum_DifferentItem()
+    {
+        List<Stack> testStacks = CreateTestStacks();
+
+        Assert.Throws<DifferenceInItemException>(() =>
+        {
+            List<Stack> result = testStacks[2] + testStacks[3];
+        });
+    }
+
+    [Test]
     public void Split_DistributesRemainderToFirstStack()
     {
         List<Stack> testStacks = CreateTestStacks();
