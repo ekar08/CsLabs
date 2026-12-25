@@ -288,6 +288,14 @@ class Program
         AllStacks.Add(tempStack);
     }
 
+    static void AddToList(Stack[] newStacks)
+    {
+        foreach (Stack stack in newStacks)
+        {
+            AllStacks.Add(stack);
+        }
+    }
+
     static void UserInterface()
     {
         string AllComands = 
