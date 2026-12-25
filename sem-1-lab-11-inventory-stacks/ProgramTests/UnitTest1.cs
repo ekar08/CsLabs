@@ -16,11 +16,19 @@ public class Tests
         Stack stack3 = new Stack("Камень", 100);
         stack3.SetCount(10);
 
+        Stack stack4 = new Stack("Железо", 100);
+        stack4.SetCount(20);
+
+        Stack stack5 = new Stack("Железо", 100);
+        stack5.SetCount(20);
+
         List<Stack> AllStacks = new List<Stack>()
         {
             stack1,
             stack2,
-            stack3
+            stack3,
+            stack4,
+            stack5
         };
         
         return AllStacks;
@@ -58,5 +66,14 @@ public class Tests
         {
             Stack[] result = testStacks[2] / 11;
         });
+    }
+
+    [Test]
+    public void Comparison()
+    {
+        List<Stack> testStacks = CreateTestStacks();
+
+        Assert.That(testStacks[1]==testStacks[2], Is.EqualTo(false));
+        Assert.That(testStacks[3]==testStacks[4], Is.EqualTo(true));
     }
 }
