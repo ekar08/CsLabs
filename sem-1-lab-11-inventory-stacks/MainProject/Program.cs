@@ -1,6 +1,6 @@
 ﻿namespace MainProject;
 
-class Stack
+public class Stack
 {
     public string item { get; }
     public int count { get; private set; }
@@ -201,7 +201,7 @@ public class DivideException : Exception
     }
 }
 
-class Program
+public class Program
 {
     public static int defaultMaxValue = 999;
 
