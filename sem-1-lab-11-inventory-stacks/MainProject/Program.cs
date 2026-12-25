@@ -139,7 +139,7 @@ public class Stack
 
     public static bool operator ==(Stack a, Stack b)
     {
-        return a.item == b.item && a.count == b.count;
+        return a.item == b.item && a.count == b.count && a.maxValue == b.maxValue;
     }
 
     public static bool operator !=(Stack a, Stack b)
