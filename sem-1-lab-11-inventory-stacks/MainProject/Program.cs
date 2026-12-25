@@ -109,6 +109,11 @@ class Stack
 
     public static Stack[] operator /(Stack input, int divider)
     {
+        if (divider <= 0)
+        {
+            throw new IndexOutOfRangeException("Нельзя разделить стопку на отрицательное или нулевое количество частей.");
+        }
+
         if (input.count >= divider)
         {
             int[] AllCounts = new int[divider];
@@ -492,10 +497,6 @@ class Program
             throw new InputErrorFormatException("Неверный формат входных данных. Делитель представлен не int.");
         }
 
-        if (numDivide<=0)
-        {
-            throw new IndexOutOfRangeException("Нельзя разделить стопку на отрицательное количество частей.");
-        }
 
         Stack a = AllStacks[numLine-1];
         return (a,numDivide);
