@@ -50,6 +50,7 @@ class Stack
         if (tempCount > maxValue)
         {
             count = maxValue;
+            throw new InvalidStackParameterException("Количество предметов стопки превысило максимум.");
         }
         else
         {
