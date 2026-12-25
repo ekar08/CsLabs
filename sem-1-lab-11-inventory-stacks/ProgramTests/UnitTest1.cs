@@ -13,10 +13,14 @@ public class Tests
         Stack stack2 = new Stack("Камень", 100);
         stack2.SetCount(80);
 
+        Stack stack3 = new Stack("Камень", 100);
+        stack3.SetCount(10);
+
         List<Stack> AllStacks = new List<Stack>()
         {
             stack1,
-            stack2
+            stack2,
+            stack3
         };
         
         return AllStacks;
@@ -31,5 +35,17 @@ public class Tests
 
         Assert.That(result[0].count, Is.EqualTo(100));
         Assert.That(result[1].count, Is.EqualTo(30));
+    }
+
+    [Test]
+    public void Split_DistributesRemainderToFirstStack()
+    {
+        List<Stack> testStacks = CreateTestStacks();
+
+        Stack[] result = testStacks[2] / 3;
+
+        Assert.That(result[0].count, Is.EqualTo(4));
+        Assert.That(result[1].count, Is.EqualTo(3));
+        Assert.That(result[2].count, Is.EqualTo(3));
     }
 }
