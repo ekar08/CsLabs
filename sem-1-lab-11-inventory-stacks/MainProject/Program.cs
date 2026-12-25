@@ -4,10 +4,12 @@ class Stack
 {
     public string item { get; }
     public int count { get; private set; }
+    public int maxValue {get;}
 
-    public Stack(string tempItem)
+    public Stack(string tempItem, int tempMax)
     {
         item = tempItem;
+        maxValue = tempMax;
     }
 
     public void CheckStructStack(string[] tempStackInfo)
@@ -148,6 +150,7 @@ public class DivideException : Exception
 
 class Program
 {
+    public static int defaultMaxValue = 999;
 
     public static List<Stack> AllStacks = new List<Stack>();
     static void Main()
@@ -221,7 +224,15 @@ class Program
 
     static void CreateStack(string[] tempStackInfo)
     {
-        Stack tempStack = new Stack(tempStackInfo[0]);
+        int tempMax = defaultMaxValue;
+        if (tempStackInfo.Length == 3)
+        {
+            if (!int.TryParse(tempStackInfo[2], out tempMax))
+            {
+                throw new InvalidStackParameterException("Максимальное значение представлено не числом");
+            }
+        }
+        Stack tempStack = new Stack(tempStackInfo[0], tempMax);
 
         tempStack.CheckStructStack(tempStackInfo);
 
