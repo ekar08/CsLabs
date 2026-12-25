@@ -58,24 +58,24 @@ class Stack
         
     }
 
-    public Stack[] CheckStackForMax(Stack stack)
+    public Stack[] CheckStackForMax(int stackCount)
     {
         Stack[] divideStacks;
 
-        if (stack.count > stack.maxValue)
+        if (stackCount > maxValue)
         {
-            int countStack = stack.count / stack.maxValue;
-            if (stack.count % stack.maxValue != 0)
+            int countStack = stackCount / maxValue;
+            if (stackCount % maxValue != 0)
             {
                 countStack+=1;
             }
             
             divideStacks = new Stack[countStack];
 
-            int currentCount = stack.count;
+            int currentCount = stackCount;
             for (int i=0; i<countStack; i++)
             {
-                divideStacks[i] = new Stack(stack.item, stack.maxValue);
+                divideStacks[i] = new Stack(item, maxValue);
                 divideStacks[i].SetCount(currentCount);
 
                 currentCount -= divideStacks[i].count;
@@ -84,7 +84,8 @@ class Stack
 
         else
         {
-            divideStacks = new Stack[1]{stack};
+            SetCount(stackCount);
+            divideStacks = new Stack[1]{this};
         }
 
 
@@ -283,9 +284,11 @@ class Program
 
         int tempCount = Convert.ToInt32(tempStackInfo[1]);
 
-        tempStack.SetCount(tempCount);
+        // tempStack.SetCount(tempCount);
         
-        AllStacks.Add(tempStack);
+        // AllStacks.Add(tempStack);
+
+        AddToList(tempStack.CheckStackForMax(tempCount));
     }
 
     static void AddToList(Stack[] newStacks)
