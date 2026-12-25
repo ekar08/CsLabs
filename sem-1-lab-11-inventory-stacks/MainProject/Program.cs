@@ -41,18 +41,27 @@ class Stack
 
     public void SetCount(int tempCount)
     {
-        if (tempCount >= 0)
-        {
-            count = tempCount;
-        }
-        else
+        if (tempCount < 0)
         {
             throw new InvalidStackParameterException("Количество предметов в стопке не может быть отрицательным.");
         }
+
+
+        if (tempCount > maxValue)
+        {
+            count = maxValue;
+        }
+        else
+        {
+            count = tempCount;
+        }
+        
     }
 
-    public void CheckStackForMax(Stack stack)
+    public Stack[] CheckStackForMax(Stack stack)
     {
+        Stack[] divideStacks;
+
         if (stack.count > stack.maxValue)
         {
             int countStack = stack.count / stack.maxValue;
@@ -61,18 +70,25 @@ class Stack
                 countStack+=1;
             }
             
-            Stack[] divideStacks = new Stack[countStack];
+            divideStacks = new Stack[countStack];
 
             int currentCount = stack.count;
             for (int i=0; i<countStack; i++)
             {
-                if (currentCount >= stack.maxValue)
-                {
-                    divideStacks[i] = new Stack(stack.item, stack.maxValue);
-                }
-                
+                divideStacks[i] = new Stack(stack.item, stack.maxValue);
+                divideStacks[i].SetCount(currentCount);
+
+                currentCount -= divideStacks[i].count;
             }
         }
+
+        else
+        {
+            divideStacks = new Stack[1]{stack};
+        }
+
+
+        return divideStacks;
     }
 
     public static Stack operator +(Stack a, Stack b)
