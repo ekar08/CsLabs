@@ -14,7 +14,7 @@ class Stack
         {
             throw new InvalidStackParameterException("Максимальное значение не может быть <= нуля");
         }
-        
+
         maxValue = tempMax;
     }
 
@@ -111,7 +111,9 @@ class Stack
             throw new DifferenceInItemException($"Нельзя объединить стопки с разными максимумами: {a.maxValue} и {b.maxValue}");
         }
 
-        return new Stack(a.item, a.maxValue).SplitWithOverflow(a.count+b.count);
+        int totalCount = checked(a.count+b.count);
+
+        return new Stack(a.item, a.maxValue).SplitWithOverflow(totalCount);
     }
 
     public static Stack[] operator /(Stack input, int divider)
@@ -332,10 +334,10 @@ class Program
                 {
                     Commands(UserCommand);
                 }
-                    catch (FormatException e)
-                    {
-                        Console.WriteLine(e.Message);
-                    }
+                catch (FormatException e)
+                {
+                    Console.WriteLine(e.Message);
+                }
             }
         }
         while (UserCommand!=0);
@@ -512,6 +514,10 @@ class Program
         try
         {
             MergeStack(MergeStack_CheckInput(numbersLines));
+        }
+        catch (OverflowException)
+        {
+            Console.WriteLine("Переполнение максимально допустимого значения.");
         }
         catch (Exception e)
         {
