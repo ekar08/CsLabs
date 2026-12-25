@@ -48,4 +48,15 @@ public class Tests
         Assert.That(result[1].count, Is.EqualTo(3));
         Assert.That(result[2].count, Is.EqualTo(3));
     }
+
+    [Test]
+    public void Split_ForManyParts()
+    {
+        List<Stack> testStacks = CreateTestStacks();
+
+        Assert.Throws<DivideException>(() =>
+        {
+            Stack[] result = testStacks[2] / 11;
+        });
+    }
 }
