@@ -58,7 +58,7 @@ class Stack
         
     }
 
-    public Stack[] CheckStackForMax(int stackCount)
+    public Stack[] SplitWithOverflow(int stackCount)
     {
         Stack[] divideStacks;
 
@@ -104,7 +104,7 @@ class Stack
             throw new DifferenceInItemException($"Нельзя объединить стопки с разными максимумами: {a.maxValue} и {b.maxValue}");
         }
 
-        return new Stack(a.item, a.maxValue).CheckStackForMax(a.count+b.count);
+        return new Stack(a.item, a.maxValue).SplitWithOverflow(a.count+b.count);
     }
 
     public static Stack[] operator /(Stack input, int divider)
@@ -284,7 +284,7 @@ class Program
 
         int tempCount = Convert.ToInt32(tempStackInfo[1]);
 
-        AddToList(tempStack.CheckStackForMax(tempCount));
+        AddToList(tempStack.SplitWithOverflow(tempCount));
     }
 
     static void AddToList(Stack[] newStacks)
