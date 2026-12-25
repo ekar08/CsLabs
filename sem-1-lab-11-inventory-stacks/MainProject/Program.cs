@@ -63,47 +63,36 @@ class Stack
         
     }
 
-    public Stack[] SplitWithOverflow(int stackCount)
+    public List<Stack> SplitWithOverflow(int stackCount)
     {
-        Stack[] divideStacks;
+        List<Stack> divideStacks = new List<Stack>();
 
-        if (stackCount > maxValue)
+        
+        while (stackCount > maxValue)
         {
-            int countStack = stackCount / maxValue;
-            if (stackCount % maxValue != 0)
-            {
-                countStack+=1;
-            }
-            
-            divideStacks = new Stack[countStack];
+            Stack newStack = new Stack(item, maxValue);
 
             
-            for (int i=0; i<countStack; i++)
-            {
-                divideStacks[i] = new Stack(item, maxValue);
+            int totalCount = maxValue;
+            stackCount -= totalCount;
+            
+            newStack.SetCount(totalCount);
 
-                int totalCount = stackCount;
-                if (stackCount > maxValue)
-                {
-                    totalCount = maxValue;
-                    stackCount -= totalCount;
-                }
-                divideStacks[i].SetCount(totalCount);
-                
-            }
+            divideStacks.Add(newStack);
         }
+             
 
-        else
+        if (stackCount <= maxValue)
         {
-            SetCount(stackCount);
-            divideStacks = new Stack[1]{this};
+            this.SetCount(stackCount);
+            divideStacks.Add(this);
         }
 
 
         return divideStacks;
     }
 
-    public static Stack[] operator +(Stack a, Stack b)
+    public static List<Stack> operator +(Stack a, Stack b)
     {
         if (a.item != b.item)
         {
@@ -305,7 +294,7 @@ class Program
         AddToList(tempStack.SplitWithOverflow(tempCount));
     }
 
-    static void AddToList(Stack[] newStacks)
+    static void AddToList(List<Stack> newStacks)
     {
         foreach (Stack stack in newStacks)
         {
