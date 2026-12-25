@@ -39,7 +39,7 @@ class Stack
         }
     }
 
-    public void Deserialisation(int tempCount)
+    public void SetCount(int tempCount)
     {
         if (tempCount >= 0)
         {
@@ -50,6 +50,8 @@ class Stack
             throw new InvalidStackParameterException("Количество предметов в стопке не может быть отрицательным.");
         }
     }
+
+    public void 
 
     public static Stack operator +(Stack a, Stack b)
     {
@@ -243,7 +245,7 @@ class Program
 
         int tempCount = Convert.ToInt32(tempStackInfo[1]);
 
-        tempStack.Deserialisation(tempCount);
+        tempStack.SetCount(tempCount);
         
         AllStacks.Add(tempStack);
     }
