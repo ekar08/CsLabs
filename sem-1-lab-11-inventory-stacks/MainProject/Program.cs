@@ -39,7 +39,7 @@ class Stack
         }
     }
 
-    public void Deserialisation(int tempCount)
+    public void SetCount(int tempCount)
     {
         if (tempCount >= 0)
         {
@@ -51,6 +51,8 @@ class Stack
         }
     }
 
+    public void 
+
     public static Stack operator +(Stack a, Stack b)
     {
         if (a.item != b.item)
@@ -58,7 +60,12 @@ class Stack
             throw new DifferenceInItemException($"Нельзя объединить стопки из разных предметов: {a.item} и {b.item}");
         }
 
-        return new Stack(a.item){count = a.count+b.count};
+        if (a.maxValue != b.maxValue)
+        {
+            throw new DifferenceInItemException($"Нельзя объединить стопки с разными максимумами: {a.maxValue} и {b.maxValue}");
+        }
+
+        return new Stack(a.item, a.maxValue){count = a.count+b.count};
     }
 
     public static Stack[] operator /(Stack input, int divider)
@@ -73,7 +80,7 @@ class Stack
 
             for (int i=0; i<NewStacks.Length; i++)
             {
-                NewStacks[i] = new Stack(input.item) {count = AllCounts[i]};
+                NewStacks[i] = new Stack(input.item, input.maxValue) {count = AllCounts[i]};
             }
             return NewStacks;
         }
@@ -238,7 +245,7 @@ class Program
 
         int tempCount = Convert.ToInt32(tempStackInfo[1]);
 
-        tempStack.Deserialisation(tempCount);
+        tempStack.SetCount(tempCount);
         
         AllStacks.Add(tempStack);
     }
@@ -534,7 +541,10 @@ class Program
         Console.Write("Введите Количество\n: ");
         string newCount = Console.ReadLine();
 
-        string[] newAllData = {newItem,newCount};
+        Console.Write("Введите Максимальное количество\n: ");
+        string newMax = Console.ReadLine();
+
+        string[] newAllData = {newItem,newCount,newMax};
 
         try
         {
@@ -551,7 +561,7 @@ class Program
         for  (int i=0; i<AllStacks.Count; i++)
         {
             Stack stack = AllStacks[i];
-            Console.WriteLine($"{i+1}. {stack.item}: {stack.count}");
+            Console.WriteLine($"{i+1}. {stack.item}: {stack.count} / {stack.maxValue}");
         }
     }
 
