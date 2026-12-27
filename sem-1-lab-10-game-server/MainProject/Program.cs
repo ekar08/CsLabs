@@ -389,7 +389,7 @@ class Program
             Player newPlayer = FindPlayer(newLogin);
             newPlayer.SetOnline();
         }
-        catch (Exception)
+        catch (KeyNotFoundException)
         {
             Console.WriteLine("Начинаем подключение нового игрока.");
 
@@ -412,6 +412,10 @@ class Program
             {
                 Console.WriteLine(e.Message);
             }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
         }
 
         
