@@ -16,17 +16,14 @@ class Player
 
     public Player(string[] playerInfo)
     {
-        CheckStructPlayer(playerInfo);
+        CheckStructFile(playerInfo);
         _name = playerInfo[0];
 
-        int mHealth = Convert.ToInt32(playerInfo[2]);
-        if (mHealth <= 0)
-        {
-            throw new InvalidParametrException("Максимальное здоровье не может быть отрицательным.");
-        }
-        _maxHealth = mHealth;
+        
+        
     }
 
+// присваивает значения переменным
     public void Deserialisation(string[] tempPlayerInfo)
     {
         _charClass = tempPlayerInfo[1];
@@ -38,7 +35,8 @@ class Player
         _defence = Convert.ToInt32(tempPlayerInfo[7]);
     }
 
-    public void CheckStructPlayer(string[] Parametrs)
+// проверяет данные, чтобы они аварийно не завершали программу
+    public void CheckStructFile(string[] Parametrs)
     {
 
         List<string> PlayerErrors = new List<string>();
@@ -116,21 +114,32 @@ class Player
         }
     }
 
-    public void LoadOtherInfo(string tempCharClass, int? tempLevel, int? tempExperience, int? tempGold, int? tempStrong,int? tempDefence)
+// проверяет данные, чтобы они сохраняли логику игры
+    public void CheckPlayerInfo(string[] tempPlayerInfo)
     {
+        string tempCharClass = tempPlayerInfo[1];
+        int mHealth = Convert.ToInt32(tempPlayerInfo[2]);
+        int tempLevel = Convert.ToInt32(tempPlayerInfo[3]);
+        int tempExperience = Convert.ToInt32(tempPlayerInfo[4]);
+        int tempGold = Convert.ToInt32(tempPlayerInfo[5]);
+        int tempStrong = Convert.ToInt32(tempPlayerInfo[6]);
+        int tempDefence = Convert.ToInt32(tempPlayerInfo[7]);
+
         string Errors = "";
         bool wasErr = false;
 
         _charClass = tempCharClass;
 
+        if (mHealth <= 0)
+        {
+            Errors = Errors+"Максимальное здоровье не может быть отрицательным.\n";
+            wasErr = true;
+        }
+
         if (tempLevel < 0)
         {
             Errors = Errors+"Уровень не может быть отрицательным.\n";
             wasErr = true;
-        }
-        else
-        {
-            _level = tempLevel;
         }
 
         if (tempExperience < 0)
@@ -138,19 +147,11 @@ class Player
             Errors = Errors+"Опыт не может быть отрицательным.\n";
             wasErr = true;
         }
-        else
-        {
-            _experience = tempExperience;
-        }
 
         if (tempGold < 0)
         {
             Errors = Errors+"Золото не может быть отрицательным.\n";
             wasErr = true;
-        }
-        else
-        {
-            _gold = tempGold;
         }
 
         if (tempStrong < 0)
@@ -158,19 +159,11 @@ class Player
             Errors = Errors+"Сила не может быть отрицательным.\n";
             wasErr = true;
         }
-        else
-        {
-            _strong = tempStrong;
-        }
 
         if (tempDefence < 0)
         {
             Errors = Errors+"Защита не может быть отрицательным.\n";
             wasErr = true;
-        }
-        else
-        {
-            _defence = tempDefence;
         }
 
         if (wasErr)
