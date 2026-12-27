@@ -184,8 +184,7 @@ class Player
         Gold:       {Gold}
         Strong:     {Strong}
         Defence:    {Defence}
-        Inventory:
-        {inventory}
+        Inventory:  {inventory}
         """;
         
 
@@ -199,12 +198,13 @@ class Player
 
         foreach (var item in Inventory)
         {
-            info.Append($"            {item.Key}: {item.Value}" + Environment.NewLine);
+            info.Append($"{item.Key}: {item.Value}" + Environment.NewLine);
+            info.Append("            ");
         }
 
         if (info.ToString() == "")
         {
-            info.Append("            -empty-");
+            info.Append("|empty|");
         }
 
         return info.ToString();
@@ -417,6 +417,7 @@ class Program
         5 - Получить золото
         6 - Потратить золото
         7 - Повысить уровень
+        8 - Добавить элемент в инвентарь
         0 - Выход
         """;
         
@@ -435,7 +436,7 @@ class Program
             {
                 userCommand = strToint();
 
-                if (userCommand < 0 || userCommand > 7)
+                if (userCommand < 0 || userCommand > 8)
                 {
                     userCommand = -1;
                     Console.WriteLine("Ввод несуществующей команды.");
@@ -507,6 +508,9 @@ class Program
             case 7:
                 LevelUp_I();
                 break;
+            case 8:
+                AddItem_I();
+                break;
         }
     }
 
@@ -568,6 +572,14 @@ class Program
         int level = strToint();
 
         CurrentPlayer.LevelUp(level);
+    }
+
+    static void AddItem_I()
+    {
+        Console.WriteLine("Введите новый предмет инвентаря");
+        string item = Console.ReadLine();
+
+        CurrentPlayer.AddItem(item);
     }
 }
 
