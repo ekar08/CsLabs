@@ -193,9 +193,10 @@ class Player
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя нанести отрицательный урон.");
         }
-        else if (NewHealth < 0)
+
+        if (NewHealth < 0)
         {
-            throw new ImpossibleParametrException("Невозможная операция.\nЗдоровье не может быть отрицательным");
+            _health = 0;
         }
         else
         {
@@ -210,9 +211,9 @@ class Player
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное здоровье.");
         }
-        else if (NewHealth > _maxHealth)
+        if (NewHealth > _maxHealth)
         {
-            throw new ImpossibleParametrException($"Невозможная операция.\nЗдоровье не может быть больше {_maxHealth}");
+            _health = _maxHealth;
         }
         else
         {
@@ -227,10 +228,9 @@ class Player
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во опыта.");
         }
-        else
-        {
-            _experience = NewEXP;
-        }
+        
+        _experience = NewEXP;
+        
     }
 
     public void GetGold(int gold)
@@ -240,10 +240,9 @@ class Player
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
         }
-        else
-        {
-            _gold = NewGold;
-        }
+        
+        _gold = NewGold;
+        
     }
     
     public void SpendGold(int gold)
@@ -253,14 +252,13 @@ class Player
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
         }
-        else if (NewGold < 0)
+        if (NewGold < 0)
         {
             throw new ImpossibleParametrException($"Невозможная операция.\nНельзя потратить золота больше чем есть");
         }
-        else
-        {
-            _gold = NewGold;
-        }
+        
+        _gold = NewGold;
+        
     }
 
     
@@ -270,14 +268,12 @@ class Player
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательный уровень.");
         }
-        else if (newlevel < _level)
+        if (newlevel < _level)
         {
             throw new ImpossibleParametrException($"Невозможная операция.\nНельзя уменьшить уровень");
         }
-        else
-        {
-            _level = newlevel;
-        }
+        
+        _level = newlevel;
     }
 
 }
