@@ -21,6 +21,7 @@ class Player
 
         _name = playerInfo[0];
         _charClass = playerInfo[1];
+        _maxHealth = Convert.ToInt32(playerInfo[2]);
         _health = _maxHealth;
         _level = Convert.ToInt32(playerInfo[3]);
         _experience = Convert.ToInt32(playerInfo[4]);
@@ -31,7 +32,7 @@ class Player
 
 
 // проверяет данные, чтобы они аварийно не завершали программу
-    public void CheckStructFile(string[] Parametrs)
+    void CheckStructFile(string[] Parametrs)
     {
 
         List<string> PlayerErrors = new List<string>();
@@ -110,7 +111,7 @@ class Player
     }
 
 // проверяет данные, чтобы они сохраняли логику игры
-    public void CheckPlayerInfo(string[] tempPlayerInfo)
+    void CheckPlayerInfo(string[] tempPlayerInfo)
     {
         string tempCharClass = tempPlayerInfo[1];
         int mHealth = Convert.ToInt32(tempPlayerInfo[2]);
@@ -211,6 +212,7 @@ class Player
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное здоровье.");
         }
+
         if (NewHealth > _maxHealth)
         {
             _health = _maxHealth;
@@ -230,7 +232,6 @@ class Player
         }
         
         _experience = NewEXP;
-        
     }
 
     public void GetGold(int gold)
