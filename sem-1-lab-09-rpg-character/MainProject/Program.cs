@@ -13,7 +13,7 @@ class Player
     private int Gold;
     private int Strong;
     private int Defence;
-    private List<string> Inventory;
+    private Dictionary<string, int> Inventory = new Dictionary<string, int>();
 
     public Player(string[] playerInfo)
     {
@@ -277,6 +277,28 @@ class Player
         Level = newlevel;
     }
 
+    public void AddItem(string item)
+    {
+        if (item.Trim() == "")
+        {
+            throw new InvalidOperationException("Нельзя передать пустой элемент.");
+        }
+        string newItem = item.Trim().ToLower();
+        
+        if (Inventory.ContainsKey(newItem))
+        {
+            Inventory[newItem]++;
+        }
+        else
+        {
+            Inventory.Add(newItem, 1);
+        }
+    }
+
+    public void RemoveItem(string item)
+    {
+        
+    }
 }
 
 //неправильный формат входных данных
