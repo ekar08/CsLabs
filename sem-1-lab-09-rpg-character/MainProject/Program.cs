@@ -375,29 +375,42 @@ class Program
         0 - Выход
         """;
         
-        int UserCommand;
+        int UserCommand = -1;
         do
         {
-            Console.Write($"\n------------\n{AllComands}\n\n: ");
-            UserCommand = strToint();
-            
-            if (UserCommand>=0 && UserCommand<=7)
-            {
-                Console.WriteLine("\n");
-                if (CurrentPlayer == null)
-                {
-                    Console.WriteLine("Невозможно выполнить операцию. Персонаж не создан.");  
-                }
+            Console.Write($"""
+            ------------
+            {AllComands}
 
-                try
+            
+            """);
+
+            while (UserCommand == -1)
+            {
+                UserCommand = strToint();
+
+                if (UserCommand < 0 || UserCommand > 7)
                 {
-                    Commands(UserCommand);
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e.Message);
+                    UserCommand = -1;
+                    Console.WriteLine("Ввод несуществующей команды.");
                 }
             }
+            
+            Console.WriteLine("\n");
+            if (CurrentPlayer == null)
+            {
+                Console.WriteLine("Невозможно выполнить операцию. Персонаж не создан.");  
+            }
+
+            try
+            {
+                Commands(UserCommand);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+            }
+            
         }
         while (UserCommand!=0); 
     }  
@@ -405,15 +418,21 @@ class Program
     static int strToint()
     {
         string CommandFromUser;
-//добавить сюда обработку переполнения int, а то щас непонятно, почему надо много раз вводить здовровье
-        do
-        {
-            CommandFromUser = Console.ReadLine();
-        }
-        while(int.TryParse(CommandFromUser, out int command)==false);
+        int command = -1;
 
-        int Command = Convert.ToInt32(CommandFromUser);
-        return Command;
+        while (command == -1)
+        {
+            Console.Write(": ");
+            CommandFromUser = Console.ReadLine();
+
+            if (!int.TryParse(CommandFromUser, out command))
+            {
+                Console.WriteLine("Неправильный формат входных данных. Команда представлена не int.");
+                command = -1;
+            }
+        }
+        
+        return command;
     }
 
     static void Commands(int tempCommand)
