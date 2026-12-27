@@ -48,45 +48,43 @@ public class Player
 // проверяет данные, чтобы они аварийно не завершали программу
     private void CheckStructPlayer(string[] tempPlayerInfo)
     {
-        List<string> OnePlayerErrors = new List<string>();
+        List<string> onePlayerErrors = new List<string>();
 
         if (tempPlayerInfo[0].Trim() == "")
         {
-            OnePlayerErrors.Add("Отсутствует Логин");
+            onePlayerErrors.Add("Отсутствует Логин");
         }
-
-        tempPlayerInfo[0] = tempPlayerInfo[0].Trim();
 
         if (tempPlayerInfo[1].Trim() == "")
         {
-            OnePlayerErrors.Add("Отсутствует Уровень");
+            onePlayerErrors.Add("Отсутствует Уровень");
         }
         else if (!int.TryParse(tempPlayerInfo[1], out _))
         {
-            OnePlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
+            onePlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
         }
 
         if (tempPlayerInfo[2].Trim() == "")
         {
-            OnePlayerErrors.Add("Отсутствует Здоровье");
+            onePlayerErrors.Add("Отсутствует Здоровье");
         }
         else if (!int.TryParse(tempPlayerInfo[2], out _))
         {
-            OnePlayerErrors.Add("Неверный формат входных данных. Здоровье представлено не int");
+            onePlayerErrors.Add("Неверный формат входных данных. Здоровье представлено не int");
         }
 
         if (tempPlayerInfo[3].Trim() == "")
         {
-            OnePlayerErrors.Add("Отсутствует Статус Онлайна");
+            onePlayerErrors.Add("Отсутствует Статус Онлайна");
         }
         else if (!bool.TryParse(tempPlayerInfo[3], out _))
         {
-            OnePlayerErrors.Add("Неверный формат входных данных. Статус онлайна представлен не bool");
+            onePlayerErrors.Add("Неверный формат входных данных. Статус онлайна представлен не bool");
         }
         
-        if (OnePlayerErrors.Count != 0)
+        if (onePlayerErrors.Count != 0)
         {
-            string errorMessage = string.Join("\n", OnePlayerErrors);
+            string errorMessage = string.Join("\n", onePlayerErrors);
             throw new InvalidPlayerParameterException(errorMessage);
         }
     }
@@ -94,8 +92,8 @@ public class Player
 // проверяет данные, чтобы они не нарушали логику работы программы
     private void CheckPlayerInfo(string[] tempPlayerInfo)
     {
-        int tempLevel = Convert.ToInt32(tempPlayerInfo[1]);
-        int tempHealth = Convert.ToInt32(tempPlayerInfo[2]);
+        int tempLevel = Convert.ToInt32(tempPlayerInfo[1].Trim());
+        int tempHealth = Convert.ToInt32(tempPlayerInfo[2].Trim());
 
         string errors = "";
         bool wasErr = false;
@@ -132,9 +130,9 @@ public class Player
         CheckStructPlayer(newPlayerInfo);
         CheckPlayerInfo(newPlayerInfo);
 
-        Level = Convert.ToInt32(newPlayerInfo[1]);
-        Health = Convert.ToInt32(newPlayerInfo[2]);
-        IsOnline = Convert.ToBoolean(newPlayerInfo[3]);
+        Level = Convert.ToInt32(newPlayerInfo[1].Trim());
+        Health = Convert.ToInt32(newPlayerInfo[2].Trim());
+        IsOnline = Convert.ToBoolean(newPlayerInfo[3].Trim());
     }
 
     public void SetOnline()
