@@ -15,7 +15,6 @@ class Player
         login = tempLogin;
     }
 
-
     public bool CheckLogin()
     {
         if (Program.DictionaryPlayers.ContainsKey(login))
@@ -240,7 +239,6 @@ class Program
         
     }
 
-
     static void UserInterface()
     {
         string AllComands = 
@@ -343,7 +341,6 @@ class Program
             Console.WriteLine(e.Message);
         }
     }
-
 
     static void DisconnectPlayer_I()
     {
