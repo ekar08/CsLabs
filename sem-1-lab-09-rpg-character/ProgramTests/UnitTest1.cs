@@ -65,4 +65,35 @@ public class Tests
             testPlayer.RestoreHealth(-123);
         });
     }
+
+    [Test]
+    public void ChangeGold()
+    {
+        string testData = "Aria|Mage|100|1|5|100|12|5";
+        string[] testPlayerInfo = testData.Split('|');
+        
+        Player testPlayer = new Player(testPlayerInfo);
+
+        testPlayer.SpendGold(45);
+        Assert.That(testPlayer.GetGold(), Is.EqualTo(55));
+
+        testPlayer.SetGold(10);
+        Assert.That(testPlayer.GetGold(), Is.EqualTo(65));
+
+        Assert.Throws<ImpossibleParametrException>(() =>
+        {
+            testPlayer.SpendGold(10000);
+        });
+
+        Assert.Throws<InvalidParametrException>(() =>
+        {
+            testPlayer.SpendGold(-123);
+        });
+
+        Assert.Throws<InvalidParametrException>(() =>
+        {
+            testPlayer.SetGold(-123);
+        });
+    }
+
 }
