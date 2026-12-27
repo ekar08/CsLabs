@@ -1,9 +1,8 @@
-﻿using System.Globalization;
-using System.Text;
+﻿using System.Text;
 
 namespace MainProject;
 
-class Player
+public class Player
 {
     private string Name { get; }
     private string CharClass;
@@ -18,6 +17,10 @@ class Player
 
     public Player(string[] playerInfo)
     {
+        if (playerInfo == null)
+        {
+            throw new FileNotFormatException("Не переданы входные данные");
+        }
         if (playerInfo.Length != 8)
         {
             throw new FileNotFormatException("Неверное количество входных данных.");
@@ -25,15 +28,15 @@ class Player
         CheckStructFile(playerInfo);
         CheckPlayerInfo(playerInfo);
 
-        Name = playerInfo[0];
-        CharClass = playerInfo[1];
-        MaxHealth = Convert.ToInt32(playerInfo[2]);
+        Name = playerInfo[0].Trim();
+        CharClass = playerInfo[1].Trim();
+        MaxHealth = Convert.ToInt32(playerInfo[2].Trim());
         Health = MaxHealth;
-        Level = Convert.ToInt32(playerInfo[3]);
-        Experience = Convert.ToInt32(playerInfo[4]);
-        Gold = Convert.ToInt32(playerInfo[5]);
-        Strong = Convert.ToInt32(playerInfo[6]);
-        Defence = Convert.ToInt32(playerInfo[7]);
+        Level = Convert.ToInt32(playerInfo[3].Trim());
+        Experience = Convert.ToInt32(playerInfo[4].Trim());
+        Gold = Convert.ToInt32(playerInfo[5].Trim());
+        Strong = Convert.ToInt32(playerInfo[6].Trim());
+        Defence = Convert.ToInt32(playerInfo[7].Trim());
     }
 
 
@@ -47,7 +50,6 @@ class Player
         {
             playerErrors.Add("Отсутствует Имя");
         }
-        parametrs[0] = parametrs[0].Trim();
 
         if (parametrs[1].Trim() == "")
         {
@@ -237,15 +239,13 @@ class Player
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное здоровье.");
         }
 
-        int newHealth = checked(Health + cure);
-
-        if (newHealth > MaxHealth)
+        if (cure > MaxHealth - Health)
         {
             Health = MaxHealth;
         }
         else
         {
-            Health = newHealth;
+            Health += cure;
         }
     }
 
@@ -376,12 +376,6 @@ public class FileNotFormatException : Exception
     }
 }
 
-public class PlayerNotExistException : Exception
-{
-    public PlayerNotExistException(string message) : base(message)
-    {
-    }
-}
 
 class Program
 {
@@ -393,26 +387,17 @@ class Program
         try
         {
             LoadFile(pathToFile);
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e.Message);
-        }
-
-        try
-        {
             UserInterface();
         }
         catch (Exception e)
         {
             Console.WriteLine(e.Message);
         }
-        
     }
 
     static void LoadFile(string path)
     {   
-        string fulPath = Path.Combine(AppContext.BaseDirectory, path);;
+        string fulPath = Path.Combine(AppContext.BaseDirectory, path);
 
         if (!File.Exists(fulPath))
         {
@@ -475,10 +460,6 @@ class Program
             }
             
             Console.WriteLine("\n");
-            if (CurrentPlayer == null && userCommand != 0)
-            {
-                throw new NullReferenceException("Невозможно выполнить операцию. Персонаж не создан.");  
-            }
 
             try
             {
