@@ -3,7 +3,7 @@ using Microsoft.VisualBasic;
 using System.Diagnostics;
 namespace MainProject;
 
-class Player
+public class Player
 {
     public string Login { get; }
     public int Level { get; private set; }
@@ -29,8 +29,11 @@ class Player
             throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в системе.");
         }
 
+        CheckPlayerInfo(playerInfo);
 
-
+        Level = Convert.ToInt32(playerInfo[1]);
+        Health = Convert.ToInt32(playerInfo[2]);
+        IsOnline = Convert.ToBoolean(playerInfo[3]);
     }
 
     public bool CheckLogin()
@@ -90,21 +93,28 @@ class Player
 
     private void CheckPlayerInfo(string[] tempPlayerInfo)
     {
-        int tempLevel = Convert.ToInt32(tempPlayerInfo[3]);
+        int tempLevel = Convert.ToInt32(tempPlayerInfo[1]);
+        int tempHealth = Convert.ToInt32(tempPlayerInfo[2]);
 
         string errors = "";
         bool wasErr = false;
 
+        if (tempHealth < 0)
+        {
+            errors = errors+"Здоровье не может быть отрицательным.\n";
+            wasErr = true;
+        }
         if (tempLevel < 0)
         {
             errors = errors+"Уровень не может быть отрицательным.\n";
             wasErr = true;
+            
         }
 
         if (wasErr)
         {
             throw new InvalidPlayerParameterException(errors);
-        } 
+        }
     }
 
     public void Deserialisation(int tempLevel, int tempHealth, bool tempIsOnline)
