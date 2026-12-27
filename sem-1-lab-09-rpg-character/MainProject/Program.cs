@@ -303,7 +303,7 @@ class Player
     {
         if (item.Trim() == "")
         {
-            throw new InvalidOperationException("Нельзя передать пустой элемент.");
+            throw new InvalidOperationException("Нельзя добавить пустой элемент.");
         }
         string newItem = item.Trim().ToLower();
         
@@ -319,6 +319,26 @@ class Player
 
     public void RemoveItem(string item)
     {
+        if (item.Trim() == "")
+        {
+            throw new InvalidOperationException("Нельзя удалить пустой элемент.");
+        }
+
+        string newItem = item.Trim().ToLower();
+
+        if (!Inventory.ContainsKey(newItem))
+        {
+            throw new InvalidOperationException("Нельзя удалить несуществующий элемент.");
+        }
+
+        if (Inventory.ContainsKey(newItem))
+        {
+            Inventory[newItem]--;
+        }
+        if (Inventory[newItem] == 0)
+        {
+            Inventory.Remove(newItem);
+        }
         
     }
 }
