@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Text;
 
 namespace MainProject;
 
@@ -171,6 +172,7 @@ class Player
 
     public string ShowInfo()
     {
+        string inventory = ShowInventory();
         string info = 
         $"""
         Name:       {Name}
@@ -182,10 +184,30 @@ class Player
         Gold:       {Gold}
         Strong:     {Strong}
         Defence:    {Defence}
+        Inventory:
+        {inventory}
         """;
         
 
         return info;
+    }
+
+    public string ShowInventory()
+    {
+        StringBuilder info = new StringBuilder();
+        
+
+        foreach (var item in Inventory)
+        {
+            info.Append($"            {item.Key}: {item.Value}" + Environment.NewLine);
+        }
+
+        if (info.ToString() == "")
+        {
+            info.Append("            -empty-");
+        }
+
+        return info.ToString();
     }
 
     public void TakeDamage(int damage)
