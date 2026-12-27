@@ -198,7 +198,7 @@ class Program
         string fulPath = $"./{path}";
 
         //существование файла
-        if (File.Exists(fulPath) == false)
+        if (!File.Exists(fulPath))
         {
             throw new FileNotFoundException("Файл не найден.");
         }
@@ -379,7 +379,6 @@ class Program
         }
     }
 
-    //сделать проверку, что такого логина еще не существует
     static void ConnectNewPlayer_I()
     {
         Console.Write("Начинаем подключение игрока\nВведите логин\n: ");
@@ -478,7 +477,6 @@ class Program
         }
     }
 
-    //надо как-нибудь вынести всю эту работу с логином игрока в другое место
     static void ChangeParameter_I()
     {
         Console.Write("Введите логин\n: ");
