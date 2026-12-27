@@ -6,13 +6,13 @@ class Player
 {
     public string _name { get; }
     public string _charClass { get; private set; }
-    public int? _level { get; private set; }
-    public int? _experience { get; private set; }
-    public int? _health { get; private set; }
+    public int _level { get; private set; }
+    public int _experience { get; private set; }
+    public int _health { get; private set; }
     public int _maxHealth { get; }
-    public int? _gold { get; private set; }
-    public int? _strong { get; private set; }
-    public int? _defence { get; private set; }
+    public int _gold { get; private set; }
+    public int _strong { get; private set; }
+    public int _defence { get; private set; }
 
     public Player(string[] playerInfo)
     {
@@ -188,8 +188,7 @@ class Player
 
     public void TakeDamage(int damage)
     {
-        int _Health = Convert.ToInt32(_health);
-        int NewHealth = _Health - damage;
+        int NewHealth = _health - damage;
         if (damage<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -206,8 +205,7 @@ class Player
 
     public void RestoreHealth(int cure)
     {
-        int _Health = Convert.ToInt32(_health);
-        int NewHealth = _Health + cure;
+        int NewHealth = _health + cure;
         if (cure<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -224,9 +222,7 @@ class Player
 
     public void GetEXP(int exp)
     {
-        int _Experience = Convert.ToInt32(_experience);
-        
-        int NewEXP = _Experience + exp;
+        int NewEXP = _experience + exp;
         if (exp<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -239,9 +235,7 @@ class Player
 
     public void GetGold(int gold)
     {
-        int _Gold = Convert.ToInt32(_gold);
-        
-        int NewGold = _Gold + gold;
+        int NewGold = _gold + gold;
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
@@ -254,9 +248,7 @@ class Player
     
     public void SpendGold(int gold)
     {
-        int _Gold = Convert.ToInt32(_gold);
-        
-        int NewGold = _Gold - gold;
+        int NewGold = _gold - gold;
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат данных.");
