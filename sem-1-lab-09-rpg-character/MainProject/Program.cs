@@ -188,11 +188,6 @@ class Player
 
     public void TakeDamage(int damage)
     {
-        if (_health == null)
-        {
-            throw new NullReferenceException("Отсутствует начальное здоровье");
-        }
-
         int _Health = Convert.ToInt32(_health);
         int NewHealth = _Health - damage;
         if (damage<0)
@@ -211,11 +206,6 @@ class Player
 
     public void RestoreHealth(int cure)
     {
-        if (_health == null)
-        {
-            throw new NullReferenceException("Отсутствует начальное здоровье");
-        }
-        
         int _Health = Convert.ToInt32(_health);
         int NewHealth = _Health + cure;
         if (cure<0)
@@ -234,10 +224,6 @@ class Player
 
     public void GetEXP(int exp)
     {
-        if (_experience == null)
-        {
-            throw new NullReferenceException("Отсутствует начальный опыт");
-        }
         int _Experience = Convert.ToInt32(_experience);
         
         int NewEXP = _Experience + exp;
@@ -253,11 +239,6 @@ class Player
 
     public void GetGold(int gold)
     {
-        if (_gold == null)
-        {
-            throw new NullReferenceException("Отсутствует начальное золото");
-        }
-        
         int _Gold = Convert.ToInt32(_gold);
         
         int NewGold = _Gold + gold;
@@ -273,11 +254,6 @@ class Player
     
     public void SpendGold(int gold)
     {
-        if (_gold == null)
-        {
-            throw new NullReferenceException("Отсутствует начальное золото");
-        }
-        
         int _Gold = Convert.ToInt32(_gold);
         
         int NewGold = _Gold - gold;
