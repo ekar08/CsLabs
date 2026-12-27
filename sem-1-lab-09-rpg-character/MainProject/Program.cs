@@ -32,7 +32,7 @@ class Player
 
 
 // проверяет данные, чтобы они аварийно не завершали программу
-    void CheckStructFile(string[] Parametrs)
+    private void CheckStructFile(string[] Parametrs)
     {
 
         List<string> PlayerErrors = new List<string>();
@@ -111,7 +111,7 @@ class Player
     }
 
 // проверяет данные, чтобы они сохраняли логику игры
-    void CheckPlayerInfo(string[] tempPlayerInfo)
+    private void CheckPlayerInfo(string[] tempPlayerInfo)
     {
         string tempCharClass = tempPlayerInfo[1];
         int mHealth = Convert.ToInt32(tempPlayerInfo[2]);
