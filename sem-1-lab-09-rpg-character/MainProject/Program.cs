@@ -15,6 +15,26 @@ public class Player
     private int Defence;
     private Dictionary<string, int> Inventory = new Dictionary<string, int>();
 
+    public int GetLevel()
+    {
+        return Level;
+    }
+    
+    public int GetEXP()
+    {
+        return Experience;
+    }
+
+    public int GetHealth()
+    {
+        return Health;
+    }
+
+    public int GetGold()
+    {
+        return Gold;
+    }
+
     public Player(string[] playerInfo)
     {
         if (playerInfo == null)
@@ -249,7 +269,7 @@ public class Player
         }
     }
 
-    public void GetEXP(int exp)
+    public void SetEXP(int exp)
     {
         if (exp<0)
         {
@@ -260,7 +280,7 @@ public class Player
         Experience = newEXP;
     }
 
-    public void GetGold(int gold)
+    public void SetGold(int gold)
     {
         if (gold<0)
         {
@@ -509,10 +529,10 @@ class Program
                 RestoreHealth_I();
                 break; 
             case 4:
-                GetEXP_I();
+                SetEXP_I();
                 break;
             case 5:
-                GetGold_I();
+                SetGold_I();
                 break;
             case 6:
                 SpendGold_I();
@@ -550,20 +570,20 @@ class Program
         CurrentPlayer.RestoreHealth(cure);
     }
 
-    static void GetEXP_I()
+    static void SetEXP_I()
     {
         Console.WriteLine("Введите количество полученного опыта");
         int exp = strToint();
 
-        CurrentPlayer.GetEXP(exp);
+        CurrentPlayer.SetEXP(exp);
     }
 
-    static void GetGold_I()
+    static void SetGold_I()
     {
         Console.WriteLine("Введите количество полученного золота");
         int gold = strToint();
 
-        CurrentPlayer.GetGold(gold);
+        CurrentPlayer.SetGold(gold);
     }
 
     static void SpendGold_I()
