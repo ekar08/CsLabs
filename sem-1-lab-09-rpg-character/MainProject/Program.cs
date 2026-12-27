@@ -189,7 +189,7 @@ class Player
 
     public void TakeDamage(int damage)
     {
-        int NewHealth = _health - damage;
+        int NewHealth = checked(_health - damage);
         if (damage<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя нанести отрицательный урон.");
@@ -207,7 +207,7 @@ class Player
 
     public void RestoreHealth(int cure)
     {
-        int NewHealth = _health + cure;
+        int NewHealth = checked(_health + cure);
         if (cure<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное здоровье.");
@@ -225,7 +225,7 @@ class Player
 
     public void GetEXP(int exp)
     {
-        int NewEXP = _experience + exp;
+        int NewEXP = checked(_experience + exp);
         if (exp<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во опыта.");
@@ -236,7 +236,7 @@ class Player
 
     public void GetGold(int gold)
     {
-        int NewGold = _gold + gold;
+        int NewGold = checked(_gold + gold);
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
@@ -248,7 +248,7 @@ class Player
     
     public void SpendGold(int gold)
     {
-        int NewGold = _gold - gold;
+        int NewGold = checked(_gold - gold);
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
@@ -261,8 +261,7 @@ class Player
         _gold = NewGold;
         
     }
-
-    
+  
     public void LevelUp(int newlevel)
     {
         if (newlevel<0)
@@ -357,11 +356,11 @@ class Program
         CreatePlayer(playerInfo);
     }
 
-
     static void CreatePlayer(string[] tempPlayerInfo)
     {
         CurrentPlayer = new Player(tempPlayerInfo);
     }
+    
     static void UserInterface()
     {
         string AllComands = 
@@ -386,7 +385,15 @@ class Program
                 Console.WriteLine("\n");
                 if (CurrentPlayer != null)
                 {
-                    Commands(UserCommand);
+                    try
+                    {
+                        Commands(UserCommand);
+                    }
+                    catch (Exception e)
+                    {
+                        Console.WriteLine(e.Message);
+                    }
+                    
                 }
                 else if (UserCommand != 0)
                 {
@@ -394,9 +401,7 @@ class Program
                 }
             }
         }
-        while (UserCommand!=0);
-
-        
+        while (UserCommand!=0); 
     }  
 
     static int strToint()
@@ -459,22 +464,7 @@ class Program
         Console.Write("Введите количество полученного урона\n: ");
         int damage = strToint();
 
-        try
-        {
-            CurrentPlayer.TakeDamage(damage);
-        }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (InvalidParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (ImpossibleParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
+        CurrentPlayer.TakeDamage(damage);
     }
 
     static void RestoreHealth_I()
@@ -482,22 +472,7 @@ class Program
         Console.Write("Введите количество восстанавливаемого здоровья\n: ");
         int cure = strToint();
 
-        try
-        {
-            CurrentPlayer.RestoreHealth(cure);
-        }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (InvalidParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (ImpossibleParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
+        CurrentPlayer.RestoreHealth(cure);
     }
 
     static void GetEXP_I()
@@ -505,22 +480,7 @@ class Program
         Console.Write("Введите количество полученного опыта\n: ");
         int exp = strToint();
 
-        try
-        {
-            CurrentPlayer.GetEXP(exp);
-        }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (InvalidParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (ImpossibleParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
+        CurrentPlayer.GetEXP(exp);
     }
 
     static void GetGold_I()
@@ -528,22 +488,7 @@ class Program
         Console.Write("Введите количество полученного золота\n: ");
         int gold = strToint();
 
-        try
-        {
-            CurrentPlayer.GetGold(gold);
-        }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (InvalidParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (ImpossibleParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
+        CurrentPlayer.GetGold(gold);
     }
 
     static void SpendGold_I()
@@ -551,22 +496,7 @@ class Program
         Console.Write("Введите количество потраченного золота\n: ");
         int gold = strToint();
 
-        try
-        {
-            CurrentPlayer.SpendGold(gold);
-        }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (InvalidParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (ImpossibleParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
+        CurrentPlayer.SpendGold(gold);
     }
 
     static void LevelUp_I()
@@ -574,22 +504,7 @@ class Program
         Console.Write("Введите новый уровень\n: ");
         int level = strToint();
 
-        try
-        {
-            CurrentPlayer.LevelUp(level);
-        }
-        catch (NullReferenceException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (InvalidParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        catch (ImpossibleParametrException e)
-        {
-            Console.WriteLine(e.Message);
-        }
+        CurrentPlayer.LevelUp(level);
     }
 }
 
