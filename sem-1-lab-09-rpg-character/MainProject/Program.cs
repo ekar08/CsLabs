@@ -17,23 +17,18 @@ class Player
     public Player(string[] playerInfo)
     {
         CheckStructFile(playerInfo);
+        CheckPlayerInfo(playerInfo);
+
         _name = playerInfo[0];
-
-        
-        
-    }
-
-// присваивает значения переменным
-    public void Deserialisation(string[] tempPlayerInfo)
-    {
-        _charClass = tempPlayerInfo[1];
+        _charClass = playerInfo[1];
         _health = _maxHealth;
-        _level = Convert.ToInt32(tempPlayerInfo[3]);
-        _experience = Convert.ToInt32(tempPlayerInfo[4]);
-        _gold = Convert.ToInt32(tempPlayerInfo[5]);
-        _strong = Convert.ToInt32(tempPlayerInfo[6]);
-        _defence = Convert.ToInt32(tempPlayerInfo[7]);
+        _level = Convert.ToInt32(playerInfo[3]);
+        _experience = Convert.ToInt32(playerInfo[4]);
+        _gold = Convert.ToInt32(playerInfo[5]);
+        _strong = Convert.ToInt32(playerInfo[6]);
+        _defence = Convert.ToInt32(playerInfo[7]);
     }
+
 
 // проверяет данные, чтобы они аварийно не завершали программу
     public void CheckStructFile(string[] Parametrs)
@@ -401,8 +396,6 @@ class Program
     static void CreatePlayer(string[] tempPlayerInfo)
     {
         CurrentPlayer = new Player(tempPlayerInfo);
-
-        CurrentPlayer.Deserialisation(tempPlayerInfo);
     }
     static void UserInterface()
     {
