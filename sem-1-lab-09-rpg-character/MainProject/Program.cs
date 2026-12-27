@@ -119,7 +119,6 @@ class Player
 // проверяет данные, чтобы они сохраняли логику игры
     private void CheckPlayerInfo(string[] tempPlayerInfo)
     {
-        string tempCharClass = tempPlayerInfo[1];
         int mHealth = Convert.ToInt32(tempPlayerInfo[2]);
         int tempLevel = Convert.ToInt32(tempPlayerInfo[3]);
         int tempExperience = Convert.ToInt32(tempPlayerInfo[4]);
@@ -129,8 +128,6 @@ class Player
 
         string errors = "";
         bool wasErr = false;
-
-        CharClass = tempCharClass;
 
         if (mHealth <= 0)
         {
@@ -158,13 +155,13 @@ class Player
 
         if (tempStrong < 0)
         {
-            errors = errors+"Сила не может быть отрицательным.\n";
+            errors = errors+"Сила не может быть отрицательной.\n";
             wasErr = true;
         }
 
         if (tempDefence < 0)
         {
-            errors = errors+"Защита не может быть отрицательным.\n";
+            errors = errors+"Защита не может быть отрицательной.\n";
             wasErr = true;
         }
 
@@ -206,7 +203,7 @@ class Player
             info.Append("            ");
         }
 
-        if (info.ToString() == "")
+        if (info.Length == 0)
         {
             info.Append("|empty|");
         }
@@ -331,7 +328,7 @@ class Player
     {
         if (item == null)
         {
-            throw new InvalidOperationException("Нельзя добавить пустой элемент.");
+            throw new InvalidOperationException("Нельзя удалить пустой элемент.");
         }
         if (item.Trim() == "")
         {
