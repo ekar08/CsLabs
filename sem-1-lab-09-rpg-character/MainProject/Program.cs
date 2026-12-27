@@ -438,6 +438,7 @@ class Program
         6 - Потратить золото
         7 - Повысить уровень
         8 - Добавить элемент в инвентарь
+        9 - Удалить элемент из инвентаря
         0 - Выход
         """;
         
@@ -456,7 +457,7 @@ class Program
             {
                 userCommand = strToint();
 
-                if (userCommand < 0 || userCommand > 8)
+                if (userCommand < 0 || userCommand > 9)
                 {
                     userCommand = -1;
                     Console.WriteLine("Ввод несуществующей команды.");
@@ -531,6 +532,9 @@ class Program
             case 8:
                 AddItem_I();
                 break;
+            case 9:
+                RemoveItem_I();
+                break;
         }
     }
 
@@ -596,10 +600,18 @@ class Program
 
     static void AddItem_I()
     {
-        Console.WriteLine("Введите новый предмет инвентаря");
+        Console.Write("Введите новый предмет инвентаря\n: ");
         string item = Console.ReadLine();
 
         CurrentPlayer.AddItem(item);
+    }
+
+    static void RemoveItem_I()
+    {
+        Console.Write("Введите предмет инвентаря, который хотите удалить\n: ");
+        string item = Console.ReadLine();
+
+        CurrentPlayer.RemoveItem(item);
     }
 }
 
