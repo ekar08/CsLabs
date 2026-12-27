@@ -117,13 +117,24 @@ public class Player
         }
     }
 
-    public void Deserialisation(int tempLevel, int tempHealth, bool tempIsOnline)
+    public void ChangeParameter(string[] newPlayerInfo)
     {
-        this.Level = tempLevel;
-        this.Health = tempHealth;
-        this.IsOnline = tempIsOnline;
-    }
+        if (newPlayerInfo == null)
+        {
+            throw new FileErrorFormatException("Не переданы входные данные");
+        }
+        if (newPlayerInfo.Length != 4)
+        {
+            throw new FileErrorFormatException("Неверное количество входных данных.");
+        }
 
+        CheckStructPlayer(newPlayerInfo);
+        CheckPlayerInfo(newPlayerInfo);
+
+        Level = Convert.ToInt32(newPlayerInfo[1]);
+        Health = Convert.ToInt32(newPlayerInfo[2]);
+        IsOnline = Convert.ToBoolean(newPlayerInfo[3]);
+    }
 }
 
 //проверка файла
@@ -266,8 +277,7 @@ class Program
             throw new KeyNotFoundException("Нет игрока с таким логином");
         }
         Player tempPlayer = DictionaryPlayers[tempLogin];
-        return tempPlayer;
-        
+        return tempPlayer;   
     }
 
     static void UserInterface()
@@ -438,39 +448,33 @@ class Program
     static void ChangeParameter_I()
     {
         Console.Write("Введите логин\n: ");
-        string changeLogin = Console.ReadLine();
+        string newLogin = Console.ReadLine();
 
         Player changePlayer;
+
         try
         {
-            changePlayer = FindPlayer(changeLogin);
-            ChangeParameter(changePlayer);
+            changePlayer = FindPlayer(newLogin);
+
+            Console.Write($"Введите уровень (старый: {changePlayer.Level})\n: ");
+            string newLevel = Console.ReadLine();
+
+            Console.Write($"Введите здоровье (старое: {changePlayer.Health})\n: ");
+            string newHealth = Console.ReadLine();
+
+            Console.Write($"Введите статус (старый: {changePlayer.IsOnline})\n: ");
+            string newIsOnline = Console.ReadLine();
+
+            string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
+
+            changePlayer.ChangeParameter(newAllData);
         }
-        catch (KeyNotFoundException e)
+        catch (Exception e)
         {
             Console.WriteLine(e.Message);
         }
     }
 
-    static void ChangeParameter(Player tempPlayer)
-    {
-        
-        string newLogin = tempPlayer.Login;
-
-        Console.Write($"Введите уровень (старый: {tempPlayer.Level})\n: ");
-        string newLevel = Console.ReadLine();
-
-        Console.Write($"Введите здоровье (старое: {tempPlayer.Health})\n: ");
-        string newHealth = Console.ReadLine();
-
-        Console.Write($"Введите статус (старый: {tempPlayer.IsOnline})\n: ");
-        string newIsOnline = Console.ReadLine();
-        string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
-
-        DeleteFromListAndDictionary(FindPlayer(newLogin));
-        CreatePlayer(newAllData);
-        
-    }
 
     static void ResearchSearchSpeed()
     {
