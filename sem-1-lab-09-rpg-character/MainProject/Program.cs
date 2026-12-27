@@ -385,7 +385,7 @@ public class PlayerNotExistException : Exception
 
 class Program
 {
-    public static string pathToFile = "./character.txt";
+    public static string pathToFile = "character.txt";
     public static Player CurrentPlayer;
     
     static void Main()
@@ -412,7 +412,7 @@ class Program
 
     static void LoadFile(string path)
     {   
-        string fulPath = $"./{path}";
+        string fulPath = Path.Combine(AppContext.BaseDirectory, path);;
 
         if (!File.Exists(fulPath))
         {
@@ -475,9 +475,9 @@ class Program
             }
             
             Console.WriteLine("\n");
-            if (CurrentPlayer == null)
+            if (CurrentPlayer == null && userCommand != 0)
             {
-                Console.WriteLine("Невозможно выполнить операцию. Персонаж не создан.");  
+                throw new NullReferenceException("Невозможно выполнить операцию. Персонаж не создан.");  
             }
 
             try
@@ -550,14 +550,7 @@ class Program
 
     static void ShowInfo_I()
     {
-        try
-        {
-            Console.WriteLine(CurrentPlayer.ShowInfo());
-        }
-        catch (NullReferenceException)
-        {
-            Console.WriteLine("Невозможно просмотреть\nПерсонаж не создан/создан не полностью");
-        }
+        Console.WriteLine(CurrentPlayer.ShowInfo());
     }
 
     static void TakeDamage_I()
