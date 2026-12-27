@@ -18,7 +18,7 @@ class Player
 
     public Player(string[] playerInfo)
     {
-        if (playerInfo.Length != 7)
+        if (playerInfo.Length != 8)
         {
             throw new FileNotFormatException("Неверное количество входных данных.");
         }
@@ -329,6 +329,10 @@ class Player
 
     public void RemoveItem(string item)
     {
+        if (item == null)
+        {
+            throw new InvalidOperationException("Нельзя добавить пустой элемент.");
+        }
         if (item.Trim() == "")
         {
             throw new InvalidOperationException("Нельзя удалить пустой элемент.");
@@ -341,10 +345,8 @@ class Player
             throw new InvalidOperationException("Нельзя удалить несуществующий элемент.");
         }
 
-        if (Inventory.ContainsKey(newItem))
-        {
-            Inventory[newItem]--;
-        }
+        Inventory[newItem]--;
+        
         if (Inventory[newItem] == 0)
         {
             Inventory.Remove(newItem);
