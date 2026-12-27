@@ -4,15 +4,16 @@ namespace MainProject;
 
 class Player
 {
-    public string Name { get; }
-    public string CharClass { get; private set; }
-    public int Level { get; private set; }
-    public int Experience { get; private set; }
-    public int Health { get; private set; }
-    public int MaxHealth { get; }
-    public int Gold { get; private set; }
-    public int Strong { get; private set; }
-    public int Defence { get; private set; }
+    private string Name { get; }
+    private string CharClass;
+    private int Level;
+    private int Experience;
+    private int Health;
+    private int MaxHealth { get; }
+    private int Gold;
+    private int Strong;
+    private int Defence;
+    private List<string> Inventory;
 
     public Player(string[] playerInfo)
     {
