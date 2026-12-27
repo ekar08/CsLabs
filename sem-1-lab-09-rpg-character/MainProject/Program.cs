@@ -191,7 +191,7 @@ class Player
         int NewHealth = _health - damage;
         if (damage<0)
         {
-            throw new InvalidParametrException("Неправильный формат данных.");
+            throw new InvalidParametrException("Неправильный формат входных данных. Нельзя нанести отрицательный урон.");
         }
         else if (NewHealth < 0)
         {
@@ -208,7 +208,7 @@ class Player
         int NewHealth = _health + cure;
         if (cure<0)
         {
-            throw new InvalidParametrException("Неправильный формат данных.");
+            throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное здоровье.");
         }
         else if (NewHealth > _maxHealth)
         {
@@ -225,7 +225,7 @@ class Player
         int NewEXP = _experience + exp;
         if (exp<0)
         {
-            throw new InvalidParametrException("Неправильный формат данных.");
+            throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во опыта.");
         }
         else
         {
@@ -238,7 +238,7 @@ class Player
         int NewGold = _gold + gold;
         if (gold<0)
         {
-            throw new InvalidParametrException("Неправильный формат данных.");
+            throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
         }
         else
         {
@@ -251,7 +251,7 @@ class Player
         int NewGold = _gold - gold;
         if (gold<0)
         {
-            throw new InvalidParametrException("Неправильный формат данных.");
+            throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
         }
         else if (NewGold < 0)
         {
@@ -268,7 +268,7 @@ class Player
     {
         if (newlevel<0)
         {
-            throw new InvalidParametrException("Неправильный формат данных.");
+            throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательный уровень.");
         }
         else if (newlevel < _level)
         {
