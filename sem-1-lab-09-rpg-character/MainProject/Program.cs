@@ -18,6 +18,10 @@ class Player
 
     public Player(string[] playerInfo)
     {
+        if (playerInfo.Length != 7)
+        {
+            throw new FileNotFormatException("Неверное количество входных данных.");
+        }
         CheckStructFile(playerInfo);
         CheckPlayerInfo(playerInfo);
 
@@ -212,11 +216,12 @@ class Player
 
     public void TakeDamage(int damage)
     {
-        int newHealth = checked(Health - damage);
         if (damage<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя нанести отрицательный урон.");
         }
+
+        int newHealth = checked(Health - damage);
 
         if (newHealth < 0)
         {
@@ -230,11 +235,12 @@ class Player
 
     public void RestoreHealth(int cure)
     {
-        int newHealth = checked(Health + cure);
         if (cure<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное здоровье.");
         }
+
+        int newHealth = checked(Health + cure);
 
         if (newHealth > MaxHealth)
         {
@@ -248,41 +254,41 @@ class Player
 
     public void GetEXP(int exp)
     {
-        int newEXP = checked(Experience + exp);
         if (exp<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во опыта.");
         }
         
+        int newEXP = checked(Experience + exp);
         Experience = newEXP;
     }
 
     public void GetGold(int gold)
     {
-        int newGold = checked(Gold + gold);
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
         }
-        
+
+        int newGold = checked(Gold + gold);
         Gold = newGold;
         
     }
     
     public void SpendGold(int gold)
     {
-        int newGold = checked(Gold - gold);
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
         }
+
+        int newGold = checked(Gold - gold);
         if (newGold < 0)
         {
             throw new ImpossibleParametrException($"Невозможная операция.\nНельзя потратить золота больше чем есть");
         }
         
         Gold = newGold;
-        
     }
   
     public void LevelUp(int newlevel)
@@ -301,6 +307,10 @@ class Player
 
     public void AddItem(string item)
     {
+        if (item == null)
+        {
+            throw new InvalidOperationException("Нельзя добавить пустой элемент.");
+        }
         if (item.Trim() == "")
         {
             throw new InvalidOperationException("Нельзя добавить пустой элемент.");
@@ -373,6 +383,7 @@ public class PlayerNotExistException : Exception
     {
     }
 }
+
 class Program
 {
     public static string pathToFile = "./character.txt";
