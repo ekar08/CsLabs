@@ -294,39 +294,56 @@ class Program
         0 - Выход
         """;
         
-        int UserCommand;
+        int userCommand;
         do
         { 
-            Console.Write($"\n------------\n{AllComands}\n\n: ");
-            UserCommand = strToint();
-            if (UserCommand>=0 && UserCommand<=7)
+            Console.Write($"\n------------\n{AllComands}\n\n");
+
+            userCommand = -1;
+
+            while (userCommand == -1)
             {
-                Console.WriteLine("\n");
-                try
+                userCommand = strToint();
+
+                if (userCommand < 0 || userCommand > 7)
                 {
-                    Commands(UserCommand);
+                    userCommand = -1;
+                    Console.WriteLine("Ввод несуществующей команды.");
                 }
-                    catch (FormatException e)
-                    {
-                        Console.WriteLine(e.Message);
-                    }
+            }
+            
+            Console.WriteLine("\n");
+
+            try
+            {
+                Commands(userCommand);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
             }
         }
-        while (UserCommand!=0);
+        while (userCommand!=0);
     }  
 
     static int strToint()
     {
-        string CommandFromUser;
-        //добавить сюда обработку переполнения int, а то щас непонятно, почему надо много раз вводить здовровье
-        do
-        {
-            CommandFromUser = Console.ReadLine();
-        }
-        while(int.TryParse(CommandFromUser, out int command)==false);
+        string commandFromUser;
+        int command = -1;
 
-        int Command = Convert.ToInt32(CommandFromUser);
-        return Command;
+        while (command == -1)
+        {
+            Console.Write(": ");
+            commandFromUser = Console.ReadLine();
+
+            if (!int.TryParse(commandFromUser, out command))
+            {
+                Console.WriteLine("Неправильный формат входных данных. Команда представлена не int.");
+                command = -1;
+            }
+        }
+        
+        return command;
     }
 
     static void Commands(int tempCommand)
@@ -474,7 +491,6 @@ class Program
             Console.WriteLine(e.Message);
         }
     }
-
 
     static void ResearchSearchSpeed()
     {
