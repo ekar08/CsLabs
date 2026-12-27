@@ -4,108 +4,108 @@ namespace MainProject;
 
 class Player
 {
-    public string _name { get; }
-    public string _charClass { get; private set; }
-    public int _level { get; private set; }
-    public int _experience { get; private set; }
-    public int _health { get; private set; }
-    public int _maxHealth { get; }
-    public int _gold { get; private set; }
-    public int _strong { get; private set; }
-    public int _defence { get; private set; }
+    public string Name { get; }
+    public string CharClass { get; private set; }
+    public int Level { get; private set; }
+    public int Experience { get; private set; }
+    public int Health { get; private set; }
+    public int MaxHealth { get; }
+    public int Gold { get; private set; }
+    public int Strong { get; private set; }
+    public int Defence { get; private set; }
 
     public Player(string[] playerInfo)
     {
         CheckStructFile(playerInfo);
         CheckPlayerInfo(playerInfo);
 
-        _name = playerInfo[0];
-        _charClass = playerInfo[1];
-        _maxHealth = Convert.ToInt32(playerInfo[2]);
-        _health = _maxHealth;
-        _level = Convert.ToInt32(playerInfo[3]);
-        _experience = Convert.ToInt32(playerInfo[4]);
-        _gold = Convert.ToInt32(playerInfo[5]);
-        _strong = Convert.ToInt32(playerInfo[6]);
-        _defence = Convert.ToInt32(playerInfo[7]);
+        Name = playerInfo[0];
+        CharClass = playerInfo[1];
+        MaxHealth = Convert.ToInt32(playerInfo[2]);
+        Health = MaxHealth;
+        Level = Convert.ToInt32(playerInfo[3]);
+        Experience = Convert.ToInt32(playerInfo[4]);
+        Gold = Convert.ToInt32(playerInfo[5]);
+        Strong = Convert.ToInt32(playerInfo[6]);
+        Defence = Convert.ToInt32(playerInfo[7]);
     }
 
 
 // проверяет данные, чтобы они аварийно не завершали программу
-    private void CheckStructFile(string[] Parametrs)
+    private void CheckStructFile(string[] parametrs)
     {
 
-        List<string> PlayerErrors = new List<string>();
+        List<string> playerErrors = new List<string>();
 
-        if (Parametrs[0].Trim() == "")
+        if (parametrs[0].Trim() == "")
         {
-            PlayerErrors.Add("Отсутствует Имя");
+            playerErrors.Add("Отсутствует Имя");
         }
-        Parametrs[0] = Parametrs[0].Trim();
+        parametrs[0] = parametrs[0].Trim();
 
-        if (Parametrs[1].Trim() == "")
+        if (parametrs[1].Trim() == "")
         {
-            PlayerErrors.Add("Отсутствует Класс");
+            playerErrors.Add("Отсутствует Класс");
         }
         
 
-        if (Parametrs[2].Trim() == "")
+        if (parametrs[2].Trim() == "")
         {
-            PlayerErrors.Add("Отсутствует Максимальное здоровье");
+            playerErrors.Add("Отсутствует Максимальное здоровье");
         }
-        else if (!int.TryParse(Parametrs[2], out _))
+        else if (!int.TryParse(parametrs[2], out _))
         {
-            PlayerErrors.Add("Неверный формат входных данных. Максимальное здоровье представлено не int");
-        }
-
-        if (Parametrs[3].Trim() == "")
-        {
-            PlayerErrors.Add("Отсутствует Уровень");
-        }
-        else if (!int.TryParse(Parametrs[3], out _))
-        {
-            PlayerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
+            playerErrors.Add("Неверный формат входных данных. Максимальное здоровье представлено не int");
         }
 
-        if (Parametrs[4].Trim() == "")
+        if (parametrs[3].Trim() == "")
         {
-            PlayerErrors.Add("Отсутствует Опыт");
+            playerErrors.Add("Отсутствует Уровень");
         }
-        else if (!int.TryParse(Parametrs[4], out _))
+        else if (!int.TryParse(parametrs[3], out _))
         {
-            PlayerErrors.Add("Неверный формат входных данных. Опыт представлен не int");
-        }
-
-        if (Parametrs[5].Trim() == "")
-        {
-            PlayerErrors.Add("Отсутствует Золото");
-        }
-        else if (!int.TryParse(Parametrs[5], out _))
-        {
-            PlayerErrors.Add("Неверный формат входных данных. Золото представлено не int");
+            playerErrors.Add("Неверный формат входных данных. Уровень представлен не int");
         }
 
-        if (Parametrs[6].Trim() == "")
+        if (parametrs[4].Trim() == "")
         {
-            PlayerErrors.Add("Отсутствует Сила");
+            playerErrors.Add("Отсутствует Опыт");
         }
-        else if (!int.TryParse(Parametrs[6], out _))
+        else if (!int.TryParse(parametrs[4], out _))
         {
-            PlayerErrors.Add("Неверный формат входных данных. Сила представлена не int");
+            playerErrors.Add("Неверный формат входных данных. Опыт представлен не int");
         }
 
-        if (Parametrs[7].Trim() == "")
+        if (parametrs[5].Trim() == "")
         {
-            PlayerErrors.Add("Отсутствует Защита");
+            playerErrors.Add("Отсутствует Золото");
         }
-        else if (!int.TryParse(Parametrs[7], out _))
+        else if (!int.TryParse(parametrs[5], out _))
         {
-            PlayerErrors.Add("Неверный формат входных данных. Защита представлена не int");
+            playerErrors.Add("Неверный формат входных данных. Золото представлено не int");
+        }
+
+        if (parametrs[6].Trim() == "")
+        {
+            playerErrors.Add("Отсутствует Сила");
+        }
+        else if (!int.TryParse(parametrs[6], out _))
+        {
+            playerErrors.Add("Неверный формат входных данных. Сила представлена не int");
+        }
+
+        if (parametrs[7].Trim() == "")
+        {
+            playerErrors.Add("Отсутствует Защита");
+        }
+        else if (!int.TryParse(parametrs[7], out _))
+        {
+            playerErrors.Add("Неверный формат входных данных. Защита представлена не int");
         }
         
-        if (PlayerErrors.Count != 0)
+        if (playerErrors.Count != 0)
         {
-            string errorMessage = string.Join("\n", PlayerErrors);
+            string errorMessage = string.Join("\n", playerErrors);
             throw new InvalidParametrException(errorMessage);
         }
     }
@@ -121,144 +121,144 @@ class Player
         int tempStrong = Convert.ToInt32(tempPlayerInfo[6]);
         int tempDefence = Convert.ToInt32(tempPlayerInfo[7]);
 
-        string Errors = "";
+        string errors = "";
         bool wasErr = false;
 
-        _charClass = tempCharClass;
+        CharClass = tempCharClass;
 
         if (mHealth <= 0)
         {
-            Errors = Errors+"Максимальное здоровье не может быть отрицательным.\n";
+            errors = errors+"Максимальное здоровье не может быть отрицательным.\n";
             wasErr = true;
         }
 
         if (tempLevel < 0)
         {
-            Errors = Errors+"Уровень не может быть отрицательным.\n";
+            errors = errors+"Уровень не может быть отрицательным.\n";
             wasErr = true;
         }
 
         if (tempExperience < 0)
         {
-            Errors = Errors+"Опыт не может быть отрицательным.\n";
+            errors = errors+"Опыт не может быть отрицательным.\n";
             wasErr = true;
         }
 
         if (tempGold < 0)
         {
-            Errors = Errors+"Золото не может быть отрицательным.\n";
+            errors = errors+"Золото не может быть отрицательным.\n";
             wasErr = true;
         }
 
         if (tempStrong < 0)
         {
-            Errors = Errors+"Сила не может быть отрицательным.\n";
+            errors = errors+"Сила не может быть отрицательным.\n";
             wasErr = true;
         }
 
         if (tempDefence < 0)
         {
-            Errors = Errors+"Защита не может быть отрицательным.\n";
+            errors = errors+"Защита не может быть отрицательным.\n";
             wasErr = true;
         }
 
         if (wasErr)
         {
-            throw new InvalidParametrException(Errors);
+            throw new InvalidParametrException(errors);
         } 
     }
 
     public string ShowInfo()
     {
-        string Info = 
+        string info = 
         $"""
-        Name:       {_name}
-        Class:      {_charClass}
-        Level:      {_level}
-        EXP:        {_experience}
-        Health:     {_health}
-        Max Health: {_maxHealth}
-        Gold:       {_gold}
-        Strong:     {_strong}
-        Defence:    {_defence}
+        Name:       {Name}
+        Class:      {CharClass}
+        Level:      {Level}
+        EXP:        {Experience}
+        Health:     {Health}
+        Max Health: {MaxHealth}
+        Gold:       {Gold}
+        Strong:     {Strong}
+        Defence:    {Defence}
         """;
         
 
-        return Info;
+        return info;
     }
 
     public void TakeDamage(int damage)
     {
-        int NewHealth = checked(_health - damage);
+        int newHealth = checked(Health - damage);
         if (damage<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя нанести отрицательный урон.");
         }
 
-        if (NewHealth < 0)
+        if (newHealth < 0)
         {
-            _health = 0;
+            Health = 0;
         }
         else
         {
-            _health = NewHealth;
+            Health = newHealth;
         }
     }
 
     public void RestoreHealth(int cure)
     {
-        int NewHealth = checked(_health + cure);
+        int newHealth = checked(Health + cure);
         if (cure<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное здоровье.");
         }
 
-        if (NewHealth > _maxHealth)
+        if (newHealth > MaxHealth)
         {
-            _health = _maxHealth;
+            Health = MaxHealth;
         }
         else
         {
-            _health = NewHealth;
+            Health = newHealth;
         }
     }
 
     public void GetEXP(int exp)
     {
-        int NewEXP = checked(_experience + exp);
+        int newEXP = checked(Experience + exp);
         if (exp<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во опыта.");
         }
         
-        _experience = NewEXP;
+        Experience = newEXP;
     }
 
     public void GetGold(int gold)
     {
-        int NewGold = checked(_gold + gold);
+        int newGold = checked(Gold + gold);
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
         }
         
-        _gold = NewGold;
+        Gold = newGold;
         
     }
     
     public void SpendGold(int gold)
     {
-        int NewGold = checked(_gold - gold);
+        int newGold = checked(Gold - gold);
         if (gold<0)
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательное кол-во золота.");
         }
-        if (NewGold < 0)
+        if (newGold < 0)
         {
             throw new ImpossibleParametrException($"Невозможная операция.\nНельзя потратить золота больше чем есть");
         }
         
-        _gold = NewGold;
+        Gold = newGold;
         
     }
   
@@ -268,12 +268,12 @@ class Player
         {
             throw new InvalidParametrException("Неправильный формат входных данных. Нельзя передать отрицательный уровень.");
         }
-        if (newlevel < _level)
+        if (newlevel < Level)
         {
             throw new ImpossibleParametrException($"Невозможная операция.\nНельзя уменьшить уровень");
         }
         
-        _level = newlevel;
+        Level = newlevel;
     }
 
 }
@@ -339,7 +339,7 @@ class Program
     {   
         string fulPath = $"./{path}";
 
-        if (File.Exists(fulPath) == false)
+        if (!File.Exists(fulPath))
         {
             throw new FileNotFoundException("Файл не найден");
         }
@@ -363,7 +363,7 @@ class Program
     
     static void UserInterface()
     {
-        string AllComands = 
+        string allComands = 
         """
         1 - Показать информацию о персонаже
         2 - Получить урон
@@ -375,24 +375,24 @@ class Program
         0 - Выход
         """;
         
-        int UserCommand;
+        int userCommand;
         do
         {
-            UserCommand = -1;
+            userCommand = -1;
             Console.Write($"""
             ------------
-            {AllComands}
+            {allComands}
 
             
             """);
 
-            while (UserCommand == -1)
+            while (userCommand == -1)
             {
-                UserCommand = strToint();
+                userCommand = strToint();
 
-                if (UserCommand < 0 || UserCommand > 7)
+                if (userCommand < 0 || userCommand > 7)
                 {
-                    UserCommand = -1;
+                    userCommand = -1;
                     Console.WriteLine("Ввод несуществующей команды.");
                 }
             }
@@ -405,7 +405,7 @@ class Program
 
             try
             {
-                Commands(UserCommand);
+                Commands(userCommand);
             }
             catch (Exception e)
             {
@@ -413,20 +413,20 @@ class Program
             }
             
         }
-        while (UserCommand!=0); 
+        while (userCommand!=0); 
     }  
 
     static int strToint()
     {
-        string CommandFromUser;
+        string commandFromUser;
         int command = -1;
 
         while (command == -1)
         {
             Console.Write(": ");
-            CommandFromUser = Console.ReadLine();
+            commandFromUser = Console.ReadLine();
 
-            if (!int.TryParse(CommandFromUser, out command))
+            if (!int.TryParse(commandFromUser, out command))
             {
                 Console.WriteLine("Неправильный формат входных данных. Команда представлена не int.");
                 command = -1;
