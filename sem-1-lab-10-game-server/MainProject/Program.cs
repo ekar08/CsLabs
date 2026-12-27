@@ -22,7 +22,7 @@ public class Player
         }
         
         CheckStructPlayer(playerInfo);
-        Login = playerInfo[0];
+        Login = playerInfo[0].Trim();
 
         if (CheckLogin())
         {
@@ -31,9 +31,9 @@ public class Player
 
         CheckPlayerInfo(playerInfo);
 
-        Level = Convert.ToInt32(playerInfo[1]);
-        Health = Convert.ToInt32(playerInfo[2]);
-        IsOnline = Convert.ToBoolean(playerInfo[3]);
+        Level = Convert.ToInt32(playerInfo[1].Trim());
+        Health = Convert.ToInt32(playerInfo[2].Trim());
+        IsOnline = Convert.ToBoolean(playerInfo[3].Trim());
     }
 
     public bool CheckLogin()
@@ -91,6 +91,7 @@ public class Player
         }
     }
 
+// проверяет данные, чтобы они не нарушали логику работы программы
     private void CheckPlayerInfo(string[] tempPlayerInfo)
     {
         int tempLevel = Convert.ToInt32(tempPlayerInfo[1]);
@@ -134,6 +135,16 @@ public class Player
         Level = Convert.ToInt32(newPlayerInfo[1]);
         Health = Convert.ToInt32(newPlayerInfo[2]);
         IsOnline = Convert.ToBoolean(newPlayerInfo[3]);
+    }
+
+    public void SetOnline()
+    {
+        IsOnline = true;
+    }
+
+    public void SetOffline()
+    {
+        IsOnline  = false;
     }
 }
 
@@ -246,12 +257,6 @@ class Program
     {
         ListPlayers.Add(tempPlayer);
         DictionaryPlayers.Add(tempPlayer.Login, tempPlayer);
-    }
-
-    static void DeleteFromListAndDictionary(Player tempPlayer)
-    {
-        ListPlayers.Remove(tempPlayer);
-        DictionaryPlayers.Remove(tempPlayer.Login);
     }
 
     static void FindPlayer_I()
@@ -380,38 +385,50 @@ class Program
         Console.Write("Начинаем подключение игрока\nВведите логин\n: ");
         string newLogin = Console.ReadLine();
 
-        Console.Write("Введите уровень\n: ");
-        string newLevel = Console.ReadLine();
-
-        Console.Write("Введите здоровье\n: ");
-        string newHealth = Console.ReadLine();
-
-        Console.Write("Введите статус(онлайн true/false)\n: ");
-        string newIsOnline = Console.ReadLine();
-        string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
-
         try
         {
-            CreatePlayer(newAllData);
+            Player newPlayer = FindPlayer(newLogin);
+            newPlayer.SetOnline();
         }
-        catch (Exception e)
+        catch (Exception)
         {
-            Console.WriteLine(e.Message);
+            Console.WriteLine("Начинаем подключение нового игрока.");
+
+            Console.Write("Введите уровень\n: ");
+            string newLevel = Console.ReadLine();
+
+            Console.Write("Введите здоровье\n: ");
+            string newHealth = Console.ReadLine();
+
+            Console.Write("Введите статус(онлайн true/false)\n: ");
+            string newIsOnline = Console.ReadLine();
+
+            string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
+
+            try
+            {
+                CreatePlayer(newAllData);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+            }
         }
+
+        
     }
 
     static void DisconnectPlayer_I()
     {
         Console.Write("Начинаем отключение игрока\nВведите логин\n: ");
-        string oldLogin = Console.ReadLine();
+        string oldLogin = Console.ReadLine().Trim();
 
         try
         {
             Player oldPlayer = FindPlayer(oldLogin);
-            DeleteFromListAndDictionary(oldPlayer);
-            Console.WriteLine("Игрок успешно удален");
+            oldPlayer.SetOffline();
         }
-        catch (KeyNotFoundException e)
+        catch (Exception e)
         {
             Console.WriteLine(e.Message);
         }
