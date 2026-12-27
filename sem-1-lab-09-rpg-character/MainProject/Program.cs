@@ -380,24 +380,22 @@ class Program
         {
             Console.Write($"\n------------\n{AllComands}\n\n: ");
             UserCommand = strToint();
+            
             if (UserCommand>=0 && UserCommand<=7)
             {
                 Console.WriteLine("\n");
-                if (CurrentPlayer != null)
+                if (CurrentPlayer == null)
                 {
-                    try
-                    {
-                        Commands(UserCommand);
-                    }
-                    catch (Exception e)
-                    {
-                        Console.WriteLine(e.Message);
-                    }
-                    
+                    Console.WriteLine("Невозможно выполнить операцию. Персонаж не создан.");  
                 }
-                else if (UserCommand != 0)
+
+                try
                 {
-                    Console.WriteLine("Невозможно выполнить операцию. Персонаж не создан.");
+                    Commands(UserCommand);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e.Message);
                 }
             }
         }
