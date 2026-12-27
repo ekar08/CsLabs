@@ -5,26 +5,45 @@ namespace MainProject;
 
 class Player
 {
-    public string login { get; }
-    public int level { get; private set; }
-    public int health { get; private set; }
-    public bool isOnline { get; private set; }
+    public string Login { get; }
+    public int Level { get; private set; }
+    public int Health { get; private set; }
+    public bool IsOnline { get; private set; }
 
-    public Player(string tempLogin)
+    public Player(string[] playerInfo)
     {
-        login = tempLogin;
+        if (playerInfo == null)
+        {
+            throw new FileErrorFormatException("Не переданы входные данные");
+        }
+        if (playerInfo.Length != 4)
+        {
+            throw new FileErrorFormatException("Неверное количество входных данных.");
+        }
+        
+        CheckStructPlayer(playerInfo);
+        Login = playerInfo[0];
+
+        if (CheckLogin())
+        {
+            throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в системе.");
+        }
+
+
+
     }
 
     public bool CheckLogin()
     {
-        if (Program.DictionaryPlayers.ContainsKey(login))
+        if (Program.DictionaryPlayers.ContainsKey(Login))
         {
-            return false;
+            return true;
         }
-        return true;
+        return false;
     }
 
-    public void CheckStructPlayer(string[] tempPlayerInfo)
+// проверяет данные, чтобы они аварийно не завершали программу
+    private void CheckStructPlayer(string[] tempPlayerInfo)
     {
         List<string> OnePlayerErrors = new List<string>();
 
@@ -69,11 +88,30 @@ class Player
         }
     }
 
+    private void CheckPlayerInfo(string[] tempPlayerInfo)
+    {
+        int tempLevel = Convert.ToInt32(tempPlayerInfo[3]);
+
+        string errors = "";
+        bool wasErr = false;
+
+        if (tempLevel < 0)
+        {
+            errors = errors+"Уровень не может быть отрицательным.\n";
+            wasErr = true;
+        }
+
+        if (wasErr)
+        {
+            throw new InvalidPlayerParameterException(errors);
+        } 
+    }
+
     public void Deserialisation(int tempLevel, int tempHealth, bool tempIsOnline)
     {
-        this.level = tempLevel;
-        this.health = tempHealth;
-        this.isOnline = tempIsOnline;
+        this.Level = tempLevel;
+        this.Health = tempHealth;
+        this.IsOnline = tempIsOnline;
     }
 
 }
@@ -114,7 +152,7 @@ class Program
         string path = "players.csv";
         try
         {
-            CheckFileStruct(path);
+            LoadFile(path);
         }
         catch (Exception e)
         {
@@ -123,18 +161,18 @@ class Program
         UserInterface();
     }
 
-    static void CheckFileStruct(string path)
+    static void LoadFile(string path)
     {
-        string ful_path = $"./{path}";
+        string fulPath = $"./{path}";
 
         //существование файла
-        if (File.Exists(ful_path) == false)
+        if (File.Exists(fulPath) == false)
         {
             throw new FileNotFoundException("Файл не найден.");
         }
 
         //чтение
-        string[] file = File.ReadAllLines(ful_path);
+        string[] file = File.ReadAllLines(fulPath);
 
         if (file.Length == 0)
         {
@@ -146,7 +184,7 @@ class Program
     
     static void CheckStructPlayerFromFile(string[] file)
     {   
-        List<string> AllPlayersErrors = new List<string>();
+        List<string> allPlayersErrors = new List<string>();
 
         for (int i=0; i<file.Length; i++)
         {
@@ -155,7 +193,7 @@ class Program
             {
                 throw new FileErrorFormatException("Неверный формат входных данных. Отсутствуют разделители.");
             }
-            //можно тоже сделать сборщик ошибок, чтобы в итоге было: Отсутствуют разделители в строках ...
+
             string[] onePlayerInfo = oneplayer.Split('|');
 
             try
@@ -167,49 +205,32 @@ class Program
                 string[] OnePlayerErrors = e.Message.Split("\n");
                 OnePlayerErrors[0] = $"Строка {i+1}. "+OnePlayerErrors[0];
                 string errorMessage = string.Join($"\nСтрока {i+1}. ", OnePlayerErrors);
-                AllPlayersErrors.Add(errorMessage);
+                allPlayersErrors.Add(errorMessage);
             }
         }
-        if (AllPlayersErrors.Count != 0)
+        if (allPlayersErrors.Count != 0)
         {
-            string errorMessage = string.Join("\n", AllPlayersErrors);
+            string errorMessage = string.Join("\n", allPlayersErrors);
             throw new InvalidPlayerParameterException(errorMessage);
         }
     }
 
     static void CreatePlayer(string[] tempPlayerInfo)
     {
-        Player tempPlayer = new Player(tempPlayerInfo[0]);
-
-        tempPlayer.CheckStructPlayer(tempPlayerInfo);
-
-        if (tempPlayer.CheckLogin())
-        {
-            int tempLevel = Convert.ToInt32(tempPlayerInfo[1]);
-            int tempHealth = Convert.ToInt32(tempPlayerInfo[2]);
-            bool tempIsOnline = Convert.ToBoolean(tempPlayerInfo[3]);
-
-            tempPlayer.Deserialisation(tempLevel,tempHealth,tempIsOnline);
-            
-            AddToListAndDictionary(tempPlayer);
-        }
-
-        else
-        {
-            throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в системе.");
-        }
+        Player tempPlayer = new Player(tempPlayerInfo);
+        AddToListAndDictionary(tempPlayer);
     }
 
     static void AddToListAndDictionary(Player tempPlayer)
     {
         ListPlayers.Add(tempPlayer);
-        DictionaryPlayers.Add(tempPlayer.login, tempPlayer);
+        DictionaryPlayers.Add(tempPlayer.Login, tempPlayer);
     }
 
     static void DeleteFromListAndDictionary(Player tempPlayer)
     {
         ListPlayers.Remove(tempPlayer);
-        DictionaryPlayers.Remove(tempPlayer.login);
+        DictionaryPlayers.Remove(tempPlayer.Login);
     }
 
     static void FindPlayer_I()
@@ -364,7 +385,7 @@ class Program
     {
         foreach (Player player in ListPlayers)
         {
-            Console.WriteLine(player.login);
+            Console.WriteLine(player.Login);
         }
     }
 
@@ -372,16 +393,16 @@ class Program
     {
         string status = "Offline";
 
-        if (tempPlayer.isOnline)
+        if (tempPlayer.IsOnline)
         {
             status = "Online";
         }
         Console.Write(
             $"""
             Информация об игроке
-            Логин: {tempPlayer.login}
-            Уровень: {tempPlayer.level}
-            Здоровье: {tempPlayer.health}
+            Логин: {tempPlayer.Login}
+            Уровень: {tempPlayer.Level}
+            Здоровье: {tempPlayer.Health}
             Статус: {status}
             """);
     }
@@ -424,15 +445,15 @@ class Program
     static void ChangeParameter(Player tempPlayer)
     {
         
-        string newLogin = tempPlayer.login;
+        string newLogin = tempPlayer.Login;
 
-        Console.Write($"Введите уровень (старый: {tempPlayer.level})\n: ");
+        Console.Write($"Введите уровень (старый: {tempPlayer.Level})\n: ");
         string newLevel = Console.ReadLine();
 
-        Console.Write($"Введите здоровье (старое: {tempPlayer.health})\n: ");
+        Console.Write($"Введите здоровье (старое: {tempPlayer.Health})\n: ");
         string newHealth = Console.ReadLine();
 
-        Console.Write($"Введите статус (старый: {tempPlayer.isOnline})\n: ");
+        Console.Write($"Введите статус (старый: {tempPlayer.IsOnline})\n: ");
         string newIsOnline = Console.ReadLine();
         string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
 
@@ -443,7 +464,7 @@ class Program
 
     static void ResearchSearchSpeed()
     {
-        string testLogin = ListPlayers[ListPlayers.Count-1].login;
+        string testLogin = ListPlayers[ListPlayers.Count-1].Login;
         int iterations = 10000;
 
         Stopwatch stopwatch = new Stopwatch();
@@ -455,7 +476,7 @@ class Program
         {
             foreach (Player player in ListPlayers)
             {
-                if (player.login == testLogin)
+                if (player.Login == testLogin)
                 {
                     break;
                 }
