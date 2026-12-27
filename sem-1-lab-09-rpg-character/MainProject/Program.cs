@@ -479,7 +479,7 @@ class Program
 
     static void TakeDamage_I()
     {
-        Console.Write("Введите количество полученного урона\n: ");
+        Console.WriteLine("Введите количество полученного урона");
         int damage = strToint();
 
         CurrentPlayer.TakeDamage(damage);
@@ -487,7 +487,7 @@ class Program
 
     static void RestoreHealth_I()
     {
-        Console.Write("Введите количество восстанавливаемого здоровья\n: ");
+        Console.WriteLine("Введите количество восстанавливаемого здоровья");
         int cure = strToint();
 
         CurrentPlayer.RestoreHealth(cure);
@@ -495,7 +495,7 @@ class Program
 
     static void GetEXP_I()
     {
-        Console.Write("Введите количество полученного опыта\n: ");
+        Console.WriteLine("Введите количество полученного опыта");
         int exp = strToint();
 
         CurrentPlayer.GetEXP(exp);
@@ -503,7 +503,7 @@ class Program
 
     static void GetGold_I()
     {
-        Console.Write("Введите количество полученного золота\n: ");
+        Console.WriteLine("Введите количество полученного золота");
         int gold = strToint();
 
         CurrentPlayer.GetGold(gold);
@@ -511,7 +511,7 @@ class Program
 
     static void SpendGold_I()
     {
-        Console.Write("Введите количество потраченного золота\n: ");
+        Console.WriteLine("Введите количество потраченного золота");
         int gold = strToint();
 
         CurrentPlayer.SpendGold(gold);
@@ -519,7 +519,7 @@ class Program
 
     static void LevelUp_I()
     {
-        Console.Write("Введите новый уровень\n: ");
+        Console.WriteLine("Введите новый уровень");
         int level = strToint();
 
         CurrentPlayer.LevelUp(level);
