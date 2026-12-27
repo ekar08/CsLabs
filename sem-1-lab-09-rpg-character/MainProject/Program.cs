@@ -375,9 +375,10 @@ class Program
         0 - Выход
         """;
         
-        int UserCommand = -1;
+        int UserCommand;
         do
         {
+            UserCommand = -1;
             Console.Write($"""
             ------------
             {AllComands}
