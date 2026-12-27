@@ -35,4 +35,34 @@ public class Tests
 
     }
 
+    [Test]
+    public void ChangeHealth()
+    {
+        string testData = "Aria|Mage|100|1|5|3|12|5";
+        string[] testPlayerInfo = testData.Split('|');
+        
+        Player testPlayer = new Player(testPlayerInfo);
+
+        testPlayer.TakeDamage(45);
+        Assert.That(testPlayer.GetHealth(), Is.EqualTo(55));
+
+        testPlayer.RestoreHealth(10);
+        Assert.That(testPlayer.GetHealth(), Is.EqualTo(65));
+
+        testPlayer.TakeDamage(10000);
+        Assert.That(testPlayer.GetHealth(), Is.EqualTo(0));
+
+        testPlayer.RestoreHealth(1000);
+        Assert.That(testPlayer.GetHealth(), Is.EqualTo(100));
+
+        Assert.Throws<InvalidParametrException>(() =>
+        {
+            testPlayer.TakeDamage(-123);
+        });
+
+        Assert.Throws<InvalidParametrException>(() =>
+        {
+            testPlayer.RestoreHealth(-123);
+        });
+    }
 }
