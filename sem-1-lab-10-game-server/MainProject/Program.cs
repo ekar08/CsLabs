@@ -143,7 +143,7 @@ public class Player
 public class GameRoom
 {
     public string Name { get; }
-    private List<Player> Room;
+    private List<Player> Room = new List<Player>();
 
     public GameRoom(string newName)
     {
@@ -194,6 +194,11 @@ public class GameRoom
         }
 
         return members.ToString();
+    }
+
+    public int CountMembers()
+    {
+        return Room.Count();
     }
 }
 
@@ -343,11 +348,31 @@ class Program
         return tempPlayer;   
     }
 
+    static int strToint()
+    {
+        string commandFromUser;
+        int command = -1;
+
+        while (command == -1)
+        {
+            Console.Write(": ");
+            commandFromUser = Console.ReadLine();
+
+            if (!int.TryParse(commandFromUser, out command))
+            {
+                Console.WriteLine("Неправильный формат входных данных. Команда представлена не int.");
+                command = -1;
+            }
+        }
+        
+        return command;
+    }
+
     static void UserInterface()
     {
         string allComands = 
         """
-        
+
         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
          1 - Показать всех игроков
          2 - Подключить игрока
@@ -402,26 +427,6 @@ class Program
         while (userCommand!=0);
     }  
 
-    static int strToint()
-    {
-        string commandFromUser;
-        int command = -1;
-
-        while (command == -1)
-        {
-            Console.Write(": ");
-            commandFromUser = Console.ReadLine();
-
-            if (!int.TryParse(commandFromUser, out command))
-            {
-                Console.WriteLine("Неправильный формат входных данных. Команда представлена не int.");
-                command = -1;
-            }
-        }
-        
-        return command;
-    }
-
     static void Commands(int tempCommand)
     {
         switch (tempCommand)
@@ -443,6 +448,9 @@ class Program
                 break;
             case 6:
                 ChangeParameter_I(); 
+                break;
+            case 7:
+                ShowListGameRooms_I();
                 break;
             case 8:
                 CreateGameRoom_I();
@@ -634,9 +642,16 @@ class Program
         return false;
     }
 
-///#######
+//#######
+//#######
 
-///#######
+    static void ShowListGameRooms_I()
+    {
+        foreach (GameRoom room in ListGameRooms)
+        {
+            Console.WriteLine($"{room.Name}: {room.CountMembers()}");
+        }
+    }
 
     static void CreateGameRoom_I()
     {
