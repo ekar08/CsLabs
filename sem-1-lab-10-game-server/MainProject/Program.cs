@@ -146,6 +146,21 @@ public class Player
     }
 }
 
+public class GameRoom
+{
+    private string Name { get; }
+    private List<Player> Room;
+
+    public GameRoom(string newName)
+    {
+        if (newName.Trim() == "")
+        {
+            throw new InvalidPlayerParameterException("Нельзя сделать пустую строку");
+        }
+        Name = newName;
+    }
+}
+
 //проверка файла
 public class FileErrorFormatException : Exception
 {
