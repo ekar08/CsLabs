@@ -432,7 +432,7 @@ class Program
             {
                 userCommand = strToint();
 
-                if (userCommand < 0 || userCommand > 12)
+                if (userCommand < 0 || userCommand > 13)
                 {
                     userCommand = -1;
                     Console.WriteLine("Ввод несуществующей команды.");
