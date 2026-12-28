@@ -140,7 +140,11 @@ public class Player
     }
 
     public void AddInRoom(string nameRoom)
-    {
+    {   
+        if (InRoom == nameRoom)
+        {
+            throw new AlreadyInThisRoomException($"Игрок уже находится в данной комнате.");
+        }
         if (InRoom != "")
         {
             throw new AlreadyInRoomException($"Игрок уже находится в комнате {InRoom}.");
@@ -245,6 +249,13 @@ public class SomethingNotFoundException : Exception
 public class AlreadyInRoomException : Exception
 {
     public AlreadyInRoomException(string message) : base(message)
+    {
+    }
+}
+
+public class AlreadyInThisRoomException : Exception
+{
+    public AlreadyInThisRoomException(string message) : base(message)
     {
     }
 }
