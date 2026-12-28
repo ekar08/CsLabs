@@ -345,22 +345,33 @@ class Program
 
     static void UserInterface()
     {
-        string AllComands = 
+        string allComands = 
         """
-        1 - Подключить игрока
-        2 - Отключить игрока
-        3 - Показать всех игроков
-        4 - Найти игрока
-        5 - Изменить характеристики
-        6 - Показать информацию
-        7 - Сравнить производительность разных структур
-        0 - Выход
+        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+         1 - Подключить игрока
+         2 - Отключить игрока
+         3 - Показать всех игроков
+         4 - Найти игрока
+         5 - Изменить характеристики
+         6 - Показать информацию об игроке
+        ──────
+         7 - Создать игровую комнату
+         8 - Удалить игровую комнату
+         9 - Добавить игрока в комнату 
+             (одновременно игрок только в одной комнате)
+        10 - Удалить игрока из комнаты
+        ──────
+        11 - Сравнить производительность разных структур
+        ──────
+         0 - Выход
+        
+        
         """;
         
         int userCommand;
         do
         { 
-            Console.Write($"\n------------\n{AllComands}\n\n");
+            Console.Write(allComands);
 
             userCommand = -1;
 
@@ -368,7 +379,7 @@ class Program
             {
                 userCommand = strToint();
 
-                if (userCommand < 0 || userCommand > 7)
+                if (userCommand < 0 || userCommand > 11)
                 {
                     userCommand = -1;
                     Console.WriteLine("Ввод несуществующей команды.");
@@ -432,6 +443,9 @@ class Program
                 ShowPlayerInfo_I();
                 break;
             case 7:
+                CreateGameRoom_I();
+                break;
+            case 11:
                 ResearchSearchSpeed();
                 break;
         }
@@ -617,9 +631,9 @@ class Program
         return false;
     }
 
-///
-///
-///
+///#######
+
+///#######
 
     static void CreateGameRoom_I()
     {
