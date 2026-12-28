@@ -27,7 +27,7 @@ public class Player
 
         if (Program.CheckLoginPlayer(Login))
         {
-            throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в системе.");
+            throw new AlreadyExistSomethingException("Игрок с таким логином уже есть в системе.");
         }
 
         CheckPlayerInfo(playerInfo);
@@ -158,7 +158,7 @@ public class GameRoom
     {
         if (CheckLoginInRoom(newPlayer))
         {
-            throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в комнате.");
+            throw new AlreadyExistSomethingException("Игрок с таким логином уже есть в комнате.");
         }
         Room.Add(newPlayer);
     }
@@ -167,7 +167,7 @@ public class GameRoom
     {
         if (!CheckLoginInRoom(oldPlayer))
         {
-            throw new AlreadyExistPlayerException("Игрока с таким логином нет в комнате.");
+            throw new AlreadyExistSomethingException("Игрока с таким логином нет в комнате.");
         }
         Room.Remove(oldPlayer);
     }
@@ -211,9 +211,9 @@ public class FileErrorFormatException : Exception
 }
 
 //проверка наличия параметра
-public class AlreadyExistPlayerException : Exception
+public class AlreadyExistSomethingException : Exception
 {
-    public AlreadyExistPlayerException(string message) : base(message)
+    public AlreadyExistSomethingException(string message) : base(message)
     {
     }
 }
@@ -226,10 +226,9 @@ public class InvalidPlayerParameterException : Exception
     }
 }
 
-
-public class AlreadyExistGameRoomException : Exception
+public class SomethingNotFoundException : Exception
 {
-    public AlreadyExistGameRoomException(string message) : base(message)
+    public SomethingNotFoundException(string message) : base(message)
     {
     }
 }
@@ -342,7 +341,7 @@ class Program
     {
         if (!DictionaryPlayers.ContainsKey(tempLogin))
         {
-            throw new KeyNotFoundException("Нет игрока с таким логином");
+            throw new KeyNotFoundException("Игрок не найден.");
         }
         Player tempPlayer = DictionaryPlayers[tempLogin];
         return tempPlayer;   
@@ -454,6 +453,9 @@ class Program
                 break;
             case 8:
                 CreateGameRoom_I();
+                break;
+            case 10:
+                AddPlayer_I();
                 break;
             case 11:
                 ResearchSearchSpeed();
@@ -653,6 +655,7 @@ class Program
         }
     }
 
+//смешала интерфейс и бизнес логики
     static void CreateGameRoom_I()
     {
         Console.Write("Введите имя Игровой Комнаты\n: ");
@@ -660,11 +663,29 @@ class Program
 
         if (CheckGameRoomName(nameGameRoom))
         {
-            throw new AlreadyExistGameRoomException("Игровая комната с таким именем уже есть в системе.");
+            throw new AlreadyExistSomethingException("Игровая комната с таким именем уже есть в системе.");
         }
 
         GameRoom gameRoom = new GameRoom(nameGameRoom);
         ListGameRooms.Add(gameRoom);
+    }
+
+    static void AddPlayer_I()
+    {
+        Console.Write("Введите имя Игровой Комнаты\n: ");
+        string nameGameRoom = Console.ReadLine();
+
+        Console.Write("Введите имя Игрока\n: ");
+        string namePlayer = Console.ReadLine();
+
+        AddPlayer(nameGameRoom, namePlayer);
+    }
+
+    static void AddPlayer(string nameGameRoom, string namePlayer)
+    {
+        GameRoom gameRoom = FindGameRoom(nameGameRoom);
+        Player player = FindPlayer(namePlayer);
+        gameRoom.AddPlayer(player);
     }
 
     static GameRoom FindGameRoom(string name)
@@ -676,7 +697,7 @@ class Program
                 return gameRoom;
             }
         }
-        return null;
+        throw new SomethingNotFoundException("Игровая комната не найдена.");
     }
 
     public static bool CheckGameRoomName(string name)
