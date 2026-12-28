@@ -215,6 +215,7 @@ public class GameRoom
         {
             throw new AlreadyExistSomethingException("Игрока с таким логином нет в комнате.");
         }
+        oldPlayer.RemoveFromRoom(Name);
         Members.Remove(oldPlayer);
     }
 
@@ -725,7 +726,7 @@ class Program
             if (succeed == "y")
             {
                 currentGameRoom.RemovePlayer(player);
-                //player.AddInRoom(nameGameRoom);
+                player.AddInRoom(nameGameRoom);
                 gameRoom.AddPlayer(player);
             }
         }
