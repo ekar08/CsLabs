@@ -347,6 +347,7 @@ class Program
     {
         string allComands = 
         """
+        
         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
          1 - Показать всех игроков
          2 - Подключить игрока
@@ -527,8 +528,9 @@ class Program
         {
             status = "Online";
         }
-        Console.Write(
+        Console.WriteLine(
             $"""
+
             Информация об игроке
             Логин: {tempPlayer.Login}
             Уровень: {tempPlayer.Level}
