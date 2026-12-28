@@ -37,7 +37,26 @@ public class Player
         InRoom = "";
     }
 
+    public string ShowInfo()
+    {
+        string status = "Offline";
 
+        if (IsOnline)
+        {
+            status = "Online";
+        }
+        
+        return (
+            $"""
+
+            Информация об игроке
+            Логин:    {Login}
+            Уровень:  {Level}
+            Здоровье: {Health}
+            Статус:   {status}
+            Комната:  {InRoom}
+            """);
+    }
 
 // проверяет данные, чтобы они аварийно не завершали программу
     private void CheckStructPlayer(string[] tempPlayerInfo)
@@ -543,21 +562,7 @@ class Program
         string infoLogin = Input("Введите логин");
         Player player = FindPlayer(infoLogin);
 
-        string status = "Offline";
-
-        if (player.IsOnline)
-        {
-            status = "Online";
-        }
-        Console.WriteLine(
-            $"""
-
-            Информация об игроке
-            Логин: {player.Login}
-            Уровень: {player.Level}
-            Здоровье: {player.Health}
-            Статус: {status}
-            """);
+        Console.WriteLine(player.ShowInfo());
     }
 
     static void ChangeParameter()
@@ -688,6 +693,7 @@ class Program
             if (succeed == "y")
             {
                 currentGameRoom.RemovePlayer(player);
+                //player.AddInRoom(nameGameRoom);
                 gameRoom.AddPlayer(player);
             }
         }
