@@ -254,6 +254,7 @@ public class GameRoom
         {
             player.RemoveFromRoom(Name);
         }
+        Members = new List<Player>();
     }
 }
 
@@ -658,9 +659,11 @@ class Program
         return false;
     }
 
-//#######
+
 
 //#######
+
+
 
     static void ShowListGameRooms_I()
     {
