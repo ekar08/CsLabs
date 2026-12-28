@@ -160,6 +160,10 @@ public class Player
 
     public void AddInRoom(string nameRoom)
     {   
+        if (nameRoom.Trim() == "")
+        {
+            throw new InvalidPlayerParameterException("Нельзя переместить игрока в несуществующую комнату (имя - пустая строка)");
+        }
         if (InRoom == nameRoom)
         {
             throw new AlreadyInThisRoomException($"Игрок уже находится в данной комнате.");
@@ -170,12 +174,22 @@ public class Player
         }
         InRoom = nameRoom;
     }
+
+    public void RemoveFromRoom(string nameRoom)
+    {   
+        if (InRoom != nameRoom)
+        {
+            throw new NotInThisRoomException($"Игрок не находится в данной комнате.");
+        }
+        
+        InRoom = "";
+    } 
 }
 
 public class GameRoom
 {
     public string Name { get; }
-    private List<Player> Room = new List<Player>();
+    private List<Player> Members = new List<Player>();
 
     public GameRoom(string newName)
     {
@@ -192,7 +206,7 @@ public class GameRoom
         {
             throw new AlreadyExistSomethingException("Игрок с таким логином уже есть в комнате.");
         }
-        Room.Add(newPlayer);
+        Members.Add(newPlayer);
     }
 
     public void RemovePlayer(Player oldPlayer)
@@ -201,12 +215,12 @@ public class GameRoom
         {
             throw new AlreadyExistSomethingException("Игрока с таким логином нет в комнате.");
         }
-        Room.Remove(oldPlayer);
+        Members.Remove(oldPlayer);
     }
 
     public bool CheckLoginInRoom(Player findPlayer)
     {
-        foreach (Player mebmerPlayer in Room)
+        foreach (Player mebmerPlayer in Members)
         {
             if (findPlayer.Login == mebmerPlayer.Login)
             {
@@ -220,7 +234,7 @@ public class GameRoom
     {
         StringBuilder members = new StringBuilder();
 
-        foreach (Player player in Room)
+        foreach (Player player in Members)
         {
             members.Append(player.Login+Environment.NewLine);
         }
@@ -230,7 +244,15 @@ public class GameRoom
 
     public int CountMembers()
     {
-        return Room.Count();
+        return Members.Count();
+    }
+
+    public void RemoveAllPlayers()
+    {
+        foreach (Player player in Members)
+        {
+            player.RemoveFromRoom(Name);
+        }
     }
 }
 
@@ -275,6 +297,13 @@ public class AlreadyInRoomException : Exception
 public class AlreadyInThisRoomException : Exception
 {
     public AlreadyInThisRoomException(string message) : base(message)
+    {
+    }
+}
+
+public class NotInThisRoomException : Exception
+{
+    public NotInThisRoomException(string message) : base(message)
     {
     }
 }
@@ -663,6 +692,9 @@ class Program
         }
 
         GameRoom gameRoom = FindGameRoom(nameGameRoom);
+
+        gameRoom.RemoveAllPlayers();
+
         ListGameRooms.Remove(gameRoom);
     }
 
