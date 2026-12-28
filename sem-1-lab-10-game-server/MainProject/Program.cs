@@ -221,9 +221,9 @@ public class GameRoom
 
     public bool CheckLoginInRoom(Player findPlayer)
     {
-        foreach (Player mebmerPlayer in Members)
+        foreach (Player memberPlayer in Members)
         {
-            if (findPlayer.Login == mebmerPlayer.Login)
+            if (findPlayer.Login == memberPlayer.Login)
             {
                 return true;
             }
@@ -334,16 +334,16 @@ class Program
 
     static void LoadFile(string path)
     {
-        string fulPath = $"./{path}";
+        string fullPath = $"./{path}";
 
         //существование файла
-        if (!File.Exists(fulPath))
+        if (!File.Exists(fullPath))
         {
             throw new FileNotFoundException("Файл не найден.");
         }
 
         //чтение
-        string[] file = File.ReadAllLines(fulPath);
+        string[] file = File.ReadAllLines(fullPath);
 
         if (file.Length == 0)
         {
@@ -373,9 +373,9 @@ class Program
             }
             catch (InvalidPlayerParameterException e)
             {
-                string[] OnePlayerErrors = e.Message.Split("\n");
-                OnePlayerErrors[0] = $"Строка {i+1}. "+OnePlayerErrors[0];
-                string errorMessage = string.Join($"\nСтрока {i+1}. ", OnePlayerErrors);
+                string[] onePlayerErrors = e.Message.Split("\n");
+                onePlayerErrors[0] = $"Строка {i+1}. "+onePlayerErrors[0];
+                string errorMessage = string.Join($"\nСтрока {i+1}. ", onePlayerErrors);
                 allPlayersErrors.Add(errorMessage);
             }
         }
@@ -652,17 +652,12 @@ class Program
 
     public static bool CheckLoginPlayer(string login)
     {
-        if (DictionaryPlayers.ContainsKey(login))
-        {
-            return true;
-        }
-        return false;
+        return DictionaryPlayers.ContainsKey(login);
     }
 
 
 
 //#######
-
 
 
     static void ShowListGameRooms_I()
