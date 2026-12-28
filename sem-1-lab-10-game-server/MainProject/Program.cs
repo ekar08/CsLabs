@@ -323,18 +323,10 @@ class Program
 
     static void FindPlayer_I()
     {
-        Console.Write("Логин игрока, которого вы хотите найти\n: ");
-        string findLogin = Console.ReadLine();
+        string findLogin = Input("Логин игрока, которого вы хотите найти");
 
-        try
-        {
-            FindPlayer(findLogin);
-            Console.WriteLine("Игрок с таким логином есть на сервере");
-        }
-        catch (KeyNotFoundException e)
-        {
-            Console.Write(e.Message);
-        }
+        FindPlayer(findLogin);
+        Console.WriteLine("Игрок с таким логином есть на сервере");
     }
     
     static Player FindPlayer(string tempLogin)
@@ -434,10 +426,10 @@ class Program
                 ShowListPlayers();
                 break;
             case 2:
-                ConnectNewPlayer_I();
+                ConnectNewPlayer();
                 break;
             case 3:
-                DisconnectPlayer_I();
+                DisconnectPlayer();
                 break;
             case 4:
                 FindPlayer_I();
@@ -463,10 +455,9 @@ class Program
         }
     }
 
-    static void ConnectNewPlayer_I()
+    static void ConnectNewPlayer()
     {
-        Console.Write("Начинаем подключение игрока\nВведите логин\n: ");
-        string newLogin = Console.ReadLine();
+        string newLogin = Input("Начинаем подключение игрока\nВведите логин");
 
         try
         {
@@ -475,51 +466,24 @@ class Program
         }
         catch (KeyNotFoundException)
         {
-            Console.WriteLine("Начинаем подключение нового игрока.");
+            string newLevel = Input("Начинаем подключение нового игрока.\nВведите уровень");
 
-            Console.Write("Введите уровень\n: ");
-            string newLevel = Console.ReadLine();
+            string newHealth = Input("Введите здоровье");
 
-            Console.Write("Введите здоровье\n: ");
-            string newHealth = Console.ReadLine();
-
-            Console.Write("Введите статус(онлайн true/false)\n: ");
-            string newIsOnline = Console.ReadLine();
+            string newIsOnline = Input("Введите статус(онлайн true/false)");
 
             string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
 
-            try
-            {
-                CreatePlayer(newAllData);
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-            }
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e.Message);
-        }
-
-        
+            CreatePlayer(newAllData);
+        }      
     }
 
-    static void DisconnectPlayer_I()
+    static void DisconnectPlayer()
     {
-        Console.Write("Начинаем отключение игрока\nВведите логин\n: ");
-        string oldLogin = Console.ReadLine().Trim();
+        string oldLogin = Input("Начинаем отключение игрока\nВведите логин");
 
-        try
-        {
-            Player oldPlayer = FindPlayer(oldLogin);
-            oldPlayer.SetOffline();
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        
+        Player oldPlayer = FindPlayer(oldLogin);
+        oldPlayer.SetOffline();  
     }
     
     static void ShowListPlayers()
@@ -530,11 +494,14 @@ class Program
         }
     }
 
-    static void ShowPlayerInfo(Player tempPlayer)
+    static void ShowPlayerInfo_I()
     {
+        string infoLogin = Input("Введите логин");
+        Player player = FindPlayer(infoLogin);
+
         string status = "Offline";
 
-        if (tempPlayer.IsOnline)
+        if (player.IsOnline)
         {
             status = "Online";
         }
@@ -542,58 +509,27 @@ class Program
             $"""
 
             Информация об игроке
-            Логин: {tempPlayer.Login}
-            Уровень: {tempPlayer.Level}
-            Здоровье: {tempPlayer.Health}
+            Логин: {player.Login}
+            Уровень: {player.Level}
+            Здоровье: {player.Health}
             Статус: {status}
             """);
     }
 
-    static void ShowPlayerInfo_I()
-    {
-        Console.Write("Введите логин\n: ");
-        string infoLogin = Console.ReadLine();
-
-        Player infoPlayer;
-        try
-        {
-            infoPlayer = FindPlayer(infoLogin);
-            ShowPlayerInfo(infoPlayer);
-        }
-        catch (KeyNotFoundException e)
-        {
-            Console.WriteLine(e.Message);
-        }
-    }
-
     static void ChangeParameter_I()
     {
-        Console.Write("Введите логин\n: ");
-        string newLogin = Console.ReadLine();
+        string newLogin = Input("Введите логин");
 
-        Player changePlayer;
+        Player changePlayer = FindPlayer(newLogin);
 
-        try
-        {
-            changePlayer = FindPlayer(newLogin);
+        string newLevel = Input($"Введите уровень (старый: {changePlayer.Level})");
+        string newHealth = Input($"Введите здоровье (старое: {changePlayer.Health})");
+        string newIsOnline = Input($"Введите статус (старый: {changePlayer.IsOnline})");
 
-            Console.Write($"Введите уровень (старый: {changePlayer.Level})\n: ");
-            string newLevel = Console.ReadLine();
+        string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
 
-            Console.Write($"Введите здоровье (старое: {changePlayer.Health})\n: ");
-            string newHealth = Console.ReadLine();
+        changePlayer.ChangeParameter(newAllData);
 
-            Console.Write($"Введите статус (старый: {changePlayer.IsOnline})\n: ");
-            string newIsOnline = Console.ReadLine();
-
-            string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
-
-            changePlayer.ChangeParameter(newAllData);
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e.Message);
-        }
     }
 
     static void ResearchSearchSpeed()
@@ -658,8 +594,7 @@ class Program
 //смешала интерфейс и бизнес логики
     static void CreateGameRoom_I()
     {
-        Console.Write("Введите имя Игровой Комнаты\n: ");
-        string nameGameRoom = Console.ReadLine();
+        string nameGameRoom = Input("Введите имя Игровой Комнаты");
 
         if (CheckGameRoomName(nameGameRoom))
         {
@@ -672,13 +607,17 @@ class Program
 
     static void AddPlayer_I()
     {
-        Console.Write("Введите имя Игровой Комнаты\n: ");
-        string nameGameRoom = Console.ReadLine();
-
-        Console.Write("Введите имя Игрока\n: ");
-        string namePlayer = Console.ReadLine();
+        string nameGameRoom = Input("Введите имя Игровой Комнаты");
+        string namePlayer = Input("Введите имя Игрока");
 
         AddPlayer(nameGameRoom, namePlayer);
+    }
+
+    static string Input(string phrase)
+    {
+        Console.Write(phrase+"\n: ");
+        string input = Console.ReadLine();
+        return input.Trim();
     }
 
     static void AddPlayer(string nameGameRoom, string namePlayer)
