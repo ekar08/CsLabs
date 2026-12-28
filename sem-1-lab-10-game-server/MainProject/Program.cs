@@ -348,24 +348,25 @@ class Program
         string allComands = 
         """
         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-         1 - Подключить игрока
-         2 - Отключить игрока
-         3 - Показать всех игроков
+         1 - Показать всех игроков
+         2 - Подключить игрока
+         3 - Отключить игрока
          4 - Найти игрока
-         5 - Изменить характеристики
-         6 - Показать информацию об игроке
+         5 - Показать информацию об игроке
+         6 - Изменить характеристики
         ──────
-         7 - Создать игровую комнату
-         8 - Удалить игровую комнату
-         9 - Добавить игрока в комнату 
+         7 - Показать все игровые комнаты
+         8 - Создать игровую комнату
+         9 - Удалить игровую комнату
+        10 - Добавить игрока в комнату 
              (одновременно игрок только в одной комнате)
-        10 - Удалить игрока из комнаты
+        11 - Удалить игрока из комнаты
         ──────
-        11 - Сравнить производительность разных структур
+        12 - Сравнить производительность разных структур
         ──────
          0 - Выход
         
-        
+
         """;
         
         int userCommand;
@@ -379,7 +380,7 @@ class Program
             {
                 userCommand = strToint();
 
-                if (userCommand < 0 || userCommand > 11)
+                if (userCommand < 0 || userCommand > 12)
                 {
                     userCommand = -1;
                     Console.WriteLine("Ввод несуществующей команды.");
@@ -425,24 +426,24 @@ class Program
         switch (tempCommand)
         {
             case 1:
-                ConnectNewPlayer_I();
+                ShowListPlayers();
                 break;
             case 2:
-                DisconnectPlayer_I();
+                ConnectNewPlayer_I();
                 break;
             case 3:
-                ShowListPlayers();
+                DisconnectPlayer_I();
                 break;
             case 4:
                 FindPlayer_I();
                 break;
             case 5:
-                ChangeParameter_I();
-                break;
-            case 6:
                 ShowPlayerInfo_I();
                 break;
-            case 7:
+            case 6:
+                ChangeParameter_I(); 
+                break;
+            case 8:
                 CreateGameRoom_I();
                 break;
             case 11:
