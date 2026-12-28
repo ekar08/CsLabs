@@ -423,7 +423,7 @@ class Program
         switch (tempCommand)
         {
             case 1:
-                ShowListPlayers();
+                ShowListPlayers_I();
                 break;
             case 2:
                 ConnectNewPlayer();
@@ -438,7 +438,7 @@ class Program
                 ShowPlayerInfo_I();
                 break;
             case 6:
-                ChangeParameter_I(); 
+                ChangeParameter(); 
                 break;
             case 7:
                 ShowListGameRooms_I();
@@ -447,9 +447,9 @@ class Program
                 CreateGameRoom_I();
                 break;
             case 10:
-                AddPlayer_I();
+                AddPlayer();
                 break;
-            case 11:
+            case 12:
                 ResearchSearchSpeed();
                 break;
         }
@@ -486,7 +486,7 @@ class Program
         oldPlayer.SetOffline();  
     }
     
-    static void ShowListPlayers()
+    static void ShowListPlayers_I()
     {
         foreach (Player player in ListPlayers)
         {
@@ -516,7 +516,7 @@ class Program
             """);
     }
 
-    static void ChangeParameter_I()
+    static void ChangeParameter()
     {
         string newLogin = Input("Введите логин");
 
@@ -529,7 +529,6 @@ class Program
         string[] newAllData = {newLogin,newLevel,newHealth,newIsOnline};
 
         changePlayer.ChangeParameter(newAllData);
-
     }
 
     static void ResearchSearchSpeed()
@@ -581,6 +580,7 @@ class Program
     }
 
 //#######
+
 //#######
 
     static void ShowListGameRooms_I()
@@ -605,12 +605,19 @@ class Program
         ListGameRooms.Add(gameRoom);
     }
 
-    static void AddPlayer_I()
+    static void AddPlayer()
     {
+        if (ListGameRooms.Count == 0)
+        {
+            throw new SomethingNotFoundException("Не создано ни одной игровой комнаты.");
+        }
+
         string nameGameRoom = Input("Введите имя Игровой Комнаты");
         string namePlayer = Input("Введите имя Игрока");
 
-        AddPlayer(nameGameRoom, namePlayer);
+        GameRoom gameRoom = FindGameRoom(nameGameRoom);
+        Player player = FindPlayer(namePlayer);
+        gameRoom.AddPlayer(player);
     }
 
     static string Input(string phrase)
@@ -618,13 +625,6 @@ class Program
         Console.Write(phrase+"\n: ");
         string input = Console.ReadLine();
         return input.Trim();
-    }
-
-    static void AddPlayer(string nameGameRoom, string namePlayer)
-    {
-        GameRoom gameRoom = FindGameRoom(nameGameRoom);
-        Player player = FindPlayer(namePlayer);
-        gameRoom.AddPlayer(player);
     }
 
     static GameRoom FindGameRoom(string name)
