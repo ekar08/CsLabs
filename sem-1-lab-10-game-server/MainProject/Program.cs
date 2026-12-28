@@ -460,7 +460,10 @@ class Program
                 ShowListGameRooms_I();
                 break;
             case 8:
-                CreateGameRoom_I();
+                CreateGameRoom();
+                break;
+            case 9:
+                DeleteGameRoom();
                 break;
             case 10:
                 AddPlayer();
@@ -611,7 +614,7 @@ class Program
     }
 
 //смешала интерфейс и бизнес логики
-    static void CreateGameRoom_I()
+    static void CreateGameRoom()
     {
         string nameGameRoom = Input("Введите имя Игровой Комнаты");
 
@@ -622,6 +625,19 @@ class Program
 
         GameRoom gameRoom = new GameRoom(nameGameRoom);
         ListGameRooms.Add(gameRoom);
+    }
+
+    static void DeleteGameRoom()
+    {
+        string nameGameRoom = Input("Введите имя Игровой Комнаты");
+
+        if (!CheckGameRoomName(nameGameRoom))
+        {
+            throw new SomethingNotFoundException("Игровая комната не найдена.");
+        }
+
+        GameRoom gameRoom = FindGameRoom(nameGameRoom);
+        ListGameRooms.Remove(gameRoom);
     }
 
     static void AddPlayer()
