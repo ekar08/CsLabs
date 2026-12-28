@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using Microsoft.VisualBasic;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 namespace MainProject;
 
@@ -10,6 +8,7 @@ public class Player
     public int Level { get; private set; }
     public int Health { get; private set; }
     public bool IsOnline { get; private set; }
+    public string InRoom { get; private set; }
 
     public Player(string[] playerInfo)
     {
@@ -35,6 +34,7 @@ public class Player
         Level = Convert.ToInt32(playerInfo[1].Trim());
         Health = Convert.ToInt32(playerInfo[2].Trim());
         IsOnline = Convert.ToBoolean(playerInfo[3].Trim());
+        InRoom = "";
     }
 
 
@@ -138,6 +138,15 @@ public class Player
     {
         IsOnline  = false;
     }
+
+    public void AddInRoom(string nameRoom)
+    {
+        if (InRoom != "")
+        {
+            throw new AlreadyInRoomException($"Игрок уже находится в комнате {InRoom}.");
+        }
+        InRoom = nameRoom;
+    }
 }
 
 public class GameRoom
@@ -229,6 +238,13 @@ public class InvalidPlayerParameterException : Exception
 public class SomethingNotFoundException : Exception
 {
     public SomethingNotFoundException(string message) : base(message)
+    {
+    }
+}
+
+public class AlreadyInRoomException : Exception
+{
+    public AlreadyInRoomException(string message) : base(message)
     {
     }
 }
@@ -449,6 +465,9 @@ class Program
             case 10:
                 AddPlayer();
                 break;
+            case 11:
+                RemovePlayer();
+                break;
             case 12:
                 ResearchSearchSpeed();
                 break;
@@ -618,6 +637,21 @@ class Program
         GameRoom gameRoom = FindGameRoom(nameGameRoom);
         Player player = FindPlayer(namePlayer);
         gameRoom.AddPlayer(player);
+    }
+
+    static void RemovePlayer()
+    {
+        if (ListGameRooms.Count == 0)
+        {
+            throw new SomethingNotFoundException("Не создано ни одной игровой комнаты.");
+        }
+
+        string nameGameRoom = Input("Введите имя Игровой Комнаты");
+        string namePlayer = Input("Введите имя Игрока");
+
+        GameRoom gameRoom = FindGameRoom(nameGameRoom);
+        Player player = FindPlayer(namePlayer);
+        gameRoom.RemovePlayer(player);
     }
 
     static string Input(string phrase)
