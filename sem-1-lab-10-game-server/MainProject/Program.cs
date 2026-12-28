@@ -636,7 +636,24 @@ class Program
 
         GameRoom gameRoom = FindGameRoom(nameGameRoom);
         Player player = FindPlayer(namePlayer);
-        gameRoom.AddPlayer(player);
+
+        try
+        {
+            player.AddInRoom(nameGameRoom);
+            gameRoom.AddPlayer(player);
+        }
+        catch (AlreadyInRoomException e)
+        {
+            string succeed = Input(e.Message + Environment.NewLine + "Вы желаете переместить игрока (y/n)");
+
+            GameRoom currentGameRoom = FindGameRoom(player.InRoom);
+
+            if (succeed == "y")
+            {
+                currentGameRoom.RemovePlayer(player);
+                gameRoom.AddPlayer(player);
+            }
+        }
     }
 
     static void RemovePlayer()
