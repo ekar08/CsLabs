@@ -310,7 +310,7 @@ public class NotInThisRoomException : Exception
     }
 }
 
-class Program
+public class Program
 {
     public static List<Player> ListPlayers = new List<Player>();
 
