@@ -25,7 +25,7 @@ public class Player
         CheckStructPlayer(playerInfo);
         Login = playerInfo[0].Trim();
 
-        if (Program.CheckLogin(Login))
+        if (Program.CheckLoginPlayer(Login))
         {
             throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в системе.");
         }
@@ -221,6 +221,13 @@ public class InvalidPlayerParameterException : Exception
     }
 }
 
+
+public class AlreadyExistGameRoomException : Exception
+{
+    public AlreadyExistGameRoomException(string message) : base(message)
+    {
+    }
+}
 
 class Program
 {
@@ -601,7 +608,7 @@ class Program
         Console.WriteLine($"Поиск через Dictionary: {stopwatch.Elapsed.TotalMilliseconds} мс");
     }
 
-    public static bool CheckLogin(string login)
+    public static bool CheckLoginPlayer(string login)
     {
         if (DictionaryPlayers.ContainsKey(login))
         {
@@ -610,12 +617,22 @@ class Program
         return false;
     }
 
+///
+///
+///
+
     static void CreateGameRoom_I()
     {
         Console.Write("Введите имя Игровой Комнаты\n: ");
         string nameGameRoom = Console.ReadLine();
 
+        if (CheckGameRoomName(nameGameRoom))
+        {
+            throw new AlreadyExistGameRoomException("Игровая комната с таким именем уже есть в системе.");
+        }
 
+        GameRoom gameRoom = new GameRoom(nameGameRoom);
+        ListGameRooms.Add(gameRoom);
     }
 
     static GameRoom FindGameRoom(string name)
@@ -628,5 +645,17 @@ class Program
             }
         }
         return null;
+    }
+
+    public static bool CheckGameRoomName(string name)
+    {
+        foreach (GameRoom gameRoom in ListGameRooms)
+        {
+            if (name.Trim() == gameRoom.Name)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }
