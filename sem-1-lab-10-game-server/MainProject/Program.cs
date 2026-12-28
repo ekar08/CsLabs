@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Microsoft.VisualBasic;
 using System.Diagnostics;
+using System.Text;
 namespace MainProject;
 
 public class Player
@@ -24,7 +25,7 @@ public class Player
         CheckStructPlayer(playerInfo);
         Login = playerInfo[0].Trim();
 
-        if (CheckLogin())
+        if (Program.CheckLogin(Login))
         {
             throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в системе.");
         }
@@ -36,14 +37,7 @@ public class Player
         IsOnline = Convert.ToBoolean(playerInfo[3].Trim());
     }
 
-    public bool CheckLogin()
-    {
-        if (Program.DictionaryPlayers.ContainsKey(Login))
-        {
-            return true;
-        }
-        return false;
-    }
+
 
 // проверяет данные, чтобы они аварийно не завершали программу
     private void CheckStructPlayer(string[] tempPlayerInfo)
@@ -148,16 +142,58 @@ public class Player
 
 public class GameRoom
 {
-    private string Name { get; }
+    public string Name { get; }
     private List<Player> Room;
 
     public GameRoom(string newName)
     {
         if (newName.Trim() == "")
         {
-            throw new InvalidPlayerParameterException("Нельзя сделать пустую строку");
+            throw new InvalidPlayerParameterException("Нельзя сделать пустую строку именем Игровой комнаты");
         }
-        Name = newName;
+        Name = newName.Trim();
+    }
+
+    public void AddPlayer(Player newPlayer)
+    {
+        if (CheckLoginInRoom(newPlayer))
+        {
+            throw new AlreadyExistPlayerException("Игрок с таким логином уже есть в комнате.");
+        }
+        Room.Add(newPlayer);
+    }
+
+    public void RemovePlayer(Player oldPlayer)
+    {
+        if (!CheckLoginInRoom(oldPlayer))
+        {
+            throw new AlreadyExistPlayerException("Игрока с таким логином нет в комнате.");
+        }
+        Room.Remove(oldPlayer);
+    }
+
+    public bool CheckLoginInRoom(Player findPlayer)
+    {
+        foreach (Player mebmerPlayer in Room)
+        {
+            if (findPlayer.Login == mebmerPlayer.Login)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public string ShowMembers()
+    {
+        StringBuilder members = new StringBuilder();
+
+        foreach (Player player in Room)
+        {
+            members.Append(player.Login+Environment.NewLine);
+        }
+
+        return members.ToString();
     }
 }
 
@@ -191,6 +227,8 @@ class Program
     public static List<Player> ListPlayers = new List<Player>();
 
     public static Dictionary<string, Player> DictionaryPlayers = new Dictionary<string, Player>();
+
+    public static List<GameRoom> ListGameRooms = new List<GameRoom>();
 
     static void Main()
     {
@@ -561,5 +599,34 @@ class Program
 
         stopwatch.Stop();
         Console.WriteLine($"Поиск через Dictionary: {stopwatch.Elapsed.TotalMilliseconds} мс");
+    }
+
+    public static bool CheckLogin(string login)
+    {
+        if (DictionaryPlayers.ContainsKey(login))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    static void CreateGameRoom_I()
+    {
+        Console.Write("Введите имя Игровой Комнаты\n: ");
+        string nameGameRoom = Console.ReadLine();
+
+
+    }
+
+    static GameRoom FindGameRoom(string name)
+    {
+        foreach (GameRoom gameRoom in ListGameRooms)
+        {
+            if (name.Trim() == gameRoom.Name)
+            {
+                return gameRoom;
+            }
+        }
+        return null;
     }
 }
