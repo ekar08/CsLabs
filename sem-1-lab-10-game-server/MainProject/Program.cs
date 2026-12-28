@@ -355,6 +355,13 @@ class Program
         return tempPlayer;   
     }
 
+    static string Input(string phrase)
+    {
+        Console.Write(phrase+"\n: ");
+        string input = Console.ReadLine();
+        return input.Trim();
+    }
+
     static int strToint()
     {
         string commandFromUser;
@@ -391,11 +398,12 @@ class Program
          7 - Показать все игровые комнаты
          8 - Создать игровую комнату
          9 - Удалить игровую комнату
-        10 - Добавить игрока в комнату 
+        10 - Показать членов игровой комнаты
+        11 - Добавить игрока в комнату 
              (одновременно игрок только в одной комнате)
-        11 - Удалить игрока из комнаты
+        12 - Удалить игрока из комнаты
         ──────
-        12 - Сравнить производительность разных структур
+        13 - Сравнить производительность разных структур
         ──────
          0 - Выход
         
@@ -466,12 +474,15 @@ class Program
                 DeleteGameRoom();
                 break;
             case 10:
-                AddPlayer();
+                ShowMembersInGameRoom_I();
                 break;
             case 11:
-                RemovePlayer();
+                AddPlayer();
                 break;
             case 12:
+                RemovePlayer();
+                break;
+            case 13:
                 ResearchSearchSpeed();
                 break;
         }
@@ -613,7 +624,6 @@ class Program
         }
     }
 
-//смешала интерфейс и бизнес логики
     static void CreateGameRoom()
     {
         string nameGameRoom = Input("Введите имя Игровой Комнаты");
@@ -687,11 +697,11 @@ class Program
         gameRoom.RemovePlayer(player);
     }
 
-    static string Input(string phrase)
+    static void ShowMembersInGameRoom_I()
     {
-        Console.Write(phrase+"\n: ");
-        string input = Console.ReadLine();
-        return input.Trim();
+        string nameGameRoom = Input("Введите имя Игровой Комнаты");
+        GameRoom gameRoom = FindGameRoom(nameGameRoom);
+        Console.WriteLine(gameRoom.ShowMembers());
     }
 
     static GameRoom FindGameRoom(string name)
