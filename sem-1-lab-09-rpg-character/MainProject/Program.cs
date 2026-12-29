@@ -336,7 +336,7 @@ public class Player
         
         if (Inventory.ContainsKey(newItem))
         {
-            Inventory[newItem]++;
+            Inventory[newItem] = checked(Inventory[newItem]+1);
         }
         else
         {
