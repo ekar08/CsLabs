@@ -636,15 +636,12 @@ public class Program
         stopwatch.Stop();
         Console.WriteLine($"Поиск через List: {stopwatch.Elapsed.TotalMilliseconds} мс");
 
-        //поиск через Dictionary
+        // Поиск через Dictionary
         stopwatch.Restart();
 
         for (int i = 0; i < iterations; i++)
         {
-            if (DictionaryPlayers.ContainsKey(testLogin))
-            {
-                Player foundPlayer = DictionaryPlayers[testLogin];
-            }
+            DictionaryPlayers.TryGetValue(testLogin, out Player foundPlayer);
         }
 
         stopwatch.Stop();
