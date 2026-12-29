@@ -233,7 +233,6 @@ public class Tests
         Player player = new Player(["Aria", "10", "100", "true"]);
         GameRoom room = new GameRoom("Main");
 
-        player.AddInRoom(room.Name);
         room.AddPlayer(player);
 
         Assert.That(room.CountMembers(), Is.EqualTo(1));
@@ -269,12 +268,10 @@ public class Tests
         GameRoom room1 = new GameRoom("Main");
         GameRoom room2 = new GameRoom("Secondary");
 
-        player.AddInRoom(room1.Name);
         room1.AddPlayer(player);
 
         room1.RemovePlayer(player);
 
-        player.AddInRoom(room2.Name);
         room2.AddPlayer(player);
 
         Assert.That(room1.CountMembers(), Is.EqualTo(0));
@@ -315,7 +312,6 @@ public class Tests
         Player player = new Player(["Aria", "10", "100", "true"]);
         GameRoom room = new GameRoom("Main");
 
-        player.AddInRoom(room.Name);
         room.AddPlayer(player);
 
         room.RemovePlayer(player);
@@ -349,9 +345,6 @@ public class Tests
 
         GameRoom room = new GameRoom("Main");
 
-        player1.AddInRoom(room.Name);
-        player2.AddInRoom(room.Name);
-
         room.AddPlayer(player1);
         room.AddPlayer(player2);
 
@@ -371,7 +364,6 @@ public class Tests
         GameRoom room1 = new GameRoom("Main");
         GameRoom room2 = new GameRoom("Secondary");
 
-        player.AddInRoom(room1.Name);
         room1.AddPlayer(player);
 
         Assert.Throws<NotInThisRoomException>(() =>
@@ -394,12 +386,10 @@ public class Tests
 
         Assert.That(room.CountMembers(), Is.EqualTo(0));
 
-        player1.AddInRoom(room.Name);
         room.AddPlayer(player1);
 
         Assert.That(room.CountMembers(), Is.EqualTo(1));
 
-        player2.AddInRoom(room.Name);
         room.AddPlayer(player2);
 
         Assert.That(room.CountMembers(), Is.EqualTo(2));
