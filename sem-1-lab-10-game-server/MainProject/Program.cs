@@ -371,7 +371,7 @@ public class Program
             {
                 CreatePlayer(onePlayerInfo);
             }
-            catch (InvalidPlayerParameterException e)
+            catch (Exception e) when (e is InvalidPlayerParameterException || e is AlreadyExistSomethingException)
             {
                 string[] onePlayerErrors = e.Message.Split("\n");
                 onePlayerErrors[0] = $"Строка {i+1}. "+onePlayerErrors[0];
