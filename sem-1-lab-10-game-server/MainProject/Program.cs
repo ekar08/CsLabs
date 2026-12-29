@@ -160,7 +160,8 @@ public class Player
 
     public void AddInRoom(string nameRoom)
     {   
-        if (nameRoom.Trim() == "")
+        nameRoom = nameRoom.Trim();
+        if (nameRoom == "")
         {
             throw new InvalidPlayerParameterException("Нельзя переместить игрока в несуществующую комнату (имя - пустая строка)");
         }
@@ -214,7 +215,7 @@ public class GameRoom
     {
         if (!CheckLoginInRoom(oldPlayer))
         {
-            throw new AlreadyExistSomethingException("Игрока с таким логином нет в комнате.");
+            throw new NotInThisRoomException("Игрока с таким логином нет в комнате.");
         }
         oldPlayer.RemoveFromRoom(Name);
         Members.Remove(oldPlayer);

@@ -328,7 +328,7 @@ public class Tests
         Player player = new Player(["Aria", "10", "100", "true"]);
         GameRoom room = new GameRoom("Main");
 
-        Assert.Throws<AlreadyExistSomethingException>(() =>
+        Assert.Throws<NotInThisRoomException>(() =>
         {
             room.RemovePlayer(player);
         });
