@@ -27,8 +27,6 @@ public class Stack
             OneStackErrors.Add("Отсутствует Название предмета");
         }
 
-        tempStackInfo[0] = tempStackInfo[0].Trim();
-
         if (tempStackInfo[1].Trim() == "")
         {
             OneStackErrors.Add("Отсутствует Количество предметов");
