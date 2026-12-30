@@ -656,8 +656,6 @@ public class Program
 
 
 
-//#######
-
 
     static void ShowListGameRooms_I()
     {
