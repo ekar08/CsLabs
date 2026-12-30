@@ -226,7 +226,7 @@ public class Program
         string ful_path = $"./{path}";
 
         //существование файла
-        if (File.Exists(ful_path) == false)
+        if (!File.Exists(ful_path))
         {
             throw new FileNotFoundException("Файл не найден.");
         }
@@ -304,8 +304,10 @@ public class Program
 
     static void UserInterface()
     {
-        string AllComands = 
+        string allComands = 
         """
+
+
         1 - Создать стопку
         2 - Объединить стопки
         3 - Разделить стопку
@@ -315,38 +317,55 @@ public class Program
 
         """;
         
-        int UserCommand;
+        int userCommand;
         do
         { 
-            Console.Write($"\n------------\n{AllComands}\n\n: ");
-            UserCommand = strToint();
-            if (UserCommand>=0 && UserCommand<=5)
+            Console.Write(allComands);
+
+            userCommand = -1;
+
+            while (userCommand == -1)
             {
-                Console.WriteLine("\n");
-                try
+                userCommand = strToint();
+
+                if (userCommand < 0 || userCommand > 5)
                 {
-                    Commands(UserCommand);
-                }
-                catch (FormatException e)
-                {
-                    Console.WriteLine(e.Message);
+                    userCommand = -1;
+                    Console.WriteLine("Ввод несуществующей команды.");
                 }
             }
+            
+            Console.WriteLine("\n");
+
+            try
+            {
+                Commands(userCommand);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+            }
         }
-        while (UserCommand!=0);
+        while (userCommand!=0);
     }  
 
     static int strToint()
     {
-        string CommandFromUser;
-        //добавить сюда обработку переполнения int, а то щас непонятно, почему надо много раз вводить здовровье
-        int command;
-        do
-        {
-            CommandFromUser = Console.ReadLine();
-        }
-        while(int.TryParse(CommandFromUser, out command)==false);
+        string commandFromUser;
+        int command = -1;
 
+        while (command == -1)
+        {
+            Console.Write(": ");
+            commandFromUser = Console.ReadLine();
+
+            if (!int.TryParse(commandFromUser, out command))
+            {
+                Console.WriteLine("Неправильный формат входных данных. Команда представлена не int.");
+                command = -1;
+            }
+        }
+        
         return command;
     }
 
@@ -421,7 +440,6 @@ public class Program
         int choice;
         do
         {
-            Console.Write(": ");
             choice = strToint();
             if (choice<1 || choice > 2)
             {
@@ -501,7 +519,7 @@ public class Program
 
     static void MergeStack_I()
     {
-        Console.Write("Введите номера ДВУХ стопок, которые хотите объединить\n(через пробел)\n: ");
+        Console.Write("Введите номера ДВУХ стопок, которые хотите объединить\n(через пробел)\n ");
         string numbersLines = Console.ReadLine();
 
         try
