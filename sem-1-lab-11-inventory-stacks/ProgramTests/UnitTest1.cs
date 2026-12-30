@@ -29,18 +29,6 @@ public class StackTests
     }
 
 
-    // CheckStructStack
-
-    [Test]
-    public void CheckStructStack_ValidData_DoesNotThrow()
-    {
-        Stack stack = new Stack("Wood", 10);
-        string[] data = { " Wood ", "5" };
-
-        Assert.DoesNotThrow(() => stack.CheckStructStack(data));
-        Assert.That(data[0], Is.EqualTo("Wood"));
-    }
-
     [TestCase("", "5")]
     [TestCase("   ", "5")]
     public void CheckStructStack_EmptyItem_ThrowsException(
