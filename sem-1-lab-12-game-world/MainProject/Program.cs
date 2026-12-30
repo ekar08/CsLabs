@@ -12,7 +12,14 @@ internal static class Program
 {
     private static void Main()
     {
-        ReplayScreen.Run(new Session());
+        try
+        {
+            ReplayScreen.Run(new Session());
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
     }
 }
 
@@ -221,7 +228,7 @@ public class Trap : GameObject
 sealed class Session : IReplaySession //IReplaySession - интерфейс, который мы реализуем
 {
     private string[] wordRowList;
-    static private ReplayCell[] interactionsList = LoadFileInteractions("interactions.txt");
+    static private ReplayCell[] interactionsList;
     private int _step = -1;
     public Player player = new Player();
     private List<GameObject> ListGameObjects;
@@ -236,6 +243,7 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
 
     public Session()
     {
+        interactionsList = LoadFileInteractions("interactions.txt");
         wordRowList = LoadFileWorld("world.txt");
         ListGameObjects = LoadGameObjects();
         player = new Player();
@@ -310,18 +318,33 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     {
         string fulPathToFile = Path.Combine(AppContext.BaseDirectory, path);
 
-        if (File.Exists(fulPathToFile) == false)
+        if (!File.Exists(fulPathToFile))
         {
             throw new FileNotFoundException("Файл не найден");
         }
 
         string[] fileLines = File.ReadAllLines(fulPathToFile);
 
+        if (fileLines.Length == 0)
+        {
+            throw new WorldNotFormatException("Файл взаимодействий пуст.");
+        }
+
         ReplayCell[] allPositions = new ReplayCell[fileLines.Length];
 
         for (int i=0; i<allPositions.Length; i++)
         {
+            if (!fileLines[i].Contains('|'))
+            {
+                throw new WorldNotFormatException("Отсутствуют разделители.");
+            }
+
             string[] allPosInStr = fileLines[i].Split('|');
+
+            if (allPosInStr.Length != 2)
+            {
+                throw new WorldNotFormatException("Неверное количество разделителей.");
+            }
             allPositions[i] = new ReplayCell{X = Convert.ToInt32(allPosInStr[0]), Y = Convert.ToInt32(allPosInStr[1])};
         }
 
@@ -333,20 +356,22 @@ sealed class Session : IReplaySession //IReplaySession - интерфейс, к�
     {
         string fulPathToFile = Path.Combine(AppContext.BaseDirectory, path);
 
-        if (File.Exists(fulPathToFile) == false)
+        if (!File.Exists(fulPathToFile))
         {
             throw new FileNotFoundException("Файл не найден");
         }
 
         string[] fileLines = File.ReadAllLines(fulPathToFile);
 
-        //добавить проверку что файл не пустой
+        if (fileLines.Length == 0)
+        {
+            throw new WorldNotFormatException("Файл карты пуст.");
+        }
 
-        if (fileLines[0].Contains("|") == false)
+        if (!fileLines[0].Contains("|"))
         {
             throw new WorldNotFormatException("Неверный формат карты");
         }
-        
         
         string[] mapRows = new string[fileLines.Length-1];
         
